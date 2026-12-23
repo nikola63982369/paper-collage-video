@@ -11,9 +11,9 @@ const library = [...drawn.matchAll(/^  (\w+): \{ kind: /gm)].map(([, name]) => n
 test('รายชื่อและจำนวนชิ้นในคู่มือตรงกับในคลัง', () => {
   const list = guide.slice(guide.indexOf('- **ฉากหลัง**'), guide.indexOf('ชิ้นที่มีที่ว่างให้วางข้อความ'));
   assert.deepEqual([...list.matchAll(/`(\w+)`/g)].map(([, name]) => name).sort(), [...library].sort());
-  for (const file of ['README.md', 'plugins/paper-collage/README.md', 'plugins/paper-collage/skills/make/SKILL.md'])
+  for (const file of ['plugins/paper-collage/skills/make/SKILL.md'])
     assert.match(read(file), new RegExp(`${library.length} ชิ้น|ชิ้นกระดาษ ${library.length}`), file);
-  assert.match(read('README.en.md'), new RegExp(`${library.length} paper pieces`), 'README.en.md');
+  for (const file of ['README.md', 'plugins/paper-collage/README.md']) assert.match(read(file), new RegExp(`${library.length} paper pieces`), file);
 });
 
 test('ตำแหน่งข้อความบนชิ้นในคู่มือ ตรงกับที่ว่างที่การทดสอบใช้ตรวจ', () => {

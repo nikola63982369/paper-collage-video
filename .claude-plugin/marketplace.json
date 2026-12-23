@@ -1,6 +1,6 @@
 {
   "name": "paper-collage-video",
-  "description": "ทำคลิปแนวตั้งสไตล์กระดาษตัดแปะด้วยคำสั่งเดียว. Vertical paper-collage videos from one command.",
+  "description": "Vertical paper-collage videos from one command.",
   "owner": {
     "name": "nikola63982369"
   },
@@ -8,7 +8,7 @@
     {
       "name": "paper-collage",
       "source": "./plugins/paper-collage",
-      "description": "พิมพ์หัวข้อ แล้วได้คลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะพร้อมโพสต์. From a topic to a finished vertical paper-collage video.",
+      "description": "Type a topic and get a vertical 9:16 paper-collage video, ready to post.",
       "category": "media",
       "keywords": ["video", "remotion", "paper-collage", "thai"]
     }

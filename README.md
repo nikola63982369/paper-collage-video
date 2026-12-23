@@ -1,44 +1,45 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/nikola63982369/paper-collage-video/raw/main/docs/hero-still.webp">
-    <img src="docs/hero.webp" width="100%" alt="ชื่อ Paper Collage Video ตัดจากกระดาษวางบนแผ่นรองตัด ข้าง ๆ เป็นมือถือกระดาษที่กำลังเล่นคลิปตัวอย่าง">
+    <img src="https://github.com/nikola63982369/paper-collage-video/raw/main/docs/hero.webp" width="100%" alt="The words Paper Collage Video cut out of paper on a cutting mat, beside a paper phone playing a sample clip with Thai text">
   </picture>
 </p>
 
-<h1 align="center">พิมพ์หัวข้อ ได้คลิปกระดาษพร้อมโพสต์</h1>
+<h1 align="center">Type a topic, get a paper-collage video</h1>
 
 <p align="center">
-  วิดีโอแนวตั้งสไตล์กระดาษตัดแปะสำหรับ TikTok, Reels และ Shorts จากคำสั่งเดียวใน Claude Code<br>
-  ใช้เป็นเทมเพลต <a href="https://www.remotion.dev">Remotion</a> ธรรมดาก็ได้ ฟรี แก้ได้ แจกต่อได้ (<a href="#สัญญาอนุญาต">บางองค์กรต้องมีสัญญาของ Remotion</a>)
+  One command in Claude Code makes a vertical 9:16 clip for TikTok, Reels or Shorts.<br>
+  The kit is free to use, change and share. Claude Code itself needs a paid Claude plan or a Console account.<br>
+  Without Claude, it works as a plain <a href="https://www.remotion.dev">Remotion</a> template (<a href="#licenses">some organizations need a Remotion license</a>).
 </p>
 
 <p align="center">
-  <a href="#สัญญาอนุญาต"><img src="docs/tag-mit.webp" height="40" alt="โค้ดใช้สัญญา MIT"></a>
-  <a href="#เริ่มใช้"><img src="docs/tag-claude-code.webp" height="40" alt="ปลั๊กอินของ Claude Code"></a>
-  <a href="#สัญญาอนุญาต"><img src="docs/tag-remotion.webp" height="40" alt="สร้างบน Remotion"></a>
-  <a href="https://nodejs.org"><img src="docs/tag-node.webp" height="40" alt="ต้องมี Node.js 22 ขึ้นไป"></a>
+  <a href="#licenses"><img src="docs/tag-mit.webp" height="40" alt="Code under the MIT license"></a>
+  <a href="#get-started"><img src="docs/tag-claude-code.webp" height="40" alt="Claude Code plugin"></a>
+  <a href="#licenses"><img src="docs/tag-remotion.webp" height="40" alt="Built on Remotion"></a>
+  <a href="https://nodejs.org"><img src="docs/tag-node.webp" height="40" alt="Needs Node.js 22 or later"></a>
 </p>
 
-<p align="center"><b>ภาษาไทย</b> | <a href="README.en.md">English</a></p>
+## Get started
 
-## เริ่มใช้
-
-ต้องมี [Node.js](https://nodejs.org) 22 ขึ้นไป แล้วพิมพ์ใน Claude Code เพื่อติดตั้งครั้งเดียว
+You need [Claude Code](https://code.claude.com/docs/en/quickstart) and [Node.js](https://nodejs.org) 22 or later. Open a terminal, run `claude`, and paste this line once to install the plugin:
 
 ```
 /plugin install paper-collage --marketplace nikola63982369/paper-collage-video
 ```
 
-จากนั้นบอกหัวข้อที่อยากได้
+Then tell it what the clip is about:
 
 ```
-/paper-collage:make วิธีชงกาแฟดริปที่บ้าน 4 ขั้น
+/paper-collage:make How to brew pour-over coffee in 4 steps
 ```
 
-มีรูปร้านหรือสินค้าของคุณเอง วางไว้ในโฟลเดอร์แล้วบอกได้เลย อยากแก้คลิปเดิมก็ใช้คำสั่งเดียวกัน
+Once it's installed, the plugin also works in the Claude desktop app and in VS Code on the same computer.
+
+To use photos of your own shop or product, put them in the folder where you opened Claude Code and say so. The same command also edits clips you've made with this kit. Cutting out photos and drawing new pieces takes Python 3.10 or later as well.
 
 <details>
-<summary>Claude Code เก่ากว่า 2.1.275 ติดตั้งด้วยสองคำสั่งนี้</summary>
+<summary>If your Claude Code is older than 2.1.275, install with these two commands</summary>
 
 ```
 /plugin marketplace add nikola63982369/paper-collage-video
@@ -50,55 +51,57 @@
 
 </details>
 
-## ทำงานอย่างไร
+## How it works
 
-<p align="center"><img src="docs/steps.webp" width="100%" alt="สี่ขั้นต่อกันด้วยเส้นประ: กล่องคำพูด สมุดร่างฉาก ชิ้นกระดาษกับกรรไกร และมือถือที่เล่นคลิปเสร็จแล้ว"></p>
+<p align="center"><img src="docs/steps.webp" width="100%" alt="Four steps joined by a dashed line: a speech bubble, a notebook of sketched scenes, paper pieces with scissors, and a phone playing the finished clip"></p>
 
-1. **บอกหัวข้อ** ข้อความบนจอเป็นภาษาไทยหรืออังกฤษก็ได้
-2. **หาข้อเท็จจริงและร่างฉาก** ตัวเลขบนจอต้องมีที่มาในไฟล์ `facts.json`
-3. **เลือกภาพ** จากชิ้นกระดาษในคลัง รูปของคุณเอง หรือภาพฟรีที่สัญญาให้ใช้ได้พร้อมเครดิต
-4. **เรนเดอร์แล้วตรวจไฟล์** ได้ MP4 ที่เล่นบนมือถือได้
+1. **You give it a topic.** The text on screen can be Thai or English.
+2. **Claude looks up the facts and sketches the scenes.** Every number on screen needs a source in `facts.json`.
+3. **It picks the pictures.** These can be paper pieces from the library, your own photos, or free photos that come with their credit line.
+4. **It renders the clip and checks the file.** You get an MP4 that plays on phones.
 
-## ตัวอย่าง
+## Examples
 
-### 4 ร้านอาหารไทยในกรุงเทพฯ
+### 4 Thai restaurants in Bangkok
 
-<p align="center"><img src="docs/example-food.webp" width="100%" alt="หกฉากจากคลิปร้านอาหาร: ตุ๊กตุ๊กหน้าวัดอรุณ ผัดไทย มาม่า หิวยัง หน้าหนังสือพิมพ์สรุป 4 ร้าน และชวนคอมเมนต์"></p>
+<p align="center"><img src="docs/example-food.webp" width="100%" alt="Six scenes from the restaurant clip, with Thai text: tuk-tuks in front of Wat Arun, pad thai, Mama noodles, a red card asking if you're hungry yet, a newspaper page listing the four restaurants, and a request for comments"></p>
 
-ใช้ภาพถ่ายจริงเป็นหลัก มีโปรเจกต์เต็มให้เปิดแก้ต่อ ข้อมูลร้านและราคาตรวจจาก Wongnai เมื่อ 23 ธันวาคม 2026 ร้านไม่ได้จ้างหรือเกี่ยวข้องกับตัวอย่างนี้ เช็กใหม่ก่อนนำไปโพสต์ และให้เครดิตภาพตาม [CREDITS.md](plugins/paper-collage/examples/bangkok-thai-food/CREDITS.md)
+This clip is built mostly from real photos, and the full project is included so you can open it and change it. The restaurant details and prices were checked on Wongnai on December 23, 2026. The restaurants didn't pay for this example and have no connection to it. Two of the four dishes are stand-in photos from elsewhere, and the clip labels them as such. Check the details again before you post, and credit the photos as listed in [CREDITS.md](plugins/paper-collage/examples/bangkok-thai-food/CREDITS.md).
 
-### ชงกาแฟดริป 4 ขั้น
+### Pour-over coffee in 4 steps
 
-<p align="center"><img src="docs/example-coffee.webp" width="100%" alt="หกฉากจากคลิปกาแฟภาษาอังกฤษ: เปิดเรื่อง ชั่งกาแฟ บลูม เท หน้าหนังสือพิมพ์สรุป 4 ขั้น และชวนคอมเมนต์"></p>
+<p align="center"><img src="docs/example-coffee.webp" width="100%" alt="Six scenes from the coffee clip, with English text: the opening, weighing the coffee, the bloom, the pour, a newspaper page with the four steps, and a request for comments"></p>
 
-ได้จากคำสั่งนี้คำสั่งเดียว ใช้แต่ชิ้นกระดาษในคลัง ผลแต่ละครั้งจะต่างกันไป
+This one came from a single command and uses only pieces from the library. Each run turns out differently, so yours won't be identical.
 
 ```
 /paper-collage:make How to brew pour-over coffee in 4 steps
 ```
 
-## ชิ้นกระดาษ 63 ชิ้น
+## 63 paper pieces
 
-<p align="center"><img src="docs/pieces.webp" width="100%" alt="ชิ้นกระดาษทั้ง 63 ชิ้นวางเรียงบนแผ่นรองตัด มีฉากหลัง ท้องฟ้า เมือง ของใช้ อุปกรณ์กาแฟ อาหาร ดอกไม้ และกระดาษโน้ต"></p>
+<p align="center"><img src="docs/pieces.webp" width="100%" alt="All 63 paper pieces laid out on a cutting mat: backgrounds, skies, cities, everyday objects, coffee gear, food, flowers and notepaper"></p>
 
-วาดด้วยโค้ดทั้งหมด ใช้ในวิดีโอหรือภาพของคุณได้โดยไม่ต้องให้เครดิต เปิดดู[ชื่อของแต่ละชิ้น](plugins/paper-collage/skills/make/references/pieces.jpg)ได้
+Every piece is drawn by code. You can use them in your own videos and pictures without giving credit. This picture shows [what each piece is called](plugins/paper-collage/skills/make/references/pieces.jpg).
 
-## สิ่งที่ชุดนี้ดูแลให้
+## What it takes care of
 
-- **ภาษาไทยไม่เพี้ยน** สระและวรรณยุกต์ไม่ลอย ไม่โดนตัด คำใหญ่ขยายให้พอดีจอเอง
-- **เพลงและเสียงประกอบ** ทำด้วยโค้ด เสียงตกตรงจังหวะที่ภาพลง
-- **ข้อความพ้นปุ่มของแอป** และอยู่บนจอนานพอให้อ่านทัน มีการทดสอบคอยเตือน
-- **ไฟล์ที่เล่นบนมือถือได้** คุมบิตเรต คีย์เฟรม และรูปแบบไฟล์ แล้วตรวจให้หลังเรนเดอร์ทุกครั้ง
+- **Thai text stays intact.** Vowels and tone marks sit where they should and never get cut off. Big words scale to fit the screen.
+- **Music and sound effects are made by code** and timed to what happens in the picture.
+- **Text stays clear of the app's buttons** and on screen long enough to read. A test warns you when it doesn't.
+- **The file plays on phones.** Bitrate, keyframes and format are set for phones, then checked after every render.
 
-## คำสั่งใน Claude Code
+## Commands in Claude Code
 
-| คำสั่ง | ใช้ทำอะไร |
+| Command | What it does |
 |---|---|
-| `/paper-collage:make หัวข้อ` | ทำคลิปตั้งแต่ต้นจนได้ไฟล์ หรือแก้คลิปเดิม |
-| `/paper-collage:check ไฟล์.mp4` | เปิดคลิปบนมือถือไม่ได้? ตรวจสาเหตุและทำไฟล์ใหม่ที่เล่นได้ ใช้กับคลิปจากโปรแกรมไหนก็ได้ |
-| `/paper-collage:share ไฟล์.mp4` | ทำหน้าเว็บให้คนกดเล่นและกดดาวน์โหลด |
+| `/paper-collage:make topic` | Makes a clip from start to finish, or edits one you've made with this kit |
+| `/paper-collage:check file.mp4` | Finds out why an MP4 won't play on a phone and makes a copy that will. It works on clips from any program |
+| `/paper-collage:share file.mp4` | Builds a web page where people can play and download the clip |
 
-## ใช้โดยไม่มี Claude
+`check` and `share` need ffmpeg. Either install it on your computer, or run them from a clip folder where you've already run `npm install`.
+
+## Without Claude
 
 ```
 git clone https://github.com/nikola63982369/paper-collage-video
@@ -108,48 +111,50 @@ npm install
 npm run render
 ```
 
-ได้คลิปตัวอย่างที่ `out/paper_collage.mp4` แก้ข้อความ ภาพ และจังหวะที่ `src/data/storyboard.ts` ไฟล์เดียว อยากเริ่มจากโปรเจกต์ร้านอาหาร เติม `--example bangkok-thai-food` ท้ายคำสั่ง `new_project.mjs`
+This renders the sample clip, which has Thai text, to `out/paper_collage.mp4` and checks that the file will play on phones. To start from the restaurant project instead, add `--example bangkok-thai-food` to the `new_project.mjs` command.
 
-| คำสั่ง | ใช้ทำอะไร |
+You can change the text, the timing and any piece from the library in one file, `src/data/storyboard.ts`. A new picture also needs an entry in `src/data/pieces.ts` and its source in `src/data/credits.ts`.
+
+| Command | What it does |
 |---|---|
-| `npm run dev` | เปิดดูและเลื่อนเวลาในเบราว์เซอร์ |
-| `npm run sheet` | ดูทุกฉากในภาพเดียวที่ `out/sheet.jpg` |
-| `npm run storyboard` แล้ว `npm test` | ตรวจว่าอ่านทัน ไม่ล้นจอ มีเครดิตภาพ และตัวเลขบนจอมีที่มาใน `facts.json` |
-| `npm run render` | เรนเดอร์แล้วตรวจไฟล์ให้เอง |
-| `npm run render:workspace` | แบบมีกรอบ BEFORE / AFTER |
-| `npm run photos -- "coffee cup"` | หาภาพฟรีที่สัญญาให้ใช้ได้ พร้อมเครดิต |
+| `npm run dev` | Opens a preview in your browser, where you can scrub through the clip |
+| `npm run sheet` | Puts every scene into one picture, `out/sheet.jpg` |
+| `npm run storyboard`, then `npm test` | Checks that people have time to read the text, that it stays inside the safe area, that photos are credited, and that every number on screen has a source in `facts.json` |
+| `npm run render` | Renders the clip and checks the file |
+| `npm run render:workspace` | Renders the version with a BEFORE / AFTER frame around it |
+| `npm run photos -- "coffee cup"` | Finds free photos you're allowed to use, each with its credit line |
 
-Python ใช้เฉพาะตอนตัดพื้นหลังภาพของคุณเอง วาดชิ้นกระดาษใหม่ หรือทำเสียงใหม่ การเรนเดอร์ไม่ต้องใช้
+Rendering doesn't use Python. You need it only to cut out photos, draw new pieces, make new sounds, change the headline font, or redraw the BEFORE sketch for your own clip. The model that cuts out photos takes about 10 GB of memory. If the photo has a plain white background, `python scripts/remove_bg.py --white` does the job without the model.
 
-## ข้อมูลของคุณไปที่ไหนบ้าง
+## Where your data goes
 
-การเรนเดอร์และตรวจไฟล์ทำในเครื่องของคุณ ส่วนที่ต่ออินเทอร์เน็ตมีเท่านี้
+Rendering and file checks happen on your computer. These are the only steps that go online:
 
-| ตอนไหน | เกิดอะไรขึ้น |
+| When | What happens |
 |---|---|
-| ใช้ผ่าน Claude Code | ข้อความและภาพที่ Claude เปิดดูถูกส่งให้ Claude ตามปกติ และ Claude ค้นเว็บหาข้อเท็จจริงของหัวข้อ |
-| `npm install` และการเรนเดอร์ครั้งแรก | โหลดโปรแกรมที่ต้องใช้ |
-| `npm run dev` | ถาม npm ว่ามี Remotion รุ่นใหม่ไหม |
-| ลบพื้นหลังภาพ | โหลดโมเดลราว 1 GB |
-| ค้นหาภาพ | ส่งคำค้นไปที่ Openverse กับ Wikimedia Commons แล้วโหลดภาพที่เลือกจากเว็บที่ฝากภาพนั้น |
-| ทำหน้าเว็บด้วย `share` | ส่งคลิปขึ้นเว็บเป็นลิงก์ก็ต่อเมื่อคุณตอบตกลง หน้าเว็บโหลดฟอนต์จาก Google Fonts ตอนมีคนเปิดดู |
+| You use it in Claude Code | Your text and any pictures Claude looks at are sent to Claude as usual, and Claude searches the web for facts about your topic |
+| You run `npm install`, or render for the first time | The programs it needs are downloaded |
+| You run `npm run dev` | It asks npm whether there's a newer version of Remotion, and asks Remotion's site (bugs.remotion.dev) about known bugs in the version you have |
+| You set up photo cut-outs | Python packages and a model of about 1 GB are downloaded |
+| You search for photos | Your search words go to Openverse and Wikimedia Commons, and the photo you pick is downloaded from the site that hosts it |
+| You make a page with `share` | The clip goes online as a link only after you say yes. The page loads a font from Google Fonts when someone opens it |
 
-## สัญญาอนุญาต
+## Licenses
 
-- **Remotion มีสัญญาของตัวเอง** ฟรีสำหรับบุคคล องค์กรไม่แสวงกำไร และบริษัทไม่เกิน 3 คน บริษัทที่ใหญ่กว่านั้นต้องซื้อ [Company License](https://www.remotion.dev/docs/license) หน่วยงานรัฐ สถานศึกษา บริษัทลูกที่ทำการค้า และสมาคมการค้า ต้องขออนุญาตเป็นลายลักษณ์อักษรจาก Remotion ก่อนใช้แบบฟรี
-- **โค้ด ชิ้นกระดาษที่วาดด้วยโค้ด เพลง และเสียงประกอบ** เป็น [MIT](LICENSE) ชิ้นกระดาษ เพลง และเสียงใช้ในวิดีโอหรือภาพของคุณได้โดยไม่ต้องให้เครดิตและไม่ต้องแนบสัญญา
-- **ฟอนต์** เป็น SIL Open Font License 1.1
-- **ภาพถ่ายในตัวอย่างร้านอาหาร** เป็น CC BY, CC0 และสาธารณสมบัติ เป็นของผู้ถ่ายแต่ละคน ใช้ต่อต้องให้เครดิตตาม [CREDITS.md](plugins/paper-collage/examples/bangkok-thai-food/CREDITS.md)
+- **Remotion has its own license.** It's free for individuals, nonprofits and companies of up to 3 people. Larger companies need to buy a [Company License](https://www.remotion.dev/docs/license). Government bodies, educational institutions, commercial subsidiaries and trade associations need written permission from Remotion before they use the free license.
+- **The code, drawn pieces, music and sound effects** are under the [MIT License](LICENSE). You can use the pieces, music and sounds in your own videos and pictures without giving credit or including the license text.
+- **The fonts** are under the SIL Open Font License 1.1.
+- **The photos in the restaurant example** belong to the people who took them. They're shared under CC BY or CC0, or are in the public domain. If you reuse them, give credit as listed in [CREDITS.md](plugins/paper-collage/examples/bangkok-thai-food/CREDITS.md).
 
-รายละเอียดอยู่ใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+The full list is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## แก้ไขและทดสอบ
+## Changing and testing the kit
 
 ```
 node plugins/paper-collage/scripts/new_project.mjs /tmp/try
 cd /tmp/try && npm install && npm test
 ```
 
-ถ้าแก้ตัวตรวจไฟล์ ตัวหาภาพ หรือข้อความแจ้งเตือน รัน `npm run test:kit` ในโปรเจกต์นั้นด้วย ส่วนการทดสอบของตัวสร้างโปรเจกต์และหน้าเว็บอยู่ใน `tests/` ต้องติดตั้ง ffmpeg ในเครื่องก่อน แล้วรัน `node --test tests/*.test.mjs` จากโฟลเดอร์ของ repo
+If you change the file checker, the photo finder or the messages, run `npm run test:kit` in that project too. The tests for the project maker and the player page are in `tests/`. To run them, install ffmpeg first, then run `node --test tests/*.test.mjs` from the repository folder.
 
-แจ้งปัญหาหรือส่งการแก้ไขได้ที่หน้า GitHub ของโปรเจกต์
+To report a problem or suggest a change, [open an issue](https://github.com/nikola63982369/paper-collage-video/issues) or send a pull request.

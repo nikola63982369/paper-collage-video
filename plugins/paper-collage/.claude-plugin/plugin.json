@@ -2,7 +2,7 @@
   "name": "paper-collage",
   "displayName": "Paper Collage Video",
   "version": "1.0.0",
-  "description": "พิมพ์หัวข้อ แล้วได้คลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะเป็นไฟล์ MP4 พร้อมโพสต์ มีตัวตรวจไฟล์ให้เล่นบนมือถือได้ และหน้าเว็บให้กดดาวน์โหลด. From a topic to a finished vertical paper-collage video, with Thai or English text, a phone playback check and a shareable player page.",
+  "description": "Type a topic and get a finished vertical 9:16 paper-collage video as an MP4, with Thai or English text. Also checks why a video won't play on phones, and builds a web page for sharing it.",
   "author": {
     "name": "nikola63982369",
     "url": "https://github.com/nikola63982369"
