@@ -1,6 +1,6 @@
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.en.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/nikola63982369/paper-collage-video/raw/main/docs/hero-still.en.webp">
     <img src="docs/hero.en.webp" width="100%" alt="The name Paper Collage Video cut out of paper on a cutting mat, next to a paper phone playing an example clip about pour-over coffee">
   </picture>
 </p>

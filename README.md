@@ -1,6 +1,6 @@
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/nikola63982369/paper-collage-video/raw/main/docs/hero-still.webp">
     <img src="docs/hero.webp" width="100%" alt="ชื่อ Paper Collage Video ตัดจากกระดาษวางบนแผ่นรองตัด ข้าง ๆ เป็นมือถือกระดาษที่กำลังเล่นคลิปตัวอย่าง">
   </picture>
 </p>

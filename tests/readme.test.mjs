@@ -34,6 +34,18 @@ test('ลิงก์และภาพในหน้าแรกมีจร�
   }
 });
 
+// GitHub หา src แบบสั้นให้ แต่ srcset ใน <source> มีรายงานว่าหาไม่เจอ และถ้าหาไม่เจอ เบราว์เซอร์จะไม่ถอยกลับไปใช้ <img>
+test('ภาพนิ่งสำหรับคนที่ปิดการเคลื่อนไหวใช้ที่อยู่เต็ม และมีไฟล์จริง', () => {
+  const { repository } = JSON.parse(read('plugins/paper-collage/.claude-plugin/plugin.json'));
+  const raw = `${repository}/raw/main/`;
+  for (const [name, page] of Object.entries(pages)) {
+    const stills = [...page.matchAll(/<source media="\(prefers-reduced-motion: reduce\)" srcset="([^"]+)">/g)].map(([, address]) => address);
+    assert.equal(stills.length, 1, name);
+    assert.ok(stills[0].startsWith(raw), `${name}: ${stills[0]}`);
+    assert.ok(existsSync(new URL(stills[0].slice(raw.length), root)), `${name}: ${stills[0]}`);
+  }
+});
+
 test('ภาพทุกใบมีคำบรรยาย และภาพใน docs ใช้จริงและไม่หนักเกินไป', () => {
   for (const [name, page] of Object.entries(pages)) for (const [tag] of page.matchAll(/<img [^>]*>/g)) assert.match(tag, / alt="[^"]{4,}"/, `${name}: ${tag}`);
   for (const file of readdirSync(new URL('docs/', root))) {
