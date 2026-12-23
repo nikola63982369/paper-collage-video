@@ -1,0 +1,14 @@
+{
+  "name": "paper-collage",
+  "displayName": "Paper Collage Video",
+  "version": "1.0.0",
+  "description": "พิมพ์หัวข้อ แล้วได้คลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะเป็นไฟล์ MP4 พร้อมโพสต์ มีตัวตรวจไฟล์ให้เล่นบนมือถือได้ และหน้าเว็บให้กดดาวน์โหลด. From a topic to a finished vertical paper-collage video, with Thai or English text, a phone playback check and a shareable player page.",
+  "author": {
+    "name": "nikola63982369",
+    "url": "https://github.com/nikola63982369"
+  },
+  "homepage": "https://github.com/nikola63982369/paper-collage-video",
+  "repository": "https://github.com/nikola63982369/paper-collage-video",
+  "license": "MIT",
+  "keywords": ["video", "remotion", "paper-collage", "vertical-video", "tiktok", "reels", "shorts", "thai", "motion-graphics"]
+}

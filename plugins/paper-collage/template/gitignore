@@ -1,0 +1,10 @@
+node_modules/
+out/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+# ภาพดิบพื้นขาวของคุณเอง (วางไว้ที่นี่ก่อนรัน scripts/remove_bg.py)
+raw_fg/*
+!raw_fg/.gitkeep

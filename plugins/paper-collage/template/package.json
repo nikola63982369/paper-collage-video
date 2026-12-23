@@ -1,0 +1,38 @@
+{
+  "name": "my-paper-collage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "คลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะ 2.5D (Remotion + React + TypeScript) สร้างจากเทมเพลต paper-collage",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "storyboard": "node scripts/export_storyboard.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node scripts/export_storyboard.mjs --check && node --test --test-reporter=spec \"tests/*.test.mjs\"",
+    "test:kit": "node --test --test-reporter=spec \"tests/kit/*.test.mjs\"",
+    "sheet": "remotion still ContactSheet out/sheet.jpg --image-format=jpeg",
+    "still": "remotion still PaperCollageVideo out/still.png",
+    "render": "remotion render PaperCollageVideo out/paper_collage.mp4 --codec=h264 --crf=18",
+    "postrender": "node scripts/check_video.mjs out/paper_collage.mp4",
+    "render:workspace": "remotion render PaperCollageWorkspace out/paper_collage_workspace.mp4 --codec=h264 --crf=18",
+    "postrender:workspace": "node scripts/check_video.mjs out/paper_collage_workspace.mp4",
+    "check:video": "node scripts/check_video.mjs",
+    "photos": "node scripts/find_photos.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "^0.25.0",
+    "typescript": "5.9.3"
+  }
+}

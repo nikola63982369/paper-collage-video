@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="__ABOUT__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{color-scheme:light dark;--sky:#7db4c6;--ink:#10222b;--soft:#10222b24;--paper:#faf6ee;--dark:#10222b;--red:#d2301f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#12242d;--ink:#f6f0e5;--soft:#f6f0e524}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--sky:#12242d;--ink:#f6f0e5;--soft:#f6f0e524}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.65 "Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:auto;padding:18px 16px 40px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+h1{margin:0;font-size:clamp(26px,min(8.4vw,12svh),56px);font-weight:900;font-stretch:62.5%;line-height:1.3;overflow-wrap:anywhere}
+h1 span{display:inline-block}
+p{margin:0}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;font:inherit;font-weight:600;line-height:1.4;color:inherit;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tabs [aria-pressed=true]{background:var(--paper);color:var(--dark)}
+.tabs :first-child{flex:none}
+video{display:block;width:min(100%,60svh*9/16);aspect-ratio:9/16;border-radius:14px;background:var(--dark);box-shadow:0 14px 34px #0005}
+.get,.note,.side{display:grid;justify-items:center;align-content:start;width:100%}
+.get p{text-wrap:balance}.get p:first-of-type{margin-top:6px}
+.note{gap:8px}.note p{min-height:1.65em;text-wrap:balance}
+.side{gap:12px}
+#save{background:var(--red);color:#fff;width:min(100%,340px);min-height:52px;font-size:18px;font-weight:700}
+#save:active{filter:brightness(.88)}
+#whole,#copy{background:var(--paper);color:var(--dark);padding-inline:22px}
+#help{display:grid;gap:8px;justify-items:inherit;margin-top:8px}
+#link{font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+details{width:100%;max-width:62ch;text-align:start;border-top:1px solid var(--soft);padding-top:8px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+summary::before{content:"+";width:1.2em;font-weight:900}details[open] summary::before{content:"–"}
+ul{margin:6px 0 14px;padding-inline-start:1.2em;font-size:14px;overflow-wrap:anywhere}
+a{color:inherit}
+@media(min-width:760px),(min-width:560px) and (max-height:480px){
+main{grid-template:auto auto auto auto 1fr/auto minmax(0,1fr);gap:12px clamp(20px,4vw,44px);justify-items:start;text-align:start;padding-block:clamp(12px,3.8svh,28px)}
+video{width:calc(86svh*9/16);grid-area:1/1/6/2}
+main>:not(video){grid-column:2}
+.get,.note,.side{justify-items:start}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>__HEADING__</h1>
+__TABS__<div class="get">
+<button id="save" type="button">__SAVE__</button>
+<p><span id="kept" role="status"></span> <span aria-hidden="true"></span></p>
+<div id="help" hidden>
+<button id="copy" type="button">คัดลอกลิงก์หน้านี้</button>
+<p id="link">__LINK__</p>
+</div>
+</div>
+<div class="note">
+<p><span id="say" role="status">__START__</span> <span aria-hidden="true"></span></p>
+<button id="whole" type="button" hidden></button>
+</div>
+<video id="film" aria-label="คลิป __TITLE__" controls playsinline preload="metadata" poster="__COVER__" src="__PLAY__"></video>
+<div class="side">
+<p id="made" hidden></p>
+__CREDITS__
+</div>
+</main>
+<script>
+{
+  const at = (id) => document.getElementById(id);
+  const film = at('film'), whole = at('whole'), save = at('save'), help = at('help');
+  // แต่ละแบบของคลิป: play = ไฟล์เบาสำหรับเล่นในหน้านี้, post = ไฟล์ที่ดาวน์โหลดไปโพสต์
+  const films = /*CLIPS*/[];
+  const size = /*SIZES*/{};
+  let now = films[0], timer = 0, stalls = 0, silence = 0;
+
+  // บรรทัดสถานะ: เปอร์เซ็นต์อยู่คนละช่องกับข้อความ โปรแกรมอ่านหน้าจอจะได้ไม่อ่านทวนทุกเปอร์เซ็นต์
+  const line = (id) => (words, percent) => {
+    const text = at(id);
+    if (text.textContent !== words) text.textContent = words;
+    text.nextElementSibling.textContent = percent === undefined ? '' : `${percent}%`;
+  };
+  const note = line('kept'), status = line('say');
+  const nap = (ms) => new Promise((done) => setTimeout(done, ms));
+  // ข้อความของคลิป พร้อมปุ่มโหลดทั้งคลิป (ไม่ใส่ชื่อปุ่ม = ซ่อนปุ่ม)
+  const tell = (words, {percent, button} = {}) => {
+    status(words, percent);
+    if (!button && document.activeElement === whole) film.focus({preventScroll: true});
+    whole.hidden = !button;
+    if (!button) return;
+    whole.textContent = button;
+    whole.scrollIntoView({block: 'nearest'});
+  };
+  const streaming = () => film.hasAttribute('src') && !film.src.startsWith('blob:');
+  const empty = () => { film.removeAttribute('src'); film.load(); };
+
+  // คลิปมาครบจนจบแล้วหรือยัง
+  const buffered = () => film.buffered.length > 0 && film.buffered.end(film.buffered.length - 1) > film.duration - 0.5;
+
+  // โหลดทั้งไฟล์ลงหน่วยความจำ สายหลุดหรือเงียบไปก็ต่อสายใหม่จากไบต์เดิมเอง (ล็อกจอ สลับแอป เปลี่ยนจาก Wi-Fi ไปเน็ตมือถือ)
+  // ยอมแพ้เมื่อต่อใหม่ไม่ติด 4 ครั้งติดกัน หรือไม่มีข้อมูลเลย 20 วินาที นับทีละวินาทีที่หน้านี้ทำงานอยู่ เวลาที่จอดับจึงไม่นับ
+  const kept = {};
+  const share = (file) => Math.min(100, Math.round((kept[file]?.got ?? 0) / size[file] * 100));
+  async function read(file, step, stop = new AbortController()) {
+    const have = kept[file] ??= {parts: [], got: 0};
+    let line, tries = 0, quiet = 0, idle = 0, heard = false;
+    stop.signal.addEventListener('abort', () => line?.abort());
+    const clock = setInterval(() => {
+      if (++quiet >= 20) stop.abort();
+      else if (++idle >= (heard ? 6 : 10) && (have.ranged || !have.got)) line.abort();
+    }, 1000);
+    try {
+      while (have.got < size[file]) {
+        line = new AbortController();
+        heard = false;
+        idle = 0;
+        try {
+          const answer = await fetch(file, {signal: line.signal, headers: have.got ? {Range: `bytes=${have.got}-`} : {}});
+          if (!answer.ok) throw Object.assign(new Error('HTTP ' + answer.status), {final: true});
+          const resumed = answer.headers.get('content-range')?.startsWith(`bytes ${have.got}-`);
+          // เซิร์ฟเวอร์ที่ส่งเป็นช่วงไม่ได้จะส่งมาใหม่ทั้งไฟล์ ต้องทิ้งส่วนเดิม
+          if (!resumed) Object.assign(have, {parts: [], got: 0});
+          have.ranged = resumed || answer.headers.get('accept-ranges') === 'bytes';
+          for (const reader = answer.body.getReader(); ;) {
+            const {done, value} = await reader.read();
+            if (done) break;
+            if (line.signal.aborted) throw new Error('stopped');
+            heard = true;
+            tries = quiet = idle = 0;
+            have.parts.push(value);
+            have.got += value.length;
+            step(share(file));
+          }
+          if (have.got < size[file]) throw new Error('cut');
+        } catch (problem) {
+          // ถ้าต่อจากเดิมไม่ได้ ไม่โหลดใหม่ทั้งไฟล์เอง รอให้คนกด
+          if (stop.signal.aborted || problem.final || (have.got && !have.ranged) || ++tries > 3) throw problem;
+          await nap(500 * tries);
+          if (stop.signal.aborted) throw problem;
+        }
+      }
+      delete kept[file];
+      if (have.got !== size[file]) throw new Error('wrong size');
+      return new Blob(have.parts, {type: 'video/mp4'});
+    } finally {
+      clearInterval(clock);
+    }
+  }
+
+  // ทางสำรอง: มือถือบางเครื่องไม่ยอมเล่นแบบสตรีม และเน็ตช้าจะค้างระหว่างเล่น จึงโหลดให้ครบก่อนแล้วเล่นจากหน่วยความจำ
+  async function playWhole(pressed) {
+    const clip = now, from = film.currentTime;
+    clip.wanted ||= pressed || !film.paused; // คนที่กดหยุดไว้ต้องไม่เจอคลิปเล่นขึ้นมาเอง
+    if (clip.reading) return;
+    clip.reading = true;
+    clearTimeout(timer);
+    stepAside();
+    empty(); // หยุดสตรีมเดิม ไม่ให้แย่งเน็ตกัน
+    tell('กำลังเปิดคลิป');
+    try {
+      clip.url = URL.createObjectURL(clip.file ?? await read(clip.play, (percent) => now === clip && tell('กำลังเปิดคลิป', {percent})));
+    } catch {}
+    const play = clip.wanted;
+    clip.reading = clip.wanted = false;
+    if (now !== clip) return;
+    if (!clip.url) {
+      tell('เปิดคลิปไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง', {button: 'ลองอีกครั้ง'});
+      if (pressed) whole.focus();
+      return;
+    }
+    film.src = clip.url;
+    film.currentTime = from;
+    tell('คลิปพร้อมแล้ว แตะที่คลิปเพื่อเล่น');
+    if (play) film.play().catch(() => {});
+  }
+
+  const refused = () => {
+    if (streaming()) playWhole();
+    else if (film.hasAttribute('src')) tell('เบราว์เซอร์นี้เล่นคลิปไม่ได้ ลองเปิดหน้านี้ในเบราว์เซอร์อื่น');
+  };
+  film.addEventListener('error', refused);
+  film.addEventListener('play', () => {
+    if (!film.hasAttribute('src')) return playWhole(true);
+    if (streaming() && !buffered()) stepAside();
+    if (film.readyState < 3) tell('กำลังเปิดคลิป');
+  });
+  film.addEventListener('pause', () => { if (streaming() && film.currentTime === 0) tell(now.start); });
+  film.addEventListener('playing', () => { clearTimeout(timer); if (whole.hidden) tell(''); });
+  film.addEventListener('ended', () => tell(''));
+  // แตะคลิปที่โหลดไม่สำเร็จ = ลองใหม่
+  film.addEventListener('click', () => { if (!film.hasAttribute('src')) playWhole(true); });
+  whole.addEventListener('click', () => playWhole(true));
+
+  // ค้างกลางคลิปนาน หรือค้างซ้ำ: เสนอให้โหลดให้ครบก่อน
+  film.addEventListener('waiting', () => {
+    if (!streaming() || film.currentTime === 0) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!film.paused) tell('เน็ตช้า รอให้คลิปมาครบก่อนจะเล่นได้ไม่สะดุด', {button: 'รอให้ครบ แล้วค่อยเล่น'});
+    }, film.seeking ? 6000 : ++stalls > 1 ? 0 : 2500);
+  });
+  // เซิร์ฟเวอร์ที่ส่งไฟล์เป็นช่วงไม่ได้: เล่นได้แต่เลื่อนแล้วเด้งกลับต้นคลิป มีคนเลื่อนเมื่อไรจึงโหลดทั้งคลิปให้
+  film.addEventListener('seeking', () => {
+    const {seekable, duration} = film;
+    if (streaming() && !(seekable.length && seekable.end(seekable.length - 1) > duration - 1)) playWhole();
+  });
+
+  // ---- ดาวน์โหลด ----
+  // บน claude.ai หน้านี้บันทึกไฟล์เองไม่ได้ ต้องฝากแอปที่เปิดหน้านี้: undefined = แอปยังไม่ตอบ, null = แอปนี้บันทึกไม่ได้
+  // บนเว็บทั่วไป (ไม่มี window.claude) ใช้ลิงก์ดาวน์โหลดธรรมดา
+  let downloads;
+  const web = {save: async ({filename, data}) => {
+    const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(data), download: filename});
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }};
+  const asked = (async () => (window.claude ? window.claude.use?.('downloads') : web))().catch(() => null).then((shelf) => {
+    downloads = shelf ?? null;
+    if (!downloads) for (const {job} of films) job?.stop.abort(); // โหลดต่อก็บันทึกไม่ได้ ไม่เปลืองเน็ต
+  });
+
+  // สถานะแยกตามแบบของคลิป link = แสดงลิงก์ให้เอาไปเปิดที่อื่น ข้อความใหม่ต้องเห็นได้โดยไม่ต้องเลื่อน แม้ตั้งตัวอักษรใหญ่
+  const report = (clip, words, {percent, link = false} = {}) => {
+    const fresh = words && clip.said?.[0] !== words;
+    clip.said = [words, {percent, link}];
+    if (clip !== now) return;
+    note(words, percent);
+    help.hidden = !(link && address);
+    if (fresh) at(help.hidden ? 'kept' : 'copy').scrollIntoView({block: 'nearest'});
+  };
+
+  // โหลดไฟล์ไว้ในหน่วยความจำก่อน กดแล้วจึงได้ไฟล์ในครั้งเดียว (ต่ำกว่า 16 MiB แอปไม่ถามซ้ำ)
+  const fetchPost = (clip) => {
+    if (clip.job) return clip.job.done;
+    const job = clip.job = {stop: new AbortController()};
+    job.done = (async () => {
+      try {
+        clip.file = await read(clip.post, (percent) => { if (clip.preparing && !clip.late) report(clip, 'กำลังเตรียมไฟล์', {percent}); }, job.stop);
+      } catch (problem) {
+        if (clip.job === job) clip.failed = true;
+        throw problem;
+      } finally {
+        if (clip.job === job) clip.job = null;
+      }
+    })();
+    return job.done;
+  };
+  // พักการโหลดรอไว้ หลีกทางให้คลิปที่กำลังจะเล่น แต่ไม่พักถ้ามีคนกดดาวน์โหลดแล้ว
+  const stepAside = () => {
+    for (const clip of films) if (clip.job && !clip.preparing) {
+      const {stop} = clip.job;
+      clip.job = null;
+      stop.abort();
+    }
+  };
+
+  // บน iPhone มีสองจังหวะ: กดยืนยันในหน้าต่างของแอป แล้วเลือกในเมนูของเครื่อง (แอป Claude) หรือกดดาวน์โหลด (Safari)
+  const {userAgent, maxTouchPoints} = navigator;
+  const iphone = /iPhone|iPad|iPod/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1);
+  const ask = 'ถ้ามีหน้าต่างขึ้นมา ให้กด Save file' + (iphone ? ' แล้วเลือก "บันทึกวิดีโอ" (Save Video) หรือ "ดาวน์โหลด" (Download)' : '');
+  const where = iphone ? 'ดูในแอปรูปภาพ หรือแอปไฟล์ที่โฟลเดอร์รายการดาวน์โหลด' : 'ถ้าไม่เห็น ให้ดูในโฟลเดอร์ดาวน์โหลด';
+  const address = at('link').textContent.trim();
+  const browser = (address ? 'คัดลอกลิงก์ไปเปิดใน' : 'เปิดหน้านี้ใน') + ' Chrome หรือ Safari' + (window.claude ? ' ที่ล็อกอิน Claude แล้ว' : '');
+  const refusal = ({code, message}, sent) => {
+    if (code === 'line') return [location.protocol === 'file:' ? `เปิดจากโฟลเดอร์ในเครื่องอยู่ ไฟล์วิดีโอคือ ${now.post} ในโฟลเดอร์เดียวกัน` : 'ดาวน์โหลดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดอีกครั้ง'];
+    if (code === 'declined') return [sent ? 'ไม่ได้บันทึกซ้ำ ไฟล์เดิมส่งให้เครื่องไปแล้ว ' + where : 'ยังไม่ได้บันทึก กดดาวน์โหลดอีกครั้งได้'];
+    if (/preview/.test(message)) return [`ตัวอย่างในแชตบันทึกไฟล์ไม่ได้ ให้เปิดหน้าเต็มของคลิปนี้ หรือ${browser} แล้วกดดาวน์โหลดอีกครั้ง`, {link: true}];
+    if (code === 'rate_limited') return ['ถ้ามีหน้าต่าง Save file เปิดอยู่ ให้กดยืนยันในนั้น ถ้าไม่มี รอสักครู่แล้วกดใหม่'];
+    if (code === 'host_unavailable') return [`แอปนี้บันทึกไฟล์ไม่ได้ ให้${browser} แล้วกดดาวน์โหลดอีกครั้ง`, {link: true}];
+    return [`บันทึกไม่สำเร็จ ลองกดอีกครั้ง ถ้ายังไม่ได้ ให้${browser}`, {link: true}];
+  };
+
+  let saving = null; // การบันทึกที่แอปยังไม่ตอบ
+  save.addEventListener('click', async () => {
+    const clip = now;
+    if (clip.preparing || performance.now() - clip.handed < 1500) return; // กดซ้ำระหว่างเตรียมไฟล์ หรือแตะเบิ้ล = ครั้งเดียวกัน
+    const turn = clip.turn = (clip.turn ?? 0) + 1;
+    const older = () => turn < (clip.sent ?? 0); // มีการกดครั้งหลังที่ได้ไฟล์ไปแล้ว ครั้งนี้ไม่ต้องพูดอะไรอีก
+    let timer = 0;
+    clip.preparing = true;
+    try {
+      if (downloads === undefined || (downloads && !clip.file)) {
+        stepAside();
+        report(clip, 'กำลังเตรียมไฟล์', {percent: clip.file ? undefined : share(clip.post)});
+        const coming = clip.file ? null : fetchPost(clip).catch(() => { throw {code: 'line'}; });
+        coming?.catch(() => {});
+        timer = setTimeout(() => {
+          clip.late = downloads === undefined;
+          if (clip.late) report(clip, `แอปยังไม่ตอบ รอสักครู่ หรือ${browser}`, {link: true});
+        }, 12000);
+        await asked;
+        clip.late = false;
+        if (downloads) await coming;
+        clearTimeout(timer);
+      }
+      if (!downloads) throw {code: 'host_unavailable'};
+      // แอปเปิดหน้าต่างยืนยันได้ทีละไฟล์ ต้องรอให้ไฟล์ของอีกแบบจบก่อน
+      while (saving && saving.clip !== clip) {
+        report(clip, 'รออีกแบบบันทึกเสร็จก่อน ถ้ามีหน้าต่างขึ้นมา ให้กด Save file แล้วไฟล์นี้จะตามมา');
+        await saving.done;
+      }
+      clip.handed = performance.now();
+      const answer = downloads.save({filename: clip.post, data: clip.file});
+      const mine = saving = {clip, done: answer.then(() => {}, () => {}).then(() => { if (saving === mine) saving = null; })};
+      clip.preparing = false;
+      timer = setTimeout(() => {
+        if (older()) return;
+        report(clip, ask);
+        timer = setTimeout(() => { if (!older()) report(clip, `ถ้าไม่มีหน้าต่าง Save file ขึ้นมา ให้${browser}`, {link: true}); }, 8000);
+      }, 400);
+      await answer;
+      clip.sent = Math.max(turn, clip.sent ?? 0);
+      report(clip, 'ส่งไฟล์ให้เครื่องของคุณแล้ว ' + where);
+    } catch (problem) {
+      clip.handed = -Infinity; // ยังไม่ได้ไฟล์ กดใหม่ได้ทันที
+      if (!older()) report(clip, ...refusal(problem ?? {}, clip.sent));
+    } finally {
+      if (turn === clip.turn) clip.preparing = false;
+      clearTimeout(timer);
+    }
+  });
+
+  at('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(at('link').textContent);
+      report(now, 'คัดลอกแล้ว วางในช่องที่อยู่ของ Chrome หรือ Safari ได้เลย', {link: true});
+    } catch {
+      getSelection().selectAllChildren(at('link'));
+      report(now, 'แตะค้างที่ลิงก์ด้านล่างเพื่อคัดลอก', {link: true});
+    }
+  });
+
+  // ยังไม่เห็นภาพแรก และไม่มีข้อมูลเข้ามาเลย 8 วินาที: เปลี่ยนไปทางสำรองเอง
+  for (const sign of ['loadstart', 'progress']) film.addEventListener(sign, () => { silence = 0; });
+  setInterval(() => {
+    const waiting = !film.paused || (film.readyState === 0 && film.networkState === 2);
+    if (!waiting || !streaming() || document.hidden || film.currentTime > 0 || film.readyState > 2) silence = 0;
+    else if (++silence >= 8) playWhole();
+
+    // โหลดไฟล์ดาวน์โหลดรอไว้ เฉพาะตอนที่เปิดดูหน้านี้อยู่และคลิปไม่ได้ใช้เน็ต พลาดแล้วไม่ลองเองซ้ำ รอให้คนกด
+    const busy = now.reading || (streaming() && (film.readyState === 0 ? performance.now() < 5000 : !film.paused && !buffered()));
+    if (busy || downloads === null || now.file || now.failed || document.hidden || navigator.connection?.saveData) return;
+    if (!films.some((clip) => clip.job)) fetchPost(now).catch(() => {});
+  }, 1000);
+
+  const dress = (clip) => {
+    save.textContent = clip.save;
+    at('made').textContent = clip.note;
+    at('made').hidden = !clip.note;
+  };
+  dress(now);
+  if (films.length > 1) for (const clip of films) at(clip.id).addEventListener('click', () => {
+    if (clip === now) return;
+    now = clip;
+    stalls = 0;
+    clearTimeout(timer);
+    for (const other of films) at(other.id).setAttribute('aria-pressed', other === clip);
+    dress(clip);
+    film.poster = clip.cover;
+    if (clip.reading) { empty(); tell('กำลังเปิดคลิป'); }
+    else { film.src = clip.url ?? clip.play; tell(clip.start); }
+    stepAside();
+    report(clip, ...clip.said ?? ['']);
+  });
+
+  if (film.error) refused(); // สตรีมถูกปฏิเสธก่อนสคริปต์พร้อม
+}
+</script>
+<!-- ฟอนต์อยู่ท้ายสุด: ถ้าโหลดช้า ปุ่มเล่นและทางสำรองต้องทำงานได้ก่อน -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wdth,wght@62.5..100,400..900&display=swap">
+</body>
+</html>

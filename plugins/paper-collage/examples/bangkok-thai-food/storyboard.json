@@ -1,0 +1,1200 @@
+{
+  "project": {
+    "title": "4 ร้านเด็ด อาหารไทยในกรุงเทพฯ",
+    "preset": "PAPER_COLLAGE",
+    "wrapperMode": "NONE",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 24,
+    "posterizeFps": 12,
+    "totalDurationSec": 18.25
+  },
+  "audio": {
+    "bed": "sfx/vintage_film_loop.wav",
+    "bedVolume": 0.12,
+    "music": "sfx/music_food.wav",
+    "musicVolume": 0.55,
+    "bpm": 96
+  },
+  "globalStyleTokens": {
+    "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+    "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
+  },
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "startSec": 0,
+      "endSec": 2.667,
+      "startFrame": 0,
+      "endFrame": 64,
+      "voiceover": "เปิดวาร์ปสี่ร้านเด็ด อาหารไทยในกรุงเทพฯ",
+      "heroWord": "4 ร้านเด็ด",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 26,
+      "subtitle": "เปิดวาร์ป",
+      "label": "อาหารไทยในกรุงเทพฯ",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.07,
+        "panXFrom": 14,
+        "panXTo": -14,
+        "panYFrom": 6,
+        "panYTo": -10,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_morning.webp",
+          "prompt": "Pale teal-blue tropical morning sky fading to warm cream near the horizon, a few soft low clouds, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/city.webp",
+          "driftX": -14,
+          "prompt": "Wide strip of Bangkok rooftops and distant skyline spanning horizontally, trees and orange temple roofs in front, black-and-white halftone with faint colour, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/tuk_m.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.68,
+          "yOffsetPercent": 15.5,
+          "prompt": "Blue and yellow Bangkok tuk-tuk parked at a slight three-quarter angle facing left, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloud_a.webp",
+            "xPercent": 10,
+            "yPercent": 26,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Large fluffy cream-white cumulus cloud, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_c.webp",
+            "xPercent": 92,
+            "yPercent": 35,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Small wispy cream-white cloud, {{propSuffix}}"
+          },
+          {
+            "file": "assets/plane.webp",
+            "xPercent": 74,
+            "yPercent": 10.5,
+            "floatAmp": 0,
+            "rotateDeg": -5,
+            "prompt": "Vintage twin-propeller airliner in flight, side view, silver-grey archival photograph, {{propSuffix}}"
+          },
+          {
+            "file": "assets/arun.webp",
+            "xPercent": 11.3,
+            "yPercent": 35.4,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "The central prang of Wat Arun in Bangkok with its smaller towers and riverside trees, eye-level view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/boat.webp",
+            "xPercent": 38,
+            "yPercent": 64,
+            "floatAmp": 4,
+            "rotateDeg": 0,
+            "prompt": "Small Thai long-tail river boat with a canopy, side view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/road.webp",
+            "xPercent": 50,
+            "yPercent": 90,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Strip of dark asphalt road with white dashes and a red-and-white painted kerb, spanning edge to edge, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tuk_l.webp",
+            "xPercent": 21,
+            "yPercent": 59.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "หิว",
+            "prompt": "Blue Bangkok tuk-tuk with a yellow frame, front three-quarter view, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/tuk_r.webp",
+            "xPercent": 81,
+            "yPercent": 60,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "เลย",
+            "prompt": "Green and white Bangkok tuk-tuk, front view, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/hib.webp",
+            "xPercent": 3,
+            "yPercent": 87,
+            "floatAmp": 0,
+            "rotateDeg": 22,
+            "prompt": "Red hibiscus flower with serrated green leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/fran.webp",
+            "xPercent": 98,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": -16,
+            "prompt": "Cluster of pale yellow frangipani flowers with long dark green leaves, botanical plate, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "WHIP_PAN_H",
+        "direction": "LEFT",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.667,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 2.25,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s02_thipsamai",
+      "startSec": 2.375,
+      "endSec": 5,
+      "startFrame": 57,
+      "endFrame": 120,
+      "voiceover": "ร้านแรก ทิพย์สมัย ผัดไทยมันกุ้งห่อไข่",
+      "heroWord": "ผัดไทย",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 24.6,
+      "subtitle": "พระนคร (มหาไชย)",
+      "label": "ทิพย์สมัย ผัดไทยประตูผี",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.06,
+        "panXFrom": 16,
+        "panXTo": -10,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_parch.webp",
+          "prompt": "Aged parchment paper with broad pale golden sunburst rays spreading up from the lower center, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/cloud_b.webp",
+          "driftX": 40,
+          "prompt": "Low flat cream-white cloud bank spanning horizontally, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/padthai.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.98,
+          "yOffsetPercent": 26.6,
+          "prompt": "Pad thai wrapped in a thin golden egg crepe, topped with two large orange river prawns, fresh coriander and red chilli, low three-quarter view, no plate, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/mount.webp",
+            "xPercent": 95,
+            "yPercent": 32.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "The golden chedi of the Golden Mount temple in Bangkok, low angle, tall slender spire, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloth_red.webp",
+            "xPercent": 50,
+            "yPercent": 85,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Red and cream checked Thai cotton cloth laid flat in perspective like a table top, {{propSuffix}}"
+          },
+          {
+            "file": "assets/banana.webp",
+            "xPercent": 50,
+            "yPercent": 56,
+            "floatAmp": 0,
+            "rotateDeg": -4,
+            "prompt": "Piece of fresh glossy green banana leaf with fine parallel veins, laid flat, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 16.6,
+            "floatAmp": 0,
+            "rotateDeg": -8,
+            "text": "1",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/lime.webp",
+            "xPercent": 10,
+            "yPercent": 74,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Whole green limes and one lime cut in half, {{propSuffix}}"
+          },
+          {
+            "file": "assets/chilli.webp",
+            "xPercent": 88,
+            "yPercent": 72,
+            "floatAmp": 0,
+            "rotateDeg": 12,
+            "prompt": "One fresh red and green chilli lying horizontally, {{propSuffix}}"
+          },
+          {
+            "file": "assets/boug.webp",
+            "xPercent": 3,
+            "yPercent": 93,
+            "floatAmp": 0,
+            "rotateDeg": 24,
+            "prompt": "Hanging cluster of red bougainvillea with small green leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/fern_b.webp",
+            "xPercent": 98,
+            "yPercent": 92,
+            "floatAmp": 0,
+            "rotateDeg": -34,
+            "prompt": "One green fern frond with broad leaflets, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tag.webp",
+            "xPercent": 61,
+            "yPercent": 62,
+            "floatAmp": 0,
+            "rotateDeg": 5,
+            "text": "ประมาณ 101–250 บาท/คน",
+            "prompt": "Blank aged cream paper price tag with a brass eyelet on the left, {{propSuffix}}"
+          }
+        ],
+        "wipe": {
+          "file": "assets/wipe.webp",
+          "prompt": "Dense tall cluster of red hibiscus, bougainvillea, white orchids, pink lotus and green fern leaves, {{wipeSuffix}}"
+        }
+      },
+      "transitionOut": {
+        "type": "BOTANICAL_WIPE",
+        "direction": "UP",
+        "durationFrames": 10
+      },
+      "sfx": [
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.292,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.458,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.625,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.792,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_rustle.wav",
+          "atSec": 2.333,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s03_krua_apsorn",
+      "startSec": 5,
+      "endSec": 7.667,
+      "startFrame": 120,
+      "endFrame": 184,
+      "voiceover": "ร้านสอง ครัวอัปษร ไข่ฟูปู",
+      "heroWord": "ไข่ฟูปู",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 23,
+      "subtitle": "ถนนดินสอ",
+      "label": "ครัวอัปษร",
+      "stickers": [
+        "ภาพประกอบ"
+      ],
+      "camera": {
+        "type": "PULL_OUT",
+        "scaleFrom": 1.05,
+        "scaleTo": 1,
+        "panXFrom": -12,
+        "panXTo": 12,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_cerulean.webp",
+          "prompt": "Soft cerulean-blue daytime sky fading to cream, thin scattered cumulus clouds, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/cloud_d.webp",
+          "driftX": -40,
+          "prompt": "Puffy cream-white cumulus cloud with soft grey underside, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/omelette.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 1,
+          "yOffsetPercent": 22.3,
+          "prompt": "Fluffy crispy Thai crab omelette, golden brown with lacy edges and visible lumps of crab meat, on an oval white plate, high three-quarter view, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloud_e.webp",
+            "xPercent": 6,
+            "yPercent": 17,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Tall towering cream-white cumulus cloud, {{propSuffix}}"
+          },
+          {
+            "file": "assets/swing.webp",
+            "xPercent": 50,
+            "yPercent": 44,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "The tall red teak pillars and carved crossbeam of the Giant Swing in Bangkok, low angle, slate-blue halftone print, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloth_blue.webp",
+            "xPercent": 50,
+            "yPercent": 85,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Blue and cream checked Thai cotton cloth laid flat in perspective like a table top, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 16.6,
+            "floatAmp": 0,
+            "rotateDeg": 7,
+            "text": "2",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/crab.webp",
+            "xPercent": 22.5,
+            "yPercent": 39,
+            "floatAmp": 0,
+            "rotateDeg": -7,
+            "prompt": "Whole steamed bright orange-red mud crab seen from above, {{propSuffix}}"
+          },
+          {
+            "file": "assets/egg.webp",
+            "xPercent": 11,
+            "yPercent": 74,
+            "floatAmp": 0,
+            "rotateDeg": 8,
+            "prompt": "One brown hen egg, {{propSuffix}}"
+          },
+          {
+            "file": "assets/orc_b.webp",
+            "xPercent": 4,
+            "yPercent": 93,
+            "floatAmp": 0,
+            "rotateDeg": 20,
+            "prompt": "Spray of white and pink dendrobium orchids with green leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cal_a.webp",
+            "xPercent": 98,
+            "yPercent": 93,
+            "floatAmp": 0,
+            "rotateDeg": -30,
+            "prompt": "One heart-shaped caladium leaf, pink center and green edge, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tag.webp",
+            "xPercent": 61,
+            "yPercent": 64,
+            "floatAmp": 0,
+            "rotateDeg": -5,
+            "text": "ประมาณ 101–250 บาท/คน",
+            "prompt": "Blank aged cream paper price tag with a brass eyelet on the left, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "WHIP_PAN_V",
+        "direction": "UP",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.167,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.25,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.333,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.417,
+          "volume": 0.32
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.5,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.667,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 2.25,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s04_jeh_o",
+      "startSec": 7.375,
+      "endSec": 10,
+      "startFrame": 177,
+      "endFrame": 240,
+      "voiceover": "ร้านสาม เจ๊โอว มาม่าโอ้โหหน้ารวม",
+      "heroWord": "มาม่า",
+      "heroWordColor": "#F4C430",
+      "heroWordYPercent": 24.4,
+      "subtitle": "บรรทัดทอง",
+      "label": "เจ๊โอว ข้าวต้มเป็ด",
+      "stickers": [
+        "โอ้โหหน้ารวม",
+        "ภาพประกอบ"
+      ],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.07,
+        "panXFrom": -10,
+        "panXTo": 14,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_night.webp",
+          "prompt": "Deep indigo and violet city night sky with a faint warm glow along the horizon and tiny scattered stars, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/night.webp",
+          "driftX": -18,
+          "prompt": "Wide strip of Bangkok skyline at dusk spanning horizontally, dark towers with small warm lit windows, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/tomyum.webp",
+          "entryAnimation": "SLIDE_LEFT",
+          "tornPaperBorder": true,
+          "scale": 1.14,
+          "yOffsetPercent": 16.6,
+          "prompt": "Large white bowl of creamy orange tom yum instant noodles with river prawns, minced pork, a soft-boiled egg and spring onion, high three-quarter view, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/moon.webp",
+            "xPercent": 91,
+            "yPercent": 15,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Round cream full moon with faint craters, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_n.webp",
+            "xPercent": 20,
+            "yPercent": 26,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Low flat lavender night cloud bank spanning horizontally, {{propSuffix}}"
+          },
+          {
+            "file": "assets/lights.webp",
+            "xPercent": 50,
+            "yPercent": 4.6,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Strings of warm glowing round light bulbs hanging in shallow curves from edge to edge, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloth_night.webp",
+            "xPercent": 50,
+            "yPercent": 86,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Maroon and tan checked Thai cotton cloth in evening light, laid flat in perspective like a table top, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 16.6,
+            "floatAmp": 0,
+            "rotateDeg": -7,
+            "text": "3",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/steam_b.webp",
+            "xPercent": 84,
+            "yPercent": 38.5,
+            "floatAmp": 12,
+            "rotateDeg": 0,
+            "prompt": "Curling white paper-cut steam wisp leaning right, {{propSuffix}}"
+          },
+          {
+            "file": "assets/sticks2.webp",
+            "xPercent": 8,
+            "yPercent": 70,
+            "floatAmp": 0,
+            "rotateDeg": 14,
+            "prompt": "Pair of pale lacquered chopsticks standing diagonally, {{propSuffix}}"
+          },
+          {
+            "file": "assets/ti_b.webp",
+            "xPercent": 97,
+            "yPercent": 92.5,
+            "floatAmp": 0,
+            "rotateDeg": -14,
+            "prompt": "Ti plant with broad dark crimson leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tag.webp",
+            "xPercent": 28,
+            "yPercent": 65,
+            "floatAmp": 0,
+            "rotateDeg": -5,
+            "text": "ประมาณ 251–500 บาท/คน",
+            "prompt": "Blank aged cream paper price tag with a brass eyelet on the left, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.375,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.458,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.625,
+          "volume": 0.36
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.792,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.958,
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s05_flash",
+      "startSec": 10,
+      "endSec": 10.583,
+      "startFrame": 240,
+      "endFrame": 254,
+      "flashBeat": true,
+      "voiceover": "หิวยัง?",
+      "heroWord": "หิวยัง?",
+      "heroWordColor": "#FAF6EE",
+      "heroWordYPercent": 42,
+      "subtitle": null,
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "PULL_OUT",
+        "scaleFrom": 1.12,
+        "scaleTo": 1,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_verm.webp",
+          "prompt": "Flat vermilion-red poster paper with a halftone dot gradient growing denser toward the edges, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": {
+          "file": "assets/lift.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 1.6,
+          "yOffsetPercent": -7.5,
+          "prompt": "Extreme close-up of wooden chopsticks lifting a glossy chunk of braised beef out of a bowl of dark noodle soup with celery leaves, {{fgCutoutSuffix}}"
+        },
+        "props": []
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0,
+          "volume": 0.65
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s06_wattana",
+      "startSec": 10.583,
+      "endSec": 13.292,
+      "startFrame": 254,
+      "endFrame": 319,
+      "voiceover": "ร้านสี่ วัฒนาพานิช เนื้อตุ๋น",
+      "heroWord": "เนื้อตุ๋น",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 23.5,
+      "subtitle": "เอกมัย",
+      "label": "วัฒนาพานิช",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.06,
+        "panXFrom": 10,
+        "panXTo": -10,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_amber.webp",
+          "prompt": "Warm amber late-afternoon sky with thin golden clouds, fading to pale honey near the horizon, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/cloud_b.webp",
+          "driftX": 40,
+          "prompt": "Low flat cream-white cloud bank spanning horizontally, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/beef.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.92,
+          "yOffsetPercent": 16.6,
+          "prompt": "White bowl of Thai braised beef noodle soup in dark herbal broth with sliced beef, beef balls, rice noodles and celery leaves, high three-quarter view, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/viaduct.webp",
+            "xPercent": 50,
+            "yPercent": 16.4,
+            "floatAmp": 0,
+            "rotateDeg": 5,
+            "prompt": "Long straight grey concrete elevated-rail viaduct beam spanning edge to edge, side view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/train.webp",
+            "xPercent": 34,
+            "yPercent": 8.2,
+            "floatAmp": 0,
+            "rotateDeg": -5,
+            "prompt": "White and blue elevated city train seen at an angle from the front, windows reflecting the sky, no logos, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloth_green.webp",
+            "xPercent": 50,
+            "yPercent": 86,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Green and cream checked Thai cotton cloth laid flat in perspective like a table top, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 19.6,
+            "floatAmp": 0,
+            "rotateDeg": 6,
+            "text": "4",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/steam_c.webp",
+            "xPercent": 41,
+            "yPercent": 50.5,
+            "floatAmp": 10,
+            "rotateDeg": 0,
+            "prompt": "Short curling white paper-cut steam wisp, {{propSuffix}}"
+          },
+          {
+            "file": "assets/anise.webp",
+            "xPercent": 17,
+            "yPercent": 42.4,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Three brown star anise pods, {{propSuffix}}"
+          },
+          {
+            "file": "assets/sticks.webp",
+            "xPercent": 92,
+            "yPercent": 73,
+            "floatAmp": 0,
+            "rotateDeg": -10,
+            "prompt": "Pair of plain wooden chopsticks lying diagonally, {{propSuffix}}"
+          },
+          {
+            "file": "assets/ti_a.webp",
+            "xPercent": 4,
+            "yPercent": 91,
+            "floatAmp": 0,
+            "rotateDeg": 16,
+            "prompt": "Ti plant with narrow red and green striped leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/lotus.webp",
+            "xPercent": 97,
+            "yPercent": 94,
+            "floatAmp": 0,
+            "rotateDeg": -10,
+            "prompt": "Open pink lotus flower with a green seed head, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tag.webp",
+            "xPercent": 61,
+            "yPercent": 62,
+            "floatAmp": 0,
+            "rotateDeg": 5,
+            "text": "ประมาณ 101–250 บาท/คน",
+            "prompt": "Blank aged cream paper price tag with a brass eyelet on the left, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "ZOOM_PUSH_BLUR",
+        "direction": "IN",
+        "durationFrames": 8
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.25,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.333,
+          "volume": 0.32
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.417,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.667,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/riser_whoosh.wav",
+          "atSec": 2.167,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "s07_newspaper",
+      "startSec": 12.958,
+      "endSec": 15.75,
+      "startFrame": 311,
+      "endFrame": 378,
+      "flatLay": true,
+      "voiceover": "สี่ร้านดัง ต้องไปลอง",
+      "heroWord": "4 ร้านดัง ต้องไปลอง!",
+      "heroWordColor": null,
+      "heroWordYPercent": null,
+      "subtitle": null,
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "OVERHEAD_PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.07,
+        "rotateFrom": -2,
+        "rotateTo": 1,
+        "panYFrom": 10,
+        "panYTo": -20,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_kraft.webp",
+          "prompt": "Overhead 90-degree view of plain wrinkled brown kraft paper filling the frame, gentle creases, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": null,
+        "newspaper": {
+          "sheet": "assets/newsprint.webp",
+          "photo": "assets/newsphoto.webp",
+          "headline": "4 ร้านดัง\nต้องไปลอง!",
+          "kicker": "พระนคร • ถนนดินสอ • บรรทัดทอง • เอกมัย",
+          "caption": "ผัดไทยมันกุ้งห่อไข่ ร้านทิพย์สมัย",
+          "columns": [
+            {
+              "heading": "ทิพย์สมัย",
+              "meta": "ผัดไทยมันกุ้งห่อไข่"
+            },
+            {
+              "heading": "ครัวอัปษร",
+              "meta": "ไข่ฟูปู"
+            },
+            {
+              "heading": "เจ๊โอว",
+              "meta": "มาม่าโอ้โหหน้ารวม"
+            },
+            {
+              "heading": "วัฒนาพานิช",
+              "meta": "ก๋วยเตี๋ยวเนื้อตุ๋น"
+            }
+          ]
+        },
+        "props": [
+          {
+            "file": "assets/snap_city.webp",
+            "xPercent": 90,
+            "yPercent": 9,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "Small white-bordered print photograph of Bangkok rooftops, {{propSuffix}}"
+          },
+          {
+            "file": "assets/snap_beef.webp",
+            "xPercent": 8,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": -12,
+            "prompt": "Small white-bordered print photograph of a bowl of beef noodle soup, {{propSuffix}}"
+          },
+          {
+            "file": "assets/stamp.webp",
+            "xPercent": 88,
+            "yPercent": 92.5,
+            "floatAmp": 0,
+            "rotateDeg": 9,
+            "prompt": "Vintage postage stamp with perforated edges showing the Wat Arun prang in blue ink, no lettering, {{propSuffix}}"
+          },
+          {
+            "file": "assets/limecut.webp",
+            "xPercent": 6,
+            "yPercent": 14,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "Round cross-section slice of a green lime, {{propSuffix}}"
+          },
+          {
+            "file": "assets/chilli2.webp",
+            "xPercent": 97,
+            "yPercent": 40,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "One long glossy red chilli standing vertically, {{propSuffix}}"
+          },
+          {
+            "file": "assets/anise2.webp",
+            "xPercent": 47,
+            "yPercent": 89,
+            "floatAmp": 0,
+            "rotateDeg": -8,
+            "prompt": "Two brown star anise pods seen from above, {{propSuffix}}"
+          },
+          {
+            "file": "assets/sticks.webp",
+            "xPercent": 2,
+            "yPercent": 58,
+            "floatAmp": 0,
+            "rotateDeg": 48,
+            "prompt": "Pair of plain wooden chopsticks lying diagonally, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "WHIP_PAN_H",
+        "direction": "RIGHT",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.208,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.792,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 2.375,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s08_cta",
+      "startSec": 15.458,
+      "endSec": 18.25,
+      "startFrame": 371,
+      "endFrame": 438,
+      "voiceover": "ชอบร้านไหนสุด คอมเมนต์บอกกันได้เลย",
+      "heroWord": "คอมเมนต์",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 25.2,
+      "subtitle": "ชอบร้านไหนสุด?",
+      "label": "บอกกันได้เลย",
+      "stickers": [
+        "ภาพประกอบ",
+        "ภาพประกอบ",
+        "กดติดตามไว้ไม่พลาดร้านเด็ด"
+      ],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.05,
+        "panYFrom": 8,
+        "panYTo": -8,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_morning.webp",
+          "prompt": "Pale teal-blue tropical morning sky fading to warm cream near the horizon, a few soft low clouds, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": null,
+        "props": [
+          {
+            "file": "assets/cloud_a.webp",
+            "xPercent": 8,
+            "yPercent": 24,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Large fluffy cream-white cumulus cloud, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_c.webp",
+            "xPercent": 94,
+            "yPercent": 30,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Small wispy cream-white cloud, {{propSuffix}}"
+          },
+          {
+            "file": "assets/sun.webp",
+            "xPercent": 50,
+            "yPercent": 56.2,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Large flat paper disc of a setting sun, vermilion at the top fading to orange, fine halftone dots, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/padthai_s.webp",
+            "xPercent": 28,
+            "yPercent": 44,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Pad thai wrapped in a thin golden egg crepe with prawns and coriander, high three-quarter view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/omelette_s.webp",
+            "xPercent": 73,
+            "yPercent": 45,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Fluffy crispy Thai crab omelette on an oval white plate, high three-quarter view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/tomyum_o.webp",
+            "xPercent": 28,
+            "yPercent": 60.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "White bowl of tom yum noodles with prawns, seen from above, {{propSuffix}}"
+          },
+          {
+            "file": "assets/beef_s.webp",
+            "xPercent": 73,
+            "yPercent": 60.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "White bowl of Thai braised beef noodle soup, high three-quarter view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 8,
+            "yPercent": 40,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "1",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 54,
+            "yPercent": 40,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "2",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 8,
+            "yPercent": 55.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "3",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 54,
+            "yPercent": 55.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "text": "4",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/hib.webp",
+            "xPercent": 3,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": 22,
+            "prompt": "Red hibiscus flower with serrated green leaves, botanical plate, {{propSuffix}}"
+          },
+          {
+            "file": "assets/fran.webp",
+            "xPercent": 98,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": -16,
+            "prompt": "Cluster of pale yellow frangipani flowers with long dark green leaves, botanical plate, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.458,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.625,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.792,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.958,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 1.125,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 1.292,
+          "volume": 0.36
+        }
+      ]
+    }
+  ]
+}

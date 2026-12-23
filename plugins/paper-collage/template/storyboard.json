@@ -1,0 +1,860 @@
+{
+  "project": {
+    "title": "ทำคลิปกระดาษเองได้ใน 3 ขั้น",
+    "preset": "PAPER_COLLAGE",
+    "wrapperMode": "NONE",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 24,
+    "posterizeFps": 12,
+    "totalDurationSec": 15.625
+  },
+  "audio": {
+    "bed": "sfx/vintage_film_loop.wav",
+    "bedVolume": 0.12,
+    "music": "sfx/music_bed.wav",
+    "musicVolume": 0.55,
+    "bpm": 96
+  },
+  "globalStyleTokens": {
+    "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+    "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
+  },
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "startSec": 0,
+      "endSec": 2.667,
+      "startFrame": 0,
+      "endFrame": 64,
+      "voiceover": "คลิปกระดาษแบบนี้ ทำเองได้ใน 3 ขั้น",
+      "heroWord": "คลิปกระดาษ",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 26,
+      "subtitle": "ใคร ๆ ก็ทำได้",
+      "label": "ทำเองใน 3 ขั้น",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.07,
+        "panXFrom": 14,
+        "panXTo": -14,
+        "panYFrom": 6,
+        "panYTo": -10,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_morning.webp",
+          "prompt": "Soft blue morning sky fading to warm cream near the horizon, thin gouache clouds, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/hills_blue.webp",
+          "driftX": -14,
+          "prompt": "Three layers of hazy blue mountain ridges torn from paper, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/balloon.webp",
+          "entryAnimation": "SLIDE_UP",
+          "tornPaperBorder": true,
+          "scale": 0.54,
+          "yOffsetPercent": 25.6,
+          "prompt": "Red and cream striped hot air balloon with a gold band and a wicker basket, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloud_a.webp",
+            "xPercent": 8,
+            "yPercent": 24,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Puffy layered white paper cloud with a flat base, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_b.webp",
+            "xPercent": 90,
+            "yPercent": 38,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Long low white paper cloud with a flat base, {{propSuffix}}"
+          },
+          {
+            "file": "assets/birds.webp",
+            "xPercent": 80,
+            "yPercent": 46,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Three small black paper birds flying, {{propSuffix}}"
+          },
+          {
+            "file": "assets/hills_green.webp",
+            "xPercent": 50,
+            "yPercent": 86.6,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Three layers of rolling green hills torn from paper, a few small pine trees, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/paper_plane.webp",
+            "xPercent": 17,
+            "yPercent": 57,
+            "floatAmp": 0,
+            "rotateDeg": 6,
+            "prompt": "Folded white paper plane flying to the upper right, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_red.webp",
+            "xPercent": 5,
+            "yPercent": 87,
+            "floatAmp": 0,
+            "rotateDeg": 14,
+            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_blue.webp",
+            "xPercent": 97,
+            "yPercent": 89,
+            "floatAmp": 0,
+            "rotateDeg": -12,
+            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "WHIP_PAN_H",
+        "direction": "LEFT",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.167,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.667,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 2.25,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s02_story",
+      "startSec": 2.375,
+      "endSec": 5,
+      "startFrame": 57,
+      "endFrame": 120,
+      "voiceover": "หนึ่ง คิดเรื่อง เปิดให้สะดุด เล่าทีละข้อ แล้วชวนคุย",
+      "heroWord": "คิดเรื่อง",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 24,
+      "subtitle": "ขั้นที่ 1",
+      "label": "หนึ่งฉาก หนึ่งประเด็น",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.06,
+        "panXFrom": 16,
+        "panXTo": -10,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_rays.webp",
+          "prompt": "Aged parchment with wide retro sun rays in cream and warm ochre, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": {
+          "file": "assets/notebook.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.88,
+          "yOffsetPercent": 28.5,
+          "prompt": "Open spiral notebook with blank lined pages and a red cover, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloth_blue.webp",
+            "xPercent": 50,
+            "yPercent": 84,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Blue and white gingham table cloth filling the lower part, frayed top edge, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/fern.webp",
+            "xPercent": 88,
+            "yPercent": 38,
+            "floatAmp": 0,
+            "rotateDeg": 28,
+            "prompt": "Green paper fern frond with paired leaflets, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 15,
+            "floatAmp": 0,
+            "rotateDeg": -8,
+            "text": "1",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/pencil.webp",
+            "xPercent": 70,
+            "yPercent": 63.5,
+            "floatAmp": 0,
+            "rotateDeg": 32,
+            "prompt": "Yellow pencil with a pink eraser, lying horizontally, tip to the left, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cup.webp",
+            "xPercent": 17,
+            "yPercent": 74,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Red coffee cup on a cream saucer, side view, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_red.webp",
+            "xPercent": 97,
+            "yPercent": 90,
+            "floatAmp": 0,
+            "rotateDeg": -18,
+            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+          }
+        ],
+        "wipe": {
+          "file": "assets/wipe.webp",
+          "prompt": "Dense band of colourful layered paper flowers and dark green leaves filling the frame edge to edge, {{wipeSuffix}}"
+        }
+      },
+      "transitionOut": {
+        "type": "BOTANICAL_WIPE",
+        "direction": "UP",
+        "durationFrames": 10
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.208,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.458,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.542,
+          "volume": 0.32
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.625,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/paper_rustle.wav",
+          "atSec": 2.333,
+          "volume": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s03_pictures",
+      "startSec": 5,
+      "endSec": 7.5,
+      "startFrame": 120,
+      "endFrame": 180,
+      "voiceover": "สอง เลือกภาพ ใช้รูปที่ถ่ายเอง หรือชิ้นกระดาษในคลัง",
+      "heroWord": "เลือกภาพ",
+      "heroWordColor": "#D93829",
+      "heroWordYPercent": 24,
+      "subtitle": "ขั้นที่ 2",
+      "label": "รูปที่ถ่ายเองก็ใช้ได้",
+      "stickers": [],
+      "camera": {
+        "type": "PULL_OUT",
+        "scaleFrom": 1.06,
+        "scaleTo": 1,
+        "panXFrom": -12,
+        "panXTo": 12,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_day.webp",
+          "prompt": "Bright cerulean midday sky with small cream gouache clouds, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/city_day.webp",
+          "driftX": 16,
+          "prompt": "Row of simple colourful cut-paper city buildings with small windows, pale towers behind, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/camera.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.78,
+          "yOffsetPercent": 31,
+          "prompt": "Vintage teal and cream film camera, front view, large round lens, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloud_c.webp",
+            "xPercent": 88,
+            "yPercent": 14,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Small puffy white paper cloud with a flat base, {{propSuffix}}"
+          },
+          {
+            "file": "assets/ground.webp",
+            "xPercent": 50,
+            "yPercent": 89,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Horizontal strips of green grass, tan pavement and grey road with a dashed line, torn paper, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 15,
+            "floatAmp": 0,
+            "rotateDeg": 7,
+            "text": "2",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/newsphoto.webp",
+            "xPercent": 17,
+            "yPercent": 46,
+            "floatAmp": 0,
+            "rotateDeg": -11,
+            "prompt": "Black-and-white halftone newspaper picture of a hot air balloon over layered hills, {{photoSuffix}}"
+          },
+          {
+            "file": "assets/newsphoto.webp",
+            "xPercent": 80,
+            "yPercent": 63,
+            "floatAmp": 0,
+            "rotateDeg": 9,
+            "prompt": "Black-and-white halftone newspaper picture of a hot air balloon over layered hills, {{photoSuffix}}"
+          },
+          {
+            "file": "assets/leaf_big.webp",
+            "xPercent": 4,
+            "yPercent": 86,
+            "floatAmp": 0,
+            "rotateDeg": 24,
+            "prompt": "One large lobed green paper leaf with pale veins, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_blue.webp",
+            "xPercent": 97,
+            "yPercent": 91,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.25,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.25,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.417,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.583,
+          "volume": 0.32
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.667,
+          "volume": 0.42
+        }
+      ]
+    },
+    {
+      "id": "s04_flash",
+      "startSec": 7.5,
+      "endSec": 8.125,
+      "startFrame": 180,
+      "endFrame": 195,
+      "flashBeat": true,
+      "voiceover": "ฉับ!",
+      "heroWord": "ฉับ!",
+      "heroWordColor": "#FAF6EE",
+      "heroWordYPercent": 25,
+      "subtitle": null,
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "PULL_OUT",
+        "scaleFrom": 1.16,
+        "scaleTo": 1,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_red.webp",
+          "prompt": "Flat vermilion red poster paper with darker halftone dots toward the edges, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": {
+          "file": "assets/scissors.webp",
+          "entryAnimation": "SLIDE_UP",
+          "tornPaperBorder": true,
+          "scale": 0.6,
+          "yOffsetPercent": 6,
+          "prompt": "Open scissors with steel blades and red handles, blades pointing up, {{fgCutoutSuffix}}"
+        },
+        "props": []
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.167,
+          "volume": 0.65
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.167,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s05_render",
+      "startSec": 8.125,
+      "endSec": 10.792,
+      "startFrame": 195,
+      "endFrame": 259,
+      "voiceover": "สาม กดเรนเดอร์ ได้ไฟล์วิดีโอพร้อมโพสต์",
+      "heroWord": "เรนเดอร์",
+      "heroWordColor": "#F4C430",
+      "heroWordYPercent": 24,
+      "subtitle": "ขั้นที่ 3",
+      "label": "ได้ไฟล์ MP4 พร้อมโพสต์",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.06,
+        "panYFrom": 10,
+        "panYTo": -8,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_night.webp",
+          "prompt": "Deep indigo night sky with small stars, purple and coral glow at the horizon, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/city_night.webp",
+          "driftX": -18,
+          "prompt": "Row of dark indigo cut-paper city buildings with glowing yellow windows, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/clapper.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.76,
+          "yOffsetPercent": 28.5,
+          "prompt": "Black film clapperboard with striped top arm raised, blank board, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/moon.webp",
+            "xPercent": 86,
+            "yPercent": 14,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Round cream paper full moon with a few soft craters, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_night.webp",
+            "xPercent": 14,
+            "yPercent": 27,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Puffy lavender paper cloud for a night sky, {{propSuffix}}"
+          },
+          {
+            "file": "assets/lights.webp",
+            "xPercent": 50,
+            "yPercent": 4.6,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Three strings of warm glowing round light bulbs hanging across the top, {{propSuffix}}"
+          },
+          {
+            "file": "assets/badge.webp",
+            "xPercent": 14,
+            "yPercent": 15,
+            "floatAmp": 0,
+            "rotateDeg": -6,
+            "text": "3",
+            "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, {{propSuffix}}"
+          },
+          {
+            "file": "assets/star.webp",
+            "xPercent": 90,
+            "yPercent": 47,
+            "floatAmp": 0,
+            "rotateDeg": 12,
+            "prompt": "Golden five-pointed paper star with halftone shading, {{propSuffix}}"
+          },
+          {
+            "file": "assets/fern.webp",
+            "xPercent": 4,
+            "yPercent": 86,
+            "floatAmp": 0,
+            "rotateDeg": 22,
+            "prompt": "Green paper fern frond with paired leaflets, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_red.webp",
+            "xPercent": 97,
+            "yPercent": 89,
+            "floatAmp": 0,
+            "rotateDeg": -10,
+            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "ZOOM_PUSH_BLUR",
+        "direction": "IN",
+        "durationFrames": 8
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.208,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.458,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.625,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/riser_whoosh.wav",
+          "atSec": 2.125,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "s06_news",
+      "startSec": 10.458,
+      "endSec": 13.292,
+      "startFrame": 251,
+      "endFrame": 319,
+      "flatLay": true,
+      "voiceover": "สรุปสั้น ๆ คิดเรื่อง เลือกภาพ แล้วกดเรนเดอร์",
+      "heroWord": "สามขั้น ได้คลิป",
+      "heroWordColor": null,
+      "heroWordYPercent": null,
+      "subtitle": null,
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "OVERHEAD_PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.05,
+        "rotateFrom": -0.8,
+        "rotateTo": 0.8,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_kraft.webp",
+          "prompt": "Creased brown kraft paper table surface seen from directly above, warm lamp light, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": null,
+        "newspaper": {
+          "sheet": "assets/newsprint.webp",
+          "photo": "assets/newsphoto.webp",
+          "headline": "สามขั้น\nได้คลิป",
+          "kicker": "ฉบับทำเอง · อ่านจบทำได้เลย",
+          "caption": "ภาพประกอบ: วาดด้วยโค้ดทั้งภาพ",
+          "columns": [
+            {
+              "heading": "1 คิดเรื่อง",
+              "meta": "ฉากละหนึ่งประเด็น"
+            },
+            {
+              "heading": "2 เลือกภาพ",
+              "meta": "รูปเราหรือชิ้นในคลัง"
+            },
+            {
+              "heading": "3 เรนเดอร์",
+              "meta": "ได้ไฟล์ MP4"
+            },
+            {
+              "heading": "แล้วโพสต์",
+              "meta": "อย่าลืมใส่เครดิตภาพ"
+            }
+          ]
+        },
+        "props": [
+          {
+            "file": "assets/note.webp",
+            "xPercent": 90,
+            "yPercent": 8,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "Blank pale yellow lined note paper held by a strip of masking tape, {{propSuffix}}"
+          },
+          {
+            "file": "assets/stamp.webp",
+            "xPercent": 84,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": 9,
+            "prompt": "Vintage postage stamp with perforated edges, a balloon over hills in brick-red ink, no lettering, {{propSuffix}}"
+          },
+          {
+            "file": "assets/scissors.webp",
+            "xPercent": 16,
+            "yPercent": 91,
+            "floatAmp": 0,
+            "rotateDeg": 74,
+            "prompt": "Open scissors with steel blades and red handles, blades pointing up, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/pencil.webp",
+            "xPercent": 58,
+            "yPercent": 95,
+            "floatAmp": 0,
+            "rotateDeg": -8,
+            "prompt": "Yellow pencil with a pink eraser, lying horizontally, tip to the left, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_red.webp",
+            "xPercent": 4,
+            "yPercent": 9,
+            "floatAmp": 0,
+            "rotateDeg": 10,
+            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "WHIP_PAN_H",
+        "direction": "RIGHT",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.208,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/thud_soft.wav",
+          "atSec": 0.708,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 2.417,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s07_cta",
+      "startSec": 13,
+      "endSec": 15.625,
+      "startFrame": 312,
+      "endFrame": 375,
+      "voiceover": "อยากเล่าเรื่องอะไร คอมเมนต์บอกกันได้เลย",
+      "heroWord": "คอมเมนต์",
+      "heroWordColor": "#FAF6EE",
+      "heroWordYPercent": 25,
+      "subtitle": "อยากเล่าเรื่องอะไร?",
+      "label": "บอกกันได้เลย",
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.05,
+        "panYFrom": 8,
+        "panYTo": -8,
+        "jitterEnabled": true
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/bg_sunset.webp",
+          "prompt": "Vermilion to golden-amber sunset sky with a few peach clouds, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": {
+          "file": "assets/megaphone.webp",
+          "entryAnimation": "SNAP_POP",
+          "tornPaperBorder": true,
+          "scale": 0.74,
+          "yOffsetPercent": 31,
+          "prompt": "Red and cream megaphone with a navy handle, opening to the right, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/cloud_a.webp",
+            "xPercent": 12,
+            "yPercent": 11,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Puffy layered white paper cloud with a flat base, {{propSuffix}}"
+          },
+          {
+            "file": "assets/cloud_b.webp",
+            "xPercent": 92,
+            "yPercent": 38,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Long low white paper cloud with a flat base, {{propSuffix}}"
+          },
+          {
+            "file": "assets/sun.webp",
+            "xPercent": 48,
+            "yPercent": 60,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Large round paper sun, red at the top fading to orange, halftone dots at the rim, {{propSuffix}}"
+          },
+          {
+            "file": "assets/hills_green.webp",
+            "xPercent": 50,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Three layers of rolling green hills torn from paper, a few small pine trees, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/heart.webp",
+            "xPercent": 82,
+            "yPercent": 43,
+            "floatAmp": 8,
+            "rotateDeg": 12,
+            "prompt": "Red paper heart with a small highlight and halftone shading, {{propSuffix}}"
+          },
+          {
+            "file": "assets/heart.webp",
+            "xPercent": 14,
+            "yPercent": 60,
+            "floatAmp": 8,
+            "rotateDeg": -14,
+            "prompt": "Red paper heart with a small highlight and halftone shading, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_blue.webp",
+            "xPercent": 4,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": 14,
+            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+          },
+          {
+            "file": "assets/flower_red.webp",
+            "xPercent": 97,
+            "yPercent": 89,
+            "floatAmp": 0,
+            "rotateDeg": -12,
+            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+          }
+        ]
+      },
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/click_tick.wav",
+          "atSec": 0.25,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.333,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.667,
+          "volume": 0.32
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.75,
+          "volume": 0.42
+        },
+        {
+          "file": "sfx/paper_pop.wav",
+          "atSec": 0.833,
+          "volume": 0.32
+        }
+      ]
+    }
+  ]
+}

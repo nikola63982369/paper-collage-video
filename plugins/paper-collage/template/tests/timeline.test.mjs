@@ -1,0 +1,393 @@
+// สตอรีบอร์ด: จังหวะ ความยาว ไฟล์ เสียง และข้อความที่คนดูต้องอ่านทัน ใช้ตรวจได้ทุกเรื่อง
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { ROOT, loadTs } from '../scripts/load_ts.mjs';
+
+const { SCENES, WRAPPER_CONFIG, AUDIO } = await loadTs('src/data/storyboard.ts');
+const { PIECES } = await loadTs('src/data/pieces.ts');
+const { DRAWN } = await loadTs('src/data/drawn.ts');
+const { computeTimeline, transitionFramesOf, wipeOf } = await loadTs('src/utils/timeline.ts');
+const { emOf, heroSizeOf, labelSizeOf, stacked, topSizeOf, stripWidth } = await loadTs('src/utils/heroSize.ts');
+const { photoRoomOf } = await loadTs('src/components/Newspaper.tsx');
+const { DEPTH, PROP_DEPTH } = await loadTs('src/components/DepthScene.tsx');
+const { default: WIDTHS } = await loadTs('src/config/display_widths.json');
+const { THEME } = await loadTs('src/config/theme.ts');
+const { HERO_DELAY, LABEL_DELAY, STICKER_DELAY } = await loadTs('src/utils/sound.ts');
+const { CONTACT, WIPE_BAND, firstSeen, getTransitionIn, getWipeBand } = await loadTs('src/utils/motion.tsx');
+const { items, totalFrames } = computeTimeline(SCENES);
+const FPS = 24;
+
+/** เฟรมในฉากที่ทรานซิชันขาเข้าพ้นไปแล้ว ก่อนหน้านี้คนดูยังไม่เห็นว่าอะไรลงตรงไหน */
+const arrives = ({ prevTransition: type, prevTransitionFrames: n }) => {
+  for (let k = 0; ; k++) {
+    if (type === 'BOTANICAL_WIPE') {
+      if (getWipeBand(k + Math.floor(n / 2), n).topPx + WIPE_BAND.opaqueTo < 960) return k;
+    } else {
+      const t = getTransitionIn(k, type, n);
+      if (t.visible && Math.abs(t.xPercent) < 10 && Math.abs(t.yPercent) < 10) return k;
+    }
+  }
+};
+/** เฟรมในฉากที่ทรานซิชันขาออกเริ่มเบลอหรือบัง */
+const leaves = ({ scene, durationInFrames }) => {
+  const n = transitionFramesOf(scene);
+  return durationInFrames - (scene.transitionOut === 'BOTANICAL_WIPE' ? Math.floor(n / 2) : n);
+};
+const seen = (it, delay) => Math.max(0, it.scene.isFlashBeat ? delay : firstSeen(delay, it.from));
+const lands = (it, delay, entry = 'STAMP') => seen(it, delay) + (CONTACT[entry] ?? 0);
+/** จำนวนตัวอักษรที่ตาเห็น (สระบน สระล่าง และวรรณยุกต์นับรวมกับพยัญชนะ) */
+const letters = (text) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text.replace(/\s/g, ''))].length;
+const LETTERS_PER_SEC = 14;
+const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
+
+test('ฉากต่อกันโดยซ้อนเท่ากับความยาวทรานซิชันของฉากก่อนหน้า', () => {
+  for (let i = 1; i < items.length; i++) {
+    const prev = items[i - 1];
+    const overlap = prev.from + prev.durationInFrames - items[i].from;
+    assert.equal(overlap, prev.scene.transitionOut === 'BOTANICAL_WIPE' ? 0 : transitionFramesOf(prev.scene), `${prev.scene.id} -> ${items[i].scene.id}`);
+  }
+  assert.equal(totalFrames, items.at(-1).from + items.at(-1).durationInFrames);
+});
+
+test('ฉากที่นับเป็นจังหวะเพลง: กลางทรานซิชันทุกชนิดตกตรงจังหวะพอดี', () => {
+  const camera = { scaleFrom: 1, scaleTo: 1.05 };
+  const kinds = ['WHIP_PAN_LEFT', 'BOTANICAL_WIPE', 'SMASH_CUT', 'ZOOM_PUSH', 'WHIP_PAN_UP', 'SMASH_CUT'];
+  const board = kinds.map((transitionOut, i) => ({ id: `t${i}`, voiceover: '', camera, bgSrc: '', beats: i === 2 ? 1 : 4, transitionOut, transitionFrames: 6 + (i % 4) }));
+  // เพลงที่จังหวะหนึ่งไม่ลงตัวเป็นจำนวนเฟรม (เช่น 100 BPM = 14.4) ต้องไม่เลื่อนสะสมจนหลุดจังหวะท้ายคลิป
+  for (const beat of [THEME.timing.beatFrames, ...[64, 88, 100, 128, 174].map((bpm) => (24 * 60) / bpm)]) {
+    let at = 0;
+    computeTimeline(board, beat).items.forEach((it, i) => {
+      at += board[i].beats * beat;
+      const n = transitionFramesOf(it.scene);
+      const end = it.from + it.durationInFrames;
+      const middle = it.scene.transitionOut === 'BOTANICAL_WIPE' ? end : end - n / 2;
+      assert.ok(Math.abs(middle - at) <= 0.5, `${it.scene.id} ตัดที่ ${middle} ควรเป็น ${at} (จังหวะละ ${beat} เฟรม)`);
+      assert.equal(it.scene.durationSec, it.durationInFrames / FPS);
+    });
+  }
+  assert.throws(() => computeTimeline([{ ...board[0], beats: undefined }]), /t0.*beats/);
+});
+
+test('ฉากสุดท้ายอยู่เต็มจอจนจบ แม้ลบฉากท้ายออกแล้วฉากใหม่ที่มาอยู่ท้ายตั้งให้วิ่งออก', () => {
+  // ไม่มีฉากต่อให้เห็น ถ้าวิ่งออกคลิปจะจบบนพื้นเปล่า
+  for (const transitionOut of ['WHIP_PAN_RIGHT', 'ZOOM_PUSH', 'BOTANICAL_WIPE']) {
+    const cut = computeTimeline(SCENES.slice(0, 3).map((scene) => ({ ...scene, transitionOut }))).items;
+    assert.deepEqual(cut.map((it) => it.scene.transitionOut), [transitionOut, transitionOut, 'SMASH_CUT']);
+  }
+});
+
+test('ฉากยาวพอดี: ปกติ 1.2–5 วินาที ฉากแฟลช 0.35–0.75 วินาที', () => {
+  for (const s of SCENES) {
+    if (s.isFlashBeat) assert.ok(s.durationSec >= 0.35 && s.durationSec <= 0.75, `${s.id} ยาว ${s.durationSec.toFixed(2)} วินาที ฉากแฟลชใช้ beats: 1 (เพลงช้ากว่า 80 BPM ใช้ beats: 0.5)`);
+    else assert.ok(s.durationSec >= 1.2 && s.durationSec <= 5, `${s.id} ยาว ${s.durationSec} วินาที ถ้ายาวเกินให้แบ่งเป็นสองฉาก`);
+  }
+});
+
+/** กล้องซูม เลื่อน หรือหมุน อย่างใดอย่างหนึ่ง */
+const moves = (camera) => ['scale', 'panX', 'panY', 'rotate'].some((k) => (camera[`${k}From`] ?? 0) !== (camera[`${k}To`] ?? 0));
+
+test('คำใหญ่ 1–2 คำ และทุกฉากมีกล้องเคลื่อนตลอด', () => {
+  for (const s of SCENES) {
+    if (s.heroWord) assert.ok(s.heroWord.trim().split(/\s+/).length <= 2, s.heroWord);
+    assert.ok(moves(s.camera), `${s.id} กล้องนิ่ง`);
+  }
+});
+
+test('ทรานซิชันยาว 6–10 เฟรม และมีเสียงคู่กันตรงตำแหน่งที่สเปกกำหนด', () => {
+  const rule = { WHIP: ['whoosh_fast', 3], ZOOM: ['riser_whoosh', 5], BOTA: ['paper_rustle', 2] };
+  for (const it of items) {
+    const s = it.scene;
+    const r = rule[s.transitionOut.slice(0, 4)];
+    if (!r) continue;
+    const n = s.transitionFrames ?? 7;
+    assert.ok(n >= 6 && n <= 10, `${s.id} ${n}`);
+    const start = s.transitionOut === 'BOTANICAL_WIPE' ? it.durationInFrames - Math.floor(n / 2) : it.durationInFrames - n;
+    const cue = s.sfx?.find((c) => c.src.includes(r[0]));
+    assert.ok(cue, `${s.id} ไม่มีเสียง ${r[0]}`);
+    assert.equal(cue.atFrame, start - r[1], `${s.id} ${r[0]}`);
+  }
+});
+
+test('ไฟล์ภาพและเสียงที่สตอรีบอร์ดอ้างถึงมีอยู่จริง', () => {
+  const files = new Set([WRAPPER_CONFIG.backdropSrc, WRAPPER_CONFIG.beforeSketchSrc, AUDIO.bedSrc, AUDIO.musicSrc, AUDIO.voiceSrc]);
+  JSON.stringify(SCENES, (k, v) => {
+    if (typeof v === 'string' && /^(assets|sfx)\//.test(v)) files.add(v);
+    return v;
+  });
+  const missing = [...files].filter((f) => f && !existsSync(path.join(ROOT, 'public', f)));
+  assert.deepEqual(missing, []);
+});
+
+/** ฉากที่ใช้ภาพแทนของจริงแล้วยังไม่บอกคนดู (null = ไม่มีปัญหา) */
+const unlabelled = (s, pieces = PIECES) => {
+  const standIns = [s.bgSrc, s.midgroundSrc, s.fgSrc, s.newspaper?.photoSrc, ...(s.props ?? []).map((p) => p.src)].filter((src) => src && pieces[stem(src)]?.standIn);
+  if (standIns.length && s.isFlashBeat) return `${s.id}: ฉากแฟลชสั้นเกินกว่าจะอ่านป้าย "ภาพประกอบ" ทัน เปลี่ยน ${standIns} เป็นภาพของจริงหรือชิ้นที่วาด`;
+  const labels = [...(s.stickers ?? []).map((x) => x.text), s.newspaper?.photoCaption ?? ''].filter((text) => /ภาพประกอบ|illustration/i.test(text));
+  return labels.length >= standIns.length ? null : `${s.id}: ${standIns} ต้องมีสติกเกอร์ "ภาพประกอบ" (คลิปอังกฤษใช้ "Illustration") ครบทุกภาพ (ภาพในหน้าหนังสือพิมพ์เขียนใน photoCaption ก็ได้)`;
+};
+
+test('ภาพที่ไม่ใช่ของจริงที่คลิปพูดถึง มีป้าย "ภาพประกอบ" กำกับทุกครั้งที่ปรากฏ', () => {
+  assert.deepEqual(SCENES.map((s) => unlabelled(s)).filter(Boolean), []);
+});
+
+test('ตัวตรวจป้ายภาพประกอบ: รับป้ายอังกฤษ และบอกทางแก้เมื่อเป็นฉากแฟลช', () => {
+  const pieces = { latte: { standIn: 'ใช้ภาพลาเต้ทั่วไป' } };
+  const s = { id: 'x', fgSrc: 'assets/latte.webp' };
+  assert.match(unlabelled(s, pieces), /ภาพประกอบ.*Illustration/);
+  assert.match(unlabelled({ ...s, stickers: [{ text: 'Stock photo' }] }, pieces), /Illustration/);
+  for (const text of ['ภาพประกอบ', 'Illustration']) assert.equal(unlabelled({ ...s, stickers: [{ text }] }, pieces), null);
+  // ภาพเต็มจอด้านหลัง และภาพในหน้าหนังสือพิมพ์ ก็ต้องบอก
+  assert.match(unlabelled({ id: 'x', bgSrc: 'assets/latte.webp' }, pieces), /latte/);
+  const news = (photoCaption) => unlabelled({ id: 'x', bgSrc: 'assets/bg_desk.webp', newspaper: { photoSrc: 'assets/latte.webp', photoCaption } }, pieces);
+  assert.match(news('หน้าร้านของเรา'), /latte.*photoCaption/);
+  assert.equal(news('ภาพประกอบ: ลาเต้'), null);
+  assert.match(unlabelled({ ...s, isFlashBeat: true, stickers: [{ text: 'ภาพประกอบ' }] }, pieces), /แฟลช.*เปลี่ยน assets\/latte/);
+});
+
+test('ข้อความทุกชิ้นอยู่บนจอนานพอให้อ่านทัน (14 ตัวอักษรต่อวินาที และไม่ต่ำกว่า 1.3 วินาที)', () => {
+  for (const it of items) {
+    const { scene: s } = it;
+    const check = (text, from, least = 1.3) => {
+      const sec = (leaves(it) - from) / FPS;
+      const need = Math.max(least, letters(text) / LETTERS_PER_SEC);
+      assert.ok(sec >= need, `${s.id} "${text}" อยู่ ${sec.toFixed(2)} วินาที ต้องอย่างน้อย ${need.toFixed(2)}`);
+    };
+    if (s.heroWord && !s.isFlashBeat) check(s.heroWord, seen(it, s.heroWordDelay ?? HERO_DELAY) + 8, 1.6);
+    if (s.subtitleBottom) check(s.subtitleBottom, lands(it, s.subtitleBottomDelay ?? LABEL_DELAY), 1.6);
+    const written = [...(s.props ?? []).map((p) => [p.texts, p.delayFrames ?? 6, p.entry ?? 'SNAP_POP']), [s.fgTexts, s.fgDelay ?? 0, s.fgEntry]];
+    // ข้อความบนชิ้นกระดาษ ไม่นับป้ายเลขกับคำสั้น ๆ ที่เป็นของตกแต่ง
+    for (const [texts, delay, entry] of written) for (const t of texts ?? []) if (letters(t.text) >= 5) check(t.text, lands(it, delay, entry));
+    for (const x of s.stickers ?? []) check(x.text, lands(it, x.delayFrames ?? STICKER_DELAY));
+    // หน้าหนังสือพิมพ์: เวลาที่หน้านิ่งคมชัดต้องพอให้อ่านพาดหัว หรือข้อมูลของร้านใดร้านหนึ่งจนจบ
+    if (s.newspaper) {
+      const still = seen(it, s.newspaper.delayFrames ?? 0) + 4;
+      check(s.newspaper.headline, still);
+      for (const c of s.newspaper.columns) check([c.heading, c.meta, c.body ?? ''].join(' '), still);
+    }
+  }
+});
+
+test('คำใหญ่ทุกฉากอยู่เต็มคำในจอและพ้นแถบปุ่มของแอป ตลอดการซูมของกล้อง', () => {
+  const { left, right } = THEME.safe;
+  const middle = (1080 + left - right) / 2;
+  const DEPTH = 0.85; // เท่ากับ WORD_DEPTH ใน utils/heroSize.ts
+  for (const s of SCENES.filter((x) => x.heroWord)) {
+    const { scaleFrom, scaleTo, panXFrom = 0, panXTo = 0 } = s.camera;
+    const moments = [[scaleTo, panXTo]];
+    if (!s.isFlashBeat) moments.push([scaleFrom, panXFrom]);
+    for (const line of s.heroWord.split('\n')) {
+      for (const c of line) assert.ok(c in WIDTHS, `${s.id} ฟอนต์คำใหญ่ไม่มีตัวอักษร "${c}"`);
+      const half = ([...line].reduce((sum, c) => sum + WIDTHS[c], 0) * heroSizeOf(s)) / 2;
+      for (const [scale, pan] of moments) {
+        const zoom = 1 + (scale - 1) * DEPTH;
+        const at = 540 + (middle - 540) * zoom + pan * DEPTH;
+        assert.ok(at - half * zoom >= 23, `${s.id} "${line}" ชิดขอบซ้าย x=${(at - half * zoom).toFixed(0)} ลบ heroWordSize ออกให้ระบบคำนวณเอง`);
+        assert.ok(at + half * zoom <= 1080 - right + 7, `${s.id} "${line}" ถึง x=${(at + half * zoom).toFixed(0)} ลบ heroWordSize ออกให้ระบบคำนวณเอง`);
+      }
+    }
+  }
+});
+
+/** ข้อความที่ปุ่มหรือแคปชันของแอปจะทับ หรือหลุดจอ วัดตอนกล้องซูมเข้าสุด (ผังจออยู่ใน references/storyboard.md) */
+const covered = (s, ratio = ratioOf) => {
+  const { top, bottom, left, right } = THEME.safe;
+  const zoom = Math.max(s.camera.scaleFrom, s.camera.scaleTo) - 1;
+  const found = [];
+  /** width = ความกว้างของแถบ (ข้อความบนชิ้นกระดาษดูแค่จุดกลาง) */
+  const check = (text, x, y, depth, width) => {
+    const on = (v, middle) => Math.round(middle + (v - middle) * (1 + zoom * depth));
+    const [from, to, at] = [on(x - (width ?? 0) / 2, 540), on(x + (width ?? 0) / 2, 540), on(y, 960)];
+    const say = (what) => found.push(`${s.id} "${text.replaceAll('\n', ' ')}" ${what}`);
+    if (width && to > 1080 - right + 6) say(`ถึง x=${to} เกิน ${1080 - right + 6} ตัดข้อความให้สั้นลง หรือลดขนาด`);
+    if (!width && to > 1080 - right) say(`อยู่ใต้ปุ่มทางขวาของแอป (x=${to} เกิน ${1080 - right}) ย้ายชิ้นไปทางซ้าย`);
+    if (from < 0) say(`หลุดขอบซ้ายของจอ (x=${from}) เพิ่ม xPercent`);
+    if (at > 1920 - bottom) say(`อยู่ใต้แคปชันของแอป (y=${at} เกิน ${1920 - bottom}) ย้ายขึ้น`);
+    if (at < top - 10) say(`อยู่ใต้ปุ่มด้านบนของแอป (y=${at} น้อยกว่า ${top}) ย้ายลง`);
+  };
+  /** ข้อความบนชิ้นกระดาษ: ชิ้นกว้าง width จุดกึ่งกลางอยู่ที่ x, y */
+  const onPiece = (texts, src, x, y, width, turn, depth) => {
+    const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+    for (const t of texts ?? []) {
+      const [dx, dy] = [((t.xPercent - 50) / 100) * width, ((t.yPercent - 50) / 100) * width * ratio(src)];
+      check(t.text, x + dx * cos - dy * sin, y + dx * sin + dy * cos, depth);
+    }
+  };
+  for (const x of s.stickers ?? []) check(x.text, x.xPercent * 10.8, x.yPercent * 19.2, 1.05, stripWidth(x.text, x.size, x.font));
+  if (s.subtitleBottom) check(s.subtitleBottom, 540, 1920 - (s.subtitleBottomPx ?? bottom + 14) - labelSizeOf(s) * 0.83, 0, stripWidth(s.subtitleBottom, labelSizeOf(s)));
+  if (s.subtitleTop) check(s.subtitleTop, (1080 + left - right) / 2, (s.heroWordYPercent ?? 26) * 10.8 + topSizeOf(s) * 0.9, DEPTH.word, stripWidth(s.subtitleTop, topSizeOf(s), 'serifItalic'));
+  for (const p of s.props ?? []) if (p.texts) onPiece(p.texts, p.src, p.xPercent * 10.8, p.yPercent * 19.2, p.widthPercent * 10.8, p.rotateDeg ?? 0, p.depth ?? PROP_DEPTH[p.layer ?? 'front']);
+  if (s.fgTexts) {
+    const width = (s.fgScale ?? 0.92) * 1080;
+    onPiece(s.fgTexts, s.fgSrc, (s.fgXPercent ?? 50) * 10.8, 1920 * (1 - (s.fgBottomPercent ?? -2) / 100) - (width * ratio(s.fgSrc)) / 2, width, 0, DEPTH.subject);
+  }
+  return found;
+};
+
+test('ข้อความทุกชิ้นพ้นปุ่มและแคปชันของแอป แม้กล้องซูมเข้าสุดแล้ว', () => {
+  assert.deepEqual(SCENES.flatMap((s) => covered(s)), []);
+});
+
+test('ตัวตรวจข้อความใต้ปุ่มของแอปจับได้ทุกด้าน ทั้งแถบข้อความและราคาบนป้าย', () => {
+  const s = { id: 'x', camera: { scaleFrom: 1, scaleTo: 1 } };
+  const sticker = (xPercent, yPercent) => covered({ ...s, stickers: [{ id: 'a', text: 'สั่งเลยตอนนี้', xPercent, yPercent, size: 40 }] }).join();
+  assert.equal(sticker(50, 60), '');
+  assert.match(sticker(90, 60), /เกิน 968/);
+  assert.match(sticker(50, 95), /แคปชัน/);
+  assert.match(sticker(50, 3), /ด้านบน/);
+  assert.match(sticker(0, 60), /ขอบซ้าย/);
+  const price = (xPercent, yPercent) => covered({ ...s, props: [{ id: 'p', src: 'assets/tag.webp', widthPercent: 40, xPercent, yPercent, texts: [{ text: '45 บาท', xPercent: 58, yPercent: 50 }] }] }, () => 0.5).join();
+  assert.equal(price(50, 60), '');
+  assert.match(price(95, 60), /ปุ่มทางขวา/);
+  assert.match(price(50, 92), /แคปชัน/);
+  assert.match(covered({ ...s, subtitleBottom: 'ราคาเดียว', subtitleBottomPx: 40 }).join(), /แคปชัน/);
+  assert.match(covered({ ...s, subtitleTop: 'ขั้นที่ 1', heroWordYPercent: 6 }).join(), /ด้านบน/);
+  assert.match(covered({ ...s, fgSrc: 'assets/scale.webp', fgScale: 0.8, fgBottomPercent: 0, fgTexts: [{ text: '15 g', xPercent: 50, yPercent: 80 }] }, () => 0.5).join(), /แคปชัน/);
+});
+
+test('ข้อความในหน้าหนังสือพิมพ์อยู่บนกระดาษครบ และยังเหลือที่ให้ภาพ', () => {
+  for (const s of SCENES.filter((x) => x.newspaper)) {
+    const room = photoRoomOf(s.newspaper);
+    assert.ok(room >= 20, `${s.id} ข้อความในหน้าหนังสือพิมพ์ยาวเกินไป ภาพเหลือสูงแค่ ${room.toFixed(0)}% ของความกว้างแผ่น (ต้อง 20 ขึ้นไป) ตัดพาดหัวหรือข้อความในช่องให้สั้นลง`);
+  }
+});
+
+/** สูงเป็นกี่เท่าของความกว้าง อ่านจากหัวไฟล์ WebP */
+const ratioOf = (src) => {
+  const b = readFileSync(path.join(ROOT, 'public', src)).subarray(0, 32);
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return (b.readUIntLE(27, 3) + 1) / (b.readUIntLE(24, 3) + 1);
+  if (kind === 'VP8L') return (((b.readUInt32LE(21) >> 14) & 0x3fff) + 1) / ((b.readUInt32LE(21) & 0x3fff) + 1);
+  return (b.readUInt16LE(28) & 0x3fff) / (b.readUInt16LE(26) & 0x3fff);
+};
+/** ข้อความที่ล้นที่ว่างของชิ้นกระดาษ คืนข้อความพร้อมค่าที่ใช้ได้ (null = พอดี) */
+const spills = ({ text, xPercent, yPercent, size, font }, [x, y, w, h], ratio) => {
+  const lines = text.split('\n');
+  const em = emOf(text, font);
+  // ความสูงจริงของตัวอักษร: วรรณยุกต์ซ้อนสูงสุด ไทยธรรมดารองลงมา อังกฤษและตัวเลขเตี้ยสุด
+  const tall = (lines.length - 1) * 1.25 + (stacked(lines[0]) ? 1.25 : /[ก-๙]/.test(text) ? 1.1 : 0.95);
+  const most = Math.min(w / em, (h * ratio) / tall);
+  if (size > most * 1.01) return `ใหญ่เกินที่ว่าง ลด size เหลือ ${Math.floor(most * 10) / 10} หรือตัดคำให้สั้นลง`;
+  const off = Math.abs(xPercent - x) > (w - size * em) / 2 + w * 0.1 || Math.abs(yPercent - y) > (h - (size * tall) / ratio) / 2 + h * 0.1;
+  return off ? `เลยขอบที่ว่าง ใช้ xPercent: ${x}, yPercent: ${y}` : null;
+};
+
+test('ข้อความบนชิ้นกระดาษ (ป้าย จอ ป้ายร้าน) ไม่ล้นที่ว่างของชิ้นนั้น', () => {
+  for (const s of SCENES)
+    for (const [src, texts] of [[s.fgSrc, s.fgTexts], ...(s.props ?? []).map((p) => [p.src, p.texts])]) {
+      const room = src && PIECES[stem(src)]?.room;
+      for (const t of (room && texts) || []) {
+        const problem = spills(t, room, ratioOf(src));
+        assert.equal(problem, null, `${s.id} "${t.text.replace('\n', ' ')}" บน ${stem(src)} ${problem}`);
+      }
+    }
+});
+
+test('ตัวตรวจข้อความบนชิ้น: จับชื่อร้านที่ยาวเกินป้าย และค่าที่แนะนำใช้แล้วพอดี', () => {
+  const [sign, tag] = [DRAWN.shop.room, DRAWN.tag.room];
+  const [signRatio, tagRatio] = [1038 / 966, 286 / 752]; // สัดส่วนภาพในคลัง (โปรเจกต์นี้อาจเปลี่ยนภาพไปแล้ว)
+  const at = ([xPercent, yPercent], text, size) => ({ text, xPercent, yPercent, size });
+  const long = spills(at(sign, 'ก๋วยเตี๋ยวเรือสูตรคุณยาย ตลาดน้ำ', 11), sign, signRatio);
+  assert.match(long, /ลด size เหลือ \d/);
+  assert.equal(spills(at(sign, 'ก๋วยเตี๋ยวเรือสูตรคุณยาย ตลาดน้ำ', Number(long.match(/เหลือ ([\d.]+)/)[1])), sign, signRatio), null);
+  assert.equal(spills(at(sign, 'ร้านกาแฟ', 10), sign, signRatio), null);
+  assert.match(spills(at(tag, '15 g\nmedium grind', 12), tag, tagRatio), /ลด size/, 'สองบรรทัดทับเส้นขอบป้าย');
+  assert.equal(spills(at(tag, '15 g\nmedium grind', 9), tag, tagRatio), null);
+  assert.match(spills({ ...at(tag, '45 บาท', 14), yPercent: 70 }, tag, tagRatio), /xPercent: \d+, yPercent: \d+/);
+});
+
+/** แถบพื้นที่จบกลางจอ เห็นของข้างหลังลอดใต้: คืนรหัสชิ้น ระยะที่ขาด และค่าที่แก้แล้วขอบบนอยู่ที่เดิม */
+const floatingStrips = (scene, solidOf = (src) => PIECES[stem(src)]?.solid, ratio = ratioOf) => {
+  const { camera: c, midgroundSrc: mid } = scene;
+  const place = (id, src, width, depth, jitter, topOf) => {
+    const solid = src && solidOf(src);
+    if (!solid) return [];
+    const [w, k] = [width * 10.8, scene.isFlatLay ? 1 - (1 - depth) * 0.2 : depth];
+    const [h, y] = [w * ratio(src), topOf(w * ratio(src))];
+    const views = [[c.scaleFrom, c.panYFrom], [c.scaleTo, c.panYTo]].map(([scale, pan = 0]) => (v) => 960 + (v - 960) * (1 + (scale - 1) * k) + pan * k);
+    return [{ id, y, h, w, solid, floor: 1920 + 6 * jitter, edges: views.map((see) => [see(y + h * solid[0]), see(y + h * solid[1])]) }];
+  };
+  const props = ['back', 'mid', 'front'].flatMap((l) => (scene.props ?? []).filter((p) => (p.layer ?? 'front') === l && !p.rotateDeg));
+  const strips = [
+    ...place('midground', mid, scene.midgroundWidthPercent ?? 125, DEPTH.midground, 0, () => (scene.midgroundYPercent ?? 18) * 10.8),
+    ...props.flatMap((p) => place(p.id, p.src, p.widthPercent, p.depth ?? PROP_DEPTH[p.layer ?? 'front'], p.jitterIntensity ?? 0.6, (h) => p.yPercent * 19.2 - h / 2)),
+  ];
+  return strips.flatMap((a, i) => {
+    // ขอบล่างต้องอยู่ใต้ขอบจอ (เผื่อกระดาษสั่น) หรือมีแถบข้างหน้าทับ
+    const short = Math.max(...a.edges.map(([, end], cam) => Math.min(a.floor, ...strips.slice(i + 1).filter((b) => b.edges[cam][1] > end).map((b) => b.edges[cam][0] + 4)) - end));
+    if (short <= 0) return [];
+    const h = a.h + (short + 6) / a.solid[1];
+    return [{ id: a.id, short: Math.ceil(short), widthPercent: Math.ceil((a.w * h) / a.h / 10.8), yPercent: Math.round((a.y + h / 2) / 1.92) / 10, midgroundYPercent: Math.ceil((a.y + (short + 6) / 0.9) / 10.8) }];
+  });
+};
+
+test('แถบพื้น (ดิน ผ้าปูโต๊ะ เนินเขา แนวเมือง) ไม่จบกลางจอ: ขอบล่างเลยขอบจอ หรือมีแถบข้างหน้าบัง ตลอดการซูม', () => {
+  const wrong = SCENES.flatMap((s) => floatingStrips(s).map((g) => {
+    const fix = g.id === 'midground' ? `midgroundYPercent: ${g.midgroundYPercent}` : `widthPercent: ${g.widthPercent}, yPercent: ${g.yPercent} (ขอบบนอยู่ที่เดิม)`;
+    return `${s.id} "${g.id}" จบกลางจอ เห็นของข้างหลังลอดใต้ ${g.short}px แก้เป็น ${fix}`;
+  }));
+  assert.equal(wrong.length, 0, wrong.join('\n'));
+});
+
+test('ตัวตรวจแถบพื้นจับได้ทั้งขอบล่างที่ลอยและช่องว่างระหว่างแถบ และค่าที่แนะนำใช้แล้วหาย', () => {
+  const check = (scene) => floatingStrips(scene, (src) => (src === 'strip' ? [0.1, 0.9] : undefined), () => 0.4);
+  const strip = (more) => ({ id: 'ground', src: 'strip', xPercent: 50, layer: 'mid', ...more });
+  for (const camera of [{ scaleFrom: 1, scaleTo: 1.06 }, { scaleFrom: 1.06, scaleTo: 1, panYTo: -12 }]) {
+    const scene = { camera, props: [strip({ widthPercent: 140, yPercent: 82 }), { id: 'cup', src: 'cup', xPercent: 50, yPercent: 50, widthPercent: 40 }] };
+    const [low] = check(scene);
+    assert.equal(low.id, 'ground');
+    const fixed = [strip({ widthPercent: low.widthPercent, yPercent: low.yPercent })];
+    assert.deepEqual(check({ camera, props: fixed }), []);
+    // แถบไกลจบก่อนถึงแถบหน้า: เห็นฟ้าลอดระหว่างสองแถบ
+    const far = { camera, midgroundSrc: 'strip', midgroundWidthPercent: 140, midgroundYPercent: 60, props: fixed };
+    const [gap] = check(far);
+    assert.equal(gap.id, 'midground');
+    assert.deepEqual(check({ ...far, midgroundYPercent: gap.midgroundYPercent }), []);
+  }
+});
+
+test('ดอกไม้ปาดฉากมีภาพใช้เสมอ แม้เปลี่ยนแค่ transitionOut โดยไม่ได้ระบุภาพ', () => {
+  const bare = { id: 'x', transitionOut: 'BOTANICAL_WIPE' };
+  assert.equal(wipeOf({ ...bare, wipePropSrc: 'assets/other.webp' }), 'assets/other.webp');
+  assert.ok(existsSync(path.join(ROOT, 'public', wipeOf(bare))), String(wipeOf(bare)));
+  assert.equal(wipeOf({ ...bare, transitionOut: 'SMASH_CUT' }), null);
+});
+
+test('ทุกชิ้นที่ลงบนจอมีเสียงตรงเฟรมที่มันลงถึงกระดาษ และไม่มีเสียงลอย', () => {
+  for (const it of items) {
+    const { scene: s } = it;
+    const want = [];
+    if (s.fgSrc && (s.fgEntry ?? 'NONE') !== 'NONE') {
+      const at = lands(it, s.fgDelay ?? 0, s.fgEntry);
+      want.push(`paper_pop@${at}`);
+      if (s.isFlashBeat) want.push(`thud_soft@${at}`);
+    }
+    if (s.newspaper) want.push(`paper_pop@${seen(it, s.newspaper.delayFrames ?? 0)}`);
+    if (s.heroWord && (s.heroWordDelay ?? HERO_DELAY) >= 0) want.push(`click_tick@${seen(it, s.heroWordDelay ?? HERO_DELAY)}`);
+    if (s.subtitleBottom) want.push(`paper_pop@${lands(it, s.subtitleBottomDelay ?? LABEL_DELAY)}`);
+    for (const x of s.stickers ?? []) if (x.size >= 40) want.push(`paper_pop@${lands(it, x.delayFrames ?? STICKER_DELAY)}`);
+    for (const p of s.props ?? []) {
+      if (p.entry === 'STAMP') want.push(`thud_soft@${lands(it, p.delayFrames ?? 6)}`);
+      else if (p.sound) want.push(`paper_pop@${lands(it, p.delayFrames ?? 6, p.entry)}`);
+    }
+    const hits = s.sfx.filter((c) => /paper_pop|thud_soft|click_tick/.test(c.src));
+    assert.deepEqual(hits.map((c) => `${path.basename(c.src, '.wav')}@${c.atFrame}`).sort(), [...new Set(want)].sort(), s.id);
+    for (const c of s.sfx) assert.ok(c.volume >= 0.3 && c.volume <= 0.7, `${s.id} ${c.src} ระดับ ${c.volume}`);
+  }
+});
+
+test('เสียงของชิ้นที่ลงดังหลังจากฉากเข้ามาให้เห็นแล้วเท่านั้น', () => {
+  for (const it of items)
+    for (const c of it.scene.sfx.filter((x) => /paper_pop|thud_soft|click_tick/.test(x.src)))
+      assert.ok(c.atFrame >= arrives(it), `${it.scene.id} ${c.src} ดังที่เฟรม ${c.atFrame} แต่ฉากเพิ่งเห็นที่เฟรม ${arrives(it)}`);
+});
+
+test('รหัสของฉากและของชิ้นในฉากไม่ซ้ำกัน', () => {
+  const unique = (ids, where) => assert.equal(new Set(ids).size, ids.length, `${where}: ${ids}`);
+  unique(SCENES.map((s) => s.id), 'ฉาก');
+  for (const s of SCENES) {
+    unique((s.props ?? []).map((p) => p.id), s.id);
+    unique((s.stickers ?? []).map((x) => x.id), s.id);
+  }
+});

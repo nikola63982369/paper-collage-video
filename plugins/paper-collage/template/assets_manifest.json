@@ -1,0 +1,472 @@
+{
+  "howTo": [
+    "ภาพทุกชิ้นมีไฟล์ใช้งานจริงอยู่แล้ว ใช้ไฟล์นี้เมื่ออยากเจนหรือถ่ายภาพใหม่มาแทน",
+    "1) คัดลอก prompt ไปเจนภาพ (ห้ามมีตัวหนังสือในภาพ ตัวหนังสือทั้งหมดวางด้วยโค้ด)",
+    "2) บันทึกภาพตามชื่อใน saveAs",
+    "3) รัน python scripts/remove_bg.py สคริปต์จะลบพื้นหลัง ใส่ขอบกระดาษฉีก แล้ววางแทนไฟล์เดิมในขนาดเดิมให้",
+    "ของจริง (ร้าน สินค้า คน สถานที่) ควรใช้ภาพถ่ายจริง ถ้าใช้ภาพที่เจนหรือภาพอื่นแทน ให้ใส่ standIn ใน pieces.ts และติดป้าย \"ภาพประกอบ\""
+  ],
+  "globalStyleTokens": {
+    "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+    "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
+  },
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "bg_plate": {
+        "file": "assets/bg_morning.webp",
+        "saveAs": "raw_fg/bg_morning.png",
+        "removeBackground": false,
+        "prompt": "Soft blue morning sky fading to warm cream near the horizon, thin gouache clouds, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": {
+        "file": "assets/hills_blue.webp",
+        "saveAs": "raw_fg/hills_blue.png",
+        "removeBackground": true,
+        "prompt": "Three layers of hazy blue mountain ridges torn from paper, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "fg_subject": {
+        "file": "assets/balloon.webp",
+        "saveAs": "raw_fg/balloon.png",
+        "removeBackground": true,
+        "prompt": "Red and cream striped hot air balloon with a gold band and a wicker basket, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": [
+        {
+          "file": "assets/cloud_a.webp",
+          "saveAs": "raw_fg/cloud_a.png",
+          "removeBackground": true,
+          "prompt": "Puffy layered white paper cloud with a flat base, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/cloud_b.webp",
+          "saveAs": "raw_fg/cloud_b.png",
+          "removeBackground": true,
+          "prompt": "Long low white paper cloud with a flat base, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/birds.webp",
+          "saveAs": "raw_fg/birds.png",
+          "removeBackground": true,
+          "prompt": "Three small black paper birds flying, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/hills_green.webp",
+          "saveAs": "raw_fg/hills_green.png",
+          "removeBackground": true,
+          "prompt": "Three layers of rolling green hills torn from paper, a few small pine trees, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/paper_plane.webp",
+          "saveAs": "raw_fg/paper_plane.png",
+          "removeBackground": true,
+          "prompt": "Folded white paper plane flying to the upper right, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_red.webp",
+          "saveAs": "raw_fg/flower_red.png",
+          "removeBackground": true,
+          "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_blue.webp",
+          "saveAs": "raw_fg/flower_blue.png",
+          "removeBackground": true,
+          "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ]
+    },
+    {
+      "id": "s02_story",
+      "bg_plate": {
+        "file": "assets/bg_rays.webp",
+        "saveAs": "raw_fg/bg_rays.png",
+        "removeBackground": false,
+        "prompt": "Aged parchment with wide retro sun rays in cream and warm ochre, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": null,
+      "fg_subject": {
+        "file": "assets/notebook.webp",
+        "saveAs": "raw_fg/notebook.png",
+        "removeBackground": true,
+        "prompt": "Open spiral notebook with blank lined pages and a red cover, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": [
+        {
+          "file": "assets/cloth_blue.webp",
+          "saveAs": "raw_fg/cloth_blue.png",
+          "removeBackground": true,
+          "prompt": "Blue and white gingham table cloth filling the lower part, frayed top edge, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/fern.webp",
+          "saveAs": "raw_fg/fern.png",
+          "removeBackground": true,
+          "prompt": "Green paper fern frond with paired leaflets, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/badge.webp",
+          "saveAs": "raw_fg/badge.png",
+          "removeBackground": true,
+          "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/pencil.webp",
+          "saveAs": "raw_fg/pencil.png",
+          "removeBackground": true,
+          "prompt": "Yellow pencil with a pink eraser, lying horizontally, tip to the left, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/cup.webp",
+          "saveAs": "raw_fg/cup.png",
+          "removeBackground": true,
+          "prompt": "Red coffee cup on a cream saucer, side view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_red.webp",
+          "saveAs": "raw_fg/flower_red.png",
+          "removeBackground": true,
+          "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ],
+      "wipe": {
+        "file": "assets/wipe.webp",
+        "saveAs": "raw_fg/wipe.png",
+        "removeBackground": true,
+        "prompt": "Dense band of colourful layered paper flowers and dark green leaves filling the frame edge to edge, spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
+        "currentSource": "วาดด้วยโค้ด"
+      }
+    },
+    {
+      "id": "s03_pictures",
+      "bg_plate": {
+        "file": "assets/bg_day.webp",
+        "saveAs": "raw_fg/bg_day.png",
+        "removeBackground": false,
+        "prompt": "Bright cerulean midday sky with small cream gouache clouds, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": {
+        "file": "assets/city_day.webp",
+        "saveAs": "raw_fg/city_day.png",
+        "removeBackground": true,
+        "prompt": "Row of simple colourful cut-paper city buildings with small windows, pale towers behind, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "fg_subject": {
+        "file": "assets/camera.webp",
+        "saveAs": "raw_fg/camera.png",
+        "removeBackground": true,
+        "prompt": "Vintage teal and cream film camera, front view, large round lens, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": [
+        {
+          "file": "assets/cloud_c.webp",
+          "saveAs": "raw_fg/cloud_c.png",
+          "removeBackground": true,
+          "prompt": "Small puffy white paper cloud with a flat base, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/ground.webp",
+          "saveAs": "raw_fg/ground.png",
+          "removeBackground": true,
+          "prompt": "Horizontal strips of green grass, tan pavement and grey road with a dashed line, torn paper, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/badge.webp",
+          "saveAs": "raw_fg/badge.png",
+          "removeBackground": true,
+          "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/newsphoto.webp",
+          "saveAs": "raw_fg/newsphoto.png",
+          "removeBackground": false,
+          "prompt": "Black-and-white halftone newspaper picture of a hot air balloon over layered hills, fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/leaf_big.webp",
+          "saveAs": "raw_fg/leaf_big.png",
+          "removeBackground": true,
+          "prompt": "One large lobed green paper leaf with pale veins, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_blue.webp",
+          "saveAs": "raw_fg/flower_blue.png",
+          "removeBackground": true,
+          "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ]
+    },
+    {
+      "id": "s04_flash",
+      "bg_plate": {
+        "file": "assets/bg_red.webp",
+        "saveAs": "raw_fg/bg_red.png",
+        "removeBackground": false,
+        "prompt": "Flat vermilion red poster paper with darker halftone dots toward the edges, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": null,
+      "fg_subject": {
+        "file": "assets/scissors.webp",
+        "saveAs": "raw_fg/scissors.png",
+        "removeBackground": true,
+        "prompt": "Open scissors with steel blades and red handles, blades pointing up, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": []
+    },
+    {
+      "id": "s05_render",
+      "bg_plate": {
+        "file": "assets/bg_night.webp",
+        "saveAs": "raw_fg/bg_night.png",
+        "removeBackground": false,
+        "prompt": "Deep indigo night sky with small stars, purple and coral glow at the horizon, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": {
+        "file": "assets/city_night.webp",
+        "saveAs": "raw_fg/city_night.png",
+        "removeBackground": true,
+        "prompt": "Row of dark indigo cut-paper city buildings with glowing yellow windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "fg_subject": {
+        "file": "assets/clapper.webp",
+        "saveAs": "raw_fg/clapper.png",
+        "removeBackground": true,
+        "prompt": "Black film clapperboard with striped top arm raised, blank board, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": [
+        {
+          "file": "assets/moon.webp",
+          "saveAs": "raw_fg/moon.png",
+          "removeBackground": true,
+          "prompt": "Round cream paper full moon with a few soft craters, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/cloud_night.webp",
+          "saveAs": "raw_fg/cloud_night.png",
+          "removeBackground": true,
+          "prompt": "Puffy lavender paper cloud for a night sky, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/lights.webp",
+          "saveAs": "raw_fg/lights.png",
+          "removeBackground": true,
+          "prompt": "Three strings of warm glowing round light bulbs hanging across the top, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/badge.webp",
+          "saveAs": "raw_fg/badge.png",
+          "removeBackground": true,
+          "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/star.webp",
+          "saveAs": "raw_fg/star.png",
+          "removeBackground": true,
+          "prompt": "Golden five-pointed paper star with halftone shading, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/fern.webp",
+          "saveAs": "raw_fg/fern.png",
+          "removeBackground": true,
+          "prompt": "Green paper fern frond with paired leaflets, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_red.webp",
+          "saveAs": "raw_fg/flower_red.png",
+          "removeBackground": true,
+          "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ]
+    },
+    {
+      "id": "s06_news",
+      "bg_plate": {
+        "file": "assets/bg_kraft.webp",
+        "saveAs": "raw_fg/bg_kraft.png",
+        "removeBackground": false,
+        "prompt": "Creased brown kraft paper table surface seen from directly above, warm lamp light, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": null,
+      "fg_subject": null,
+      "props": [
+        {
+          "file": "assets/newsprint.webp",
+          "saveAs": "raw_fg/newsprint.png",
+          "removeBackground": true,
+          "prompt": "One blank sheet of yellowed old newsprint folded across the middle, seen from above, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/newsphoto.webp",
+          "saveAs": "raw_fg/newsphoto.png",
+          "removeBackground": false,
+          "prompt": "Black-and-white halftone newspaper picture of a hot air balloon over layered hills, fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/note.webp",
+          "saveAs": "raw_fg/note.png",
+          "removeBackground": true,
+          "prompt": "Blank pale yellow lined note paper held by a strip of masking tape, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/stamp.webp",
+          "saveAs": "raw_fg/stamp.png",
+          "removeBackground": true,
+          "prompt": "Vintage postage stamp with perforated edges, a balloon over hills in brick-red ink, no lettering, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/scissors.webp",
+          "saveAs": "raw_fg/scissors.png",
+          "removeBackground": true,
+          "prompt": "Open scissors with steel blades and red handles, blades pointing up, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/pencil.webp",
+          "saveAs": "raw_fg/pencil.png",
+          "removeBackground": true,
+          "prompt": "Yellow pencil with a pink eraser, lying horizontally, tip to the left, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_red.webp",
+          "saveAs": "raw_fg/flower_red.png",
+          "removeBackground": true,
+          "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ]
+    },
+    {
+      "id": "s07_cta",
+      "bg_plate": {
+        "file": "assets/bg_sunset.webp",
+        "saveAs": "raw_fg/bg_sunset.png",
+        "removeBackground": false,
+        "prompt": "Vermilion to golden-amber sunset sky with a few peach clouds, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "midground": null,
+      "fg_subject": {
+        "file": "assets/megaphone.webp",
+        "saveAs": "raw_fg/megaphone.png",
+        "removeBackground": true,
+        "prompt": "Red and cream megaphone with a navy handle, opening to the right, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "currentSource": "วาดด้วยโค้ด"
+      },
+      "props": [
+        {
+          "file": "assets/cloud_a.webp",
+          "saveAs": "raw_fg/cloud_a.png",
+          "removeBackground": true,
+          "prompt": "Puffy layered white paper cloud with a flat base, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/cloud_b.webp",
+          "saveAs": "raw_fg/cloud_b.png",
+          "removeBackground": true,
+          "prompt": "Long low white paper cloud with a flat base, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/sun.webp",
+          "saveAs": "raw_fg/sun.png",
+          "removeBackground": true,
+          "prompt": "Large round paper sun, red at the top fading to orange, halftone dots at the rim, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/hills_green.webp",
+          "saveAs": "raw_fg/hills_green.png",
+          "removeBackground": true,
+          "prompt": "Three layers of rolling green hills torn from paper, a few small pine trees, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/heart.webp",
+          "saveAs": "raw_fg/heart.png",
+          "removeBackground": true,
+          "prompt": "Red paper heart with a small highlight and halftone shading, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_blue.webp",
+          "saveAs": "raw_fg/flower_blue.png",
+          "removeBackground": true,
+          "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        },
+        {
+          "file": "assets/flower_red.webp",
+          "saveAs": "raw_fg/flower_red.png",
+          "removeBackground": true,
+          "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "วาดด้วยโค้ด"
+        }
+      ]
+    }
+  ],
+  "wrapper": [
+    {
+      "file": "assets/wrapper_backdrop.webp",
+      "saveAs": "raw_fg/wrapper_backdrop.png",
+      "removeBackground": false,
+      "prompt": "Strongly blurred dark night city with soft round bokeh from hanging light bulbs, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
+      "currentSource": "วาดด้วยโค้ด"
+    },
+    {
+      "file": "assets/before_sketch.webp",
+      "saveAs": "raw_fg/before_sketch.png",
+      "removeBackground": false,
+      "prompt": "Rough graphite pencil storyboard sketch of the first scene on white paper, fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+      "currentSource": "วาดด้วยโค้ด"
+    }
+  ]
+}
