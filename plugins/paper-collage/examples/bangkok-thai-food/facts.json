@@ -1,48 +1,48 @@
 {
-  "note": "ช่วงราคาต่อคนตามที่ Wongnai แสดง ณ วันที่ตรวจ ราคาเปลี่ยนได้ เช็กใหม่ก่อนใช้จริง",
+  "note": "Price ranges per person as shown by Wongnai on the day they were checked. Prices change, so check them again before you use them",
   "facts": [
     {
-      "claim": "ทิพย์สมัย ผัดไทยประตูผี ถนนมหาไชย เขตพระนคร มีเมนูผัดไทยมันกุ้งห่อไข่",
+      "claim": "Thipsamai Pad Thai Pratu Phi, on Maha Chai Road in Phra Nakhon district, serves pad thai with shrimp fat wrapped in egg",
       "source": "https://www.wongnai.com/restaurants/2239ot",
       "checked": "2026-12-23"
     },
     {
-      "claim": "ทิพย์สมัย ผัดไทยประตูผี ราคาประมาณ 101–250 บาทต่อคน",
+      "claim": "Thipsamai Pad Thai Pratu Phi costs about 101–250 baht per person",
       "source": "https://www.wongnai.com/restaurants/2239ot",
       "checked": "2026-12-23"
     },
     {
-      "claim": "ครัวอัปษร สาขาถนนดินสอ มีเมนูไข่ฟูปู",
+      "claim": "Krua Apsorn, Dinso Road branch, serves a fluffy crab omelette",
       "source": "https://www.wongnai.com/restaurants/kruaapsorn-dinsor",
       "checked": "2026-12-23"
     },
     {
-      "claim": "ครัวอัปษร สาขาถนนดินสอ ราคาประมาณ 101–250 บาทต่อคน",
+      "claim": "Krua Apsorn, Dinso Road branch, costs about 101–250 baht per person",
       "source": "https://www.wongnai.com/restaurants/kruaapsorn-dinsor",
       "checked": "2026-12-23"
     },
     {
-      "claim": "เจ๊โอว ข้าวต้มเป็ด อยู่ย่านบรรทัดทอง",
+      "claim": "Jeh O Chula is in the Banthat Thong area",
       "source": "https://www.wongnai.com/restaurants/jaeo",
       "checked": "2026-12-23"
     },
     {
-      "claim": "เจ๊โอว ข้าวต้มเป็ด มีเมนูมาม่าโอ้โหหน้ารวม",
+      "claim": "Jeh O Chula serves Mama Oh Ho with mixed toppings",
       "source": "https://www.wongnai.com/delivery/businesses/14mS/order",
       "checked": "2026-12-23"
     },
     {
-      "claim": "เจ๊โอว ข้าวต้มเป็ด ราคาประมาณ 251–500 บาทต่อคน",
+      "claim": "Jeh O Chula costs about 251–500 baht per person",
       "source": "https://www.wongnai.com/restaurants/jaeo",
       "checked": "2026-12-23"
     },
     {
-      "claim": "วัฒนาพานิช เอกมัย เด่นเรื่องก๋วยเตี๋ยวเนื้อตุ๋น",
+      "claim": "Wattana Panich in Ekkamai is known for its stewed beef noodles",
       "source": "https://www.wongnai.com/restaurants/5720bm",
       "checked": "2026-12-23"
     },
     {
-      "claim": "วัฒนาพานิช เอกมัย ราคาประมาณ 101–250 บาทต่อคน",
+      "claim": "Wattana Panich in Ekkamai costs about 101–250 baht per person",
       "source": "https://www.wongnai.com/restaurants/5720bm",
       "checked": "2026-12-23"
     }

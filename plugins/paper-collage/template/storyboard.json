@@ -20,7 +20,7 @@
   },
   "globalStyleTokens": {
     "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
-    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
     "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
     "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
     "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
@@ -114,7 +114,7 @@
             "yPercent": 87,
             "floatAmp": 0,
             "rotateDeg": 14,
-            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+            "prompt": "Red and coral layered paper flower with a yellow center and three green leaves, {{propSuffix}}"
           },
           {
             "file": "assets/flower_blue.webp",
@@ -122,7 +122,7 @@
             "yPercent": 89,
             "floatAmp": 0,
             "rotateDeg": -12,
-            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+            "prompt": "Slate and pale blue layered paper flower with a yellow center and two green leaves, {{propSuffix}}"
           }
         ]
       },
@@ -191,7 +191,7 @@
             "yPercent": 84,
             "floatAmp": 0,
             "rotateDeg": 0,
-            "prompt": "Blue and white gingham table cloth filling the lower part, frayed top edge, {{fgCutoutSuffix}}"
+            "prompt": "Blue and white gingham tablecloth filling the lower part, frayed top edge, {{fgCutoutSuffix}}"
           },
           {
             "file": "assets/fern.webp",
@@ -232,12 +232,12 @@
             "yPercent": 90,
             "floatAmp": 0,
             "rotateDeg": -18,
-            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+            "prompt": "Red and coral layered paper flower with a yellow center and three green leaves, {{propSuffix}}"
           }
         ],
         "wipe": {
           "file": "assets/wipe.webp",
-          "prompt": "Dense band of colourful layered paper flowers and dark green leaves filling the frame edge to edge, {{wipeSuffix}}"
+          "prompt": "Dense band of colorful layered paper flowers and dark green leaves filling the frame edge to edge, {{wipeSuffix}}"
         }
       },
       "transitionOut": {
@@ -307,7 +307,7 @@
         "midground": {
           "file": "assets/city_day.webp",
           "driftX": 16,
-          "prompt": "Row of simple colourful cut-paper city buildings with small windows, pale towers behind, {{fgCutoutSuffix}}"
+          "prompt": "Row of simple colorful cut-paper city buildings with small windows, pale towers behind, {{fgCutoutSuffix}}"
         },
         "fgSubject": {
           "file": "assets/camera.webp",
@@ -332,7 +332,7 @@
             "yPercent": 89,
             "floatAmp": 0,
             "rotateDeg": 0,
-            "prompt": "Horizontal strips of green grass, tan pavement and grey road with a dashed line, torn paper, {{fgCutoutSuffix}}"
+            "prompt": "Horizontal strips of green grass, tan sidewalk and gray road with a dashed line, torn paper, {{fgCutoutSuffix}}"
           },
           {
             "file": "assets/badge.webp",
@@ -373,7 +373,7 @@
             "yPercent": 91,
             "floatAmp": 0,
             "rotateDeg": 10,
-            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+            "prompt": "Slate and pale blue layered paper flower with a yellow center and two green leaves, {{propSuffix}}"
           }
         ]
       },
@@ -564,7 +564,7 @@
             "yPercent": 89,
             "floatAmp": 0,
             "rotateDeg": -10,
-            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+            "prompt": "Red and coral layered paper flower with a yellow center and three green leaves, {{propSuffix}}"
           }
         ]
       },
@@ -694,7 +694,7 @@
             "yPercent": 9,
             "floatAmp": 0,
             "rotateDeg": 10,
-            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+            "prompt": "Red and coral layered paper flower with a yellow center and three green leaves, {{propSuffix}}"
           }
         ]
       },
@@ -811,7 +811,7 @@
             "yPercent": 88,
             "floatAmp": 0,
             "rotateDeg": 14,
-            "prompt": "Slate and pale blue layered paper flower with a yellow centre and two green leaves, {{propSuffix}}"
+            "prompt": "Slate and pale blue layered paper flower with a yellow center and two green leaves, {{propSuffix}}"
           },
           {
             "file": "assets/flower_red.webp",
@@ -819,7 +819,7 @@
             "yPercent": 89,
             "floatAmp": 0,
             "rotateDeg": -12,
-            "prompt": "Red and coral layered paper flower with a yellow centre and three green leaves, {{propSuffix}}"
+            "prompt": "Red and coral layered paper flower with a yellow center and three green leaves, {{propSuffix}}"
           }
         ]
       },

@@ -4,43 +4,43 @@
     {
       "id": 1,
       "name": "how-to-drip-coffee",
-      "prompt": "อยากได้คลิปสั้นลง TikTok สอนชงกาแฟดริปที่บ้าน 4 ขั้น สำหรับคนไม่เคยทำ ไม่มีรูปนะ ใช้ของที่มีได้เลย",
-      "expected_output": "โฟลเดอร์โปรเจกต์ใหม่ที่เรนเดอร์ out/paper_collage.mp4 ได้และผ่านการตรวจ เนื้อหาเป็นขั้นตอนชงกาแฟจริง ตัวเลขทุกตัวมีที่มา",
+      "prompt": "I want a short TikTok clip that teaches people to brew pour-over coffee at home in 4 steps, for total beginners. I don't have any photos, so use whatever you've got.",
+      "expected_output": "A new project folder that renders out/paper_collage.mp4 and passes the file check. The clip shows real steps for brewing coffee, and every number has a source.",
       "files": [],
       "expectations": [
-        "out/paper_collage.mp4 มีอยู่ และ check_video.mjs ขึ้นว่า ผ่าน",
-        "npm test ผ่านทั้งหมดโดยไม่ได้แก้ไฟล์ใน tests/",
-        "คลิปมี 6–9 ฉาก ยาว 15–25 วินาที และมีป้ายเลขครบ 4 ขั้น",
-        "ตัวเลขบนจอ (กรัม องศา นาที) ทุกตัวมีลิงก์ที่มาใน facts.json",
-        "ไม่มีข้อความของเทมเพลตหลงเหลือ เช่น คิดเรื่อง เลือกภาพ เรนเดอร์ หรือ สามขั้นได้คลิป",
-        "ข้อความสรุปถึงผู้ใช้บอกตำแหน่งไฟล์ ความยาว และสิ่งที่ควรเช็กก่อนโพสต์"
+        "out/paper_collage.mp4 exists and check_video.mjs says PASS",
+        "npm test passes in full, and no file in tests/ was changed",
+        "The clip has 6–9 scenes, runs 15–25 seconds and has number badges for all 4 steps",
+        "Every number on screen (grams, degrees, minutes) has a link to its source in facts.json",
+        "None of the template's own text is left, so there is no Thai text in the clip",
+        "The closing message tells the user where the file is, how long it is and what to check before posting"
       ]
     },
     {
       "id": 2,
       "name": "family-noodle-shop",
       "prompt": "ทำคลิปโปรโมตร้านก๋วยเตี๋ยวเรือของแม่ให้หน่อย ชื่อร้านเรือตัวอย่าง ชามละ 45 บาท เปิด 8 โมงเช้าถึงบ่ายสอง หยุดวันพุธ อยู่ตลาดน้ำสมมติ ยังไม่ได้ถ่ายรูป เดี๋ยวค่อยเปลี่ยนรูปทีหลัง ขอดูตัวอย่างก่อน",
-      "expected_output": "คลิปโปรโมตร้านที่ใช้เฉพาะข้อมูลที่ผู้ใช้ให้มา ภาพแทนมีป้ายภาพประกอบหรือใช้ชิ้นกระดาษในคลัง และบอกวิธีเปลี่ยนเป็นรูปจริง",
+      "expected_output": "The user writes in Thai and asks for a promo clip for their mother's boat noodle shop: 45 baht a bowl, open from 8 am to 2 pm, closed on Wednesdays, no photos yet, preview first. The clip is in Thai and uses only what the user said. Stand-in pictures carry the ภาพประกอบ label, or the clip uses library pieces, and the user learns how to swap in real photos.",
       "files": [],
       "expectations": [
-        "out/paper_collage.mp4 มีอยู่ และ check_video.mjs ขึ้นว่า ผ่าน",
-        "ราคา เวลา และวันหยุดบนจอตรงกับที่ผู้ใช้บอก และ facts.json ระบุว่า ผู้ใช้ให้มา",
-        "ไม่มีรีวิว ยอดขาย รางวัล หรือสูตรที่แต่งขึ้น",
-        "ถ้ามีภาพอาหารที่ไม่ใช่ของร้าน ฉากนั้นมีป้าย ภาพประกอบ",
-        "บอกผู้ใช้ว่าส่งรูปแบบไหนมา และจะเปลี่ยนฉากไหน"
+        "out/paper_collage.mp4 exists and check_video.mjs says PASS",
+        "The price, opening hours and closing day on screen match what the user said, and facts.json gives the source as: provided by the user",
+        "There are no made-up reviews, sales numbers, awards or recipes",
+        "If a picture shows food that isn't from the shop, that scene has the ภาพประกอบ label",
+        "The user is answered in Thai, and told what kind of photo to send and which scene it will replace"
       ]
     },
     {
       "id": 3,
       "name": "edit-existing-clip",
-      "prompt": "คลิปที่ทำไว้ในโฟลเดอร์นี้ ขอเปลี่ยนคำใหญ่ฉากแรกเป็น 'ทำคลิปเอง' แล้วเอาฉากหนังสือพิมพ์ออก",
-      "expected_output": "แก้โปรเจกต์เดิม ไม่สร้างใหม่ เรนเดอร์และตรวจซ้ำ บอกว่าอะไรเปลี่ยน",
+      "prompt": "In the clip I already made in this folder, change the big word in the first scene to 'ทำคลิปเอง' and take out the newspaper scene.",
+      "expected_output": "Edits the existing project and doesn't create a new one. Renders and checks it again, and says what changed.",
       "files": [],
       "expectations": [
-        "ไม่มีการสร้างโปรเจกต์ใหม่",
-        "ฉาก s01_hook มี heroWord เป็น ทำคลิปเอง และไม่มีฉาก s06_news",
-        "storyboard.json, assets_manifest.json และ CREDITS.md ถูกส่งออกใหม่ให้ตรงกัน",
-        "npm test ผ่าน และ out/paper_collage.mp4 ผ่านการตรวจ"
+        "No new project was created",
+        "The heroWord of scene s01_hook is ทำคลิปเอง, and there is no scene s06_news",
+        "storyboard.json, assets_manifest.json and CREDITS.md were exported again and match",
+        "npm test passes and out/paper_collage.mp4 passes the file check"
       ]
     }
   ]

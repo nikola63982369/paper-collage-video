@@ -1,11 +1,11 @@
-"""วาดชิ้นกระดาษพร้อมใช้ทุกชิ้นในคลังด้วยโค้ด ไม่มีภาพของคนอื่น ใช้ในคลิปได้เลยโดยไม่ต้องให้เครดิต
+"""Draws every ready-made paper piece of the library with code. Nothing here belongs to anyone else, so clips can use it without a credit
 
-ใช้:
-  python scripts/draw_pieces.py                 วาดทั้งหมดลง public/assets/
-  python scripts/draw_pieces.py balloon sun     วาดเฉพาะชิ้นที่ระบุ
-  python scripts/draw_pieces.py --list          ดูชื่อทุกชิ้น
+Usage:
+  python scripts/draw_pieces.py                 draws all of them into public/assets/
+  python scripts/draw_pieces.py balloon sun     draws only the pieces you name
+  python scripts/draw_pieces.py --list          lists every piece
 
-อยากได้สีอื่นหรือชิ้นใหม่: แก้หรือเพิ่มฟังก์ชันที่มี @piece แล้วรันชื่อนั้น ชื่อชิ้นใหม่ต้องเพิ่มใน src/data/drawn.ts ด้วย
+For another color or a new piece, edit or add a function marked @piece, then run it by name. A new piece also has to be added to src/data/drawn.ts
 """
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ from PIL import Image, ImageDraw
 from paper_edge import noise, torn_sticker, wipe_band
 
 ASSETS = Path(__file__).resolve().parents[1] / "public" / "assets"
-DRAWN = Path(__file__).with_name("drawn.json")  # ลายนิ้วมือของไฟล์ที่สคริปต์นี้วาด
-FRAME = (1188, 2112)  # ฉากหลังใหญ่กว่าจอ 10% เผื่อกล้องเคลื่อน
-FINE = 3  # วาดใหญ่กว่าจริงแล้วย่อ ขอบจึงเนียน
+DRAWN = Path(__file__).with_name("drawn.json")  # fingerprints of the files this script has drawn
+FRAME = (1188, 2112)  # backgrounds are 10% larger than the screen, to leave room for the camera
+FINE = 3  # drawn larger than needed, then shrunk, so the edges come out smooth
 PIECES: dict[str, Callable[[], None]] = {}
 
 RED, DEEP_RED, CORAL = "#D93829", "#A92318", "#E9785E"
@@ -48,14 +48,14 @@ def grid(h: int, w: int) -> tuple[np.ndarray, np.ndarray]:
     return x, y
 
 
-# ---------------------------------------------------------------- เนื้อกระดาษ
+# ---------------------------------------------------------------- Paper texture
 def fibre(h: int, w: int, seed: int, strength: float = 0.03) -> np.ndarray:
-    """เส้นใยกระดาษ: ตัวคูณรอบ ๆ 1"""
+    """Paper fibers: multipliers around 1"""
     return (1 + strength * (0.6 * noise(h, w, 3, seed) + 0.6 * noise(h, w, 1.5, seed + 1) + 0.5 * noise(h, w, 9, seed + 2)))[..., None]
 
 
 def creases(h: int, w: int, seed: int, folds: int = 7, strength: float = 0.05) -> np.ndarray:
-    """รอยพับและรอยยับของแผ่นใหญ่: ขอบหนึ่งสว่าง อีกขอบมืด"""
+    """Folds and creases of a large sheet: one side of each is lighter, the other darker"""
     rng = np.random.default_rng(seed)
     x, y = grid(h, w)
     out = 1 - 0.5 * strength * np.abs(noise(h, w, 190, seed)) - 0.35 * strength * np.abs(noise(h, w, 60, seed + 1))
@@ -69,7 +69,7 @@ def creases(h: int, w: int, seed: int, folds: int = 7, strength: float = 0.05) -
 
 
 def strokes(h: int, w: int, seed: int, angle: float = 10, strength: float = 0.045) -> np.ndarray:
-    """รอยแปรงสีกวอช ลากไปทางเดียวกัน"""
+    """Gouache brush strokes, all in one direction"""
     big = noise(h + 400, w + 400, 5, seed)
     big = cv2.GaussianBlur(big, (0, 0), sigmaX=26, sigmaY=0.8) * 5
     turn = cv2.getRotationMatrix2D(((w + 400) / 2, (h + 400) / 2), angle, 1)
@@ -77,16 +77,16 @@ def strokes(h: int, w: int, seed: int, angle: float = 10, strength: float = 0.04
 
 
 def halftone(shape: tuple[int, int], amount: np.ndarray, cell: float = 11) -> np.ndarray:
-    """จุดหมึกพิมพ์เอียง 45 องศา จุดโตตาม amount (0–1)"""
+    """Halftone dots at 45 degrees. They grow with amount (0–1)"""
     x, y = grid(*shape)
     u, v = (x + y) / cell / 1.414, (x - y) / cell / 1.414
     far = np.hypot(u - np.round(u), v - np.round(v))
     return np.clip((amount * 0.72 - far) * cell + 0.5, 0, 1)
 
 
-# ---------------------------------------------------------------- รูปทรงและแผ่นกระดาษซ้อนกัน
+# ---------------------------------------------------------------- Shapes and stacked sheets
 def smooth_path(points: list[tuple[float, float]], closed: bool = False, steps: int = 14) -> list[tuple[float, float]]:
-    """เส้นโค้งที่ผ่านทุกจุด (Catmull-Rom)"""
+    """A curve through all the points (Catmull-Rom)"""
     p = np.array(points, float)
     p = np.vstack([p[-1], p, p[0], p[1]]) if closed else np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
     t = np.linspace(0, 1, steps, endpoint=False)[:, None]
@@ -96,7 +96,7 @@ def smooth_path(points: list[tuple[float, float]], closed: bool = False, steps: 
 
 
 class Shape:
-    """รูปทรงของแผ่นกระดาษหนึ่งแผ่น ต่อคำสั่งกันได้: Shape(w, h).disc(…).cut().disc(…)"""
+    """The outline of one sheet of paper. Calls can be chained: Shape(w, h).disc(…).cut().disc(…)"""
 
     def __init__(self, w: int, h: int) -> None:
         self.size, self.ink = (w, h), 255
@@ -142,10 +142,10 @@ class Shape:
 
     @property
     def mask(self) -> np.ndarray:
-        """ความทึบ 0–1 ขนาดเท่าผืนงาน"""
+        """Opacity 0–1, the size of the canvas"""
         full = np.zeros(self.size[::-1], np.float32)
         box = self.image.getbbox()
-        if box:  # ย่อเฉพาะกรอบที่มีรูป ชิ้นที่ประกอบจากแผ่นย่อยเป็นร้อยแผ่นจึงไม่ช้า
+        if box:  # shrink only the box that has something in it, so a piece made of hundreds of small sheets stays quick
             x0, y0 = max(0, box[0] // FINE - 2), max(0, box[1] // FINE - 2)
             x1, y1 = min(self.size[0], box[2] // FINE + 3), min(self.size[1], box[3] // FINE + 3)
             part = self.image.crop((x0 * FINE, y0 * FINE, x1 * FINE, y1 * FINE)).resize((x1 - x0, y1 - y0), Image.LANCZOS)
@@ -154,7 +154,7 @@ class Shape:
 
 
 class Sheet:
-    """กระดาษตัดซ้อนกันหลายแผ่น แผ่นบนทอดเงาบาง ๆ ลงแผ่นล่าง แสงมาจากซ้ายบน"""
+    """Cut paper in several layers. Each sheet casts a soft shadow on the one below. The light comes from the upper left"""
 
     def __init__(self, w: int, h: int, seed: int = 1) -> None:
         self.w, self.h, self.seed = w, h, seed
@@ -164,13 +164,13 @@ class Sheet:
         return Shape(self.w, self.h)
 
     def put(self, shape: Shape | np.ndarray, colour: str, lift: float = 5, shade: float = 0.10, dots: float = 0.0, grain: float = 0.035) -> "Sheet":
-        """วางแผ่นใหม่: lift = ลอยสูงแค่ไหน (เงายาวตาม), shade = ไล่มืดไปทางขวาล่าง, dots = จุดหมึกในเงา"""
+        """Adds a sheet: lift = how high it floats (longer shadow), shade = darker toward the lower right, dots = halftone in the shadow"""
         mask = shape.mask if isinstance(shape, Shape) else shape
         self.seed += 7
         rows, columns = np.where(mask.max(axis=1) > 0.5)[0], np.where(mask.max(axis=0) > 0.5)[0]
         if len(rows) == 0:
             return self
-        room = int(lift * 4) + 3  # เผื่อเงา
+        room = int(lift * 4) + 3  # room for the shadow
         y0, y1 = max(0, rows[0] - room), min(self.h, rows[-1] + room + 1)
         x0, x1 = max(0, columns[0] - room), min(self.w, columns[-1] + room + 1)
         mask, base = mask[y0:y1, x0:x1], self.colour[y0:y1, x0:x1]
@@ -189,7 +189,7 @@ class Sheet:
         return self
 
     def save(self, border: float = 9, close: float = 10) -> None:
-        """ใส่ขอบกระดาษฉีกสีขาวกับเงา แล้วบันทึกตามชื่อฟังก์ชันที่เรียก"""
+        """Adds the white torn edge and the shadow, then saves under the name of the function that called it"""
         rgba = np.dstack([self.colour, self.alpha * 255]).clip(0, 255).astype(np.uint8)
         room = 72
         rgba = cv2.copyMakeBorder(rgba, room, room, room, room, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
@@ -197,7 +197,7 @@ class Sheet:
 
 
 def store(name: str, pixels: np.ndarray) -> None:
-    """ครอปที่ว่างรอบชิ้นออก แล้วบันทึกเป็น .webp"""
+    """Crops the empty space around the piece, then saves it as .webp"""
     pixels = pixels.round().clip(0, 255).astype(np.uint8)
     if pixels.shape[2] == 4:
         ys, xs = np.where(pixels[..., 3] > 2)
@@ -207,7 +207,7 @@ def store(name: str, pixels: np.ndarray) -> None:
     print(f"{name:14s} {pixels.shape[1]}×{pixels.shape[0]}  {target.stat().st_size // 1024} KB")
 
 
-# ---------------------------------------------------------------- ฉากหลังเต็มจอ
+# ---------------------------------------------------------------- Full-screen backgrounds
 def gradient(stops: list[tuple[float, str]]) -> np.ndarray:
     w, h = FRAME
     y = np.linspace(0, 1, h)
@@ -216,7 +216,7 @@ def gradient(stops: list[tuple[float, str]]) -> np.ndarray:
 
 
 def painted_sky(name: str, stops: list[tuple[float, str]], cloud: str, shade: str, seed: int, amount: float = 0.85) -> None:
-    """ท้องฟ้าสีกวอช: แถบเมฆบาง ๆ แบนตามแนวนอน"""
+    """A gouache sky with thin, flat bands of cloud"""
     w, h = FRAME
     wide = sum(cv2.resize(noise(h // 2, w // 4, wave, seed + i), (w, h), interpolation=cv2.INTER_CUBIC) * k for i, (wave, k) in enumerate(((120, 1), (48, 0.6), (19, 0.35), (8, 0.2))))
     y = np.linspace(0, 1, h)[:, None]
@@ -294,9 +294,9 @@ def bg_kraft() -> None:
     store("bg_kraft", rgb("#C8A574") * lamp[..., None] * (1 - speck[..., None]) * creases(h, w, 92, 16, 0.10) * fibre(h, w, 93, 0.05))
 
 
-# ---------------------------------------------------------------- แนวภูเขา ทะเล เมือง (ชั้นกลาง)
+# ---------------------------------------------------------------- Mountains, sea and city (middle layer)
 def ridge(sheet: Sheet, points: list[tuple[float, float]], colour: str, seed: int, rim: float = 9, **look: float) -> None:
-    """แนวเขาฉีกจากกระดาษ: แถบขาวฟูตรงสันคือเนื้อกระดาษด้านใน"""
+    """Hills torn from paper: the fluffy white line along the ridge is the inside of the paper"""
     path = np.array(smooth_path(points))
     top = np.interp(np.arange(sheet.w), path[:, 0], path[:, 1])[None, :] + noise(1, sheet.w, 26, seed)[0] * 3 + noise(1, sheet.w, 7, seed + 1)[0] * 1.6
     _, y = grid(sheet.h, sheet.w)
@@ -380,9 +380,9 @@ def city_night() -> None:
     s.save(border=7, close=5)
 
 
-# ---------------------------------------------------------------- ท้องฟ้าและแสง
+# ---------------------------------------------------------------- Sky and light
 def cloud(w: int, h: int, puffs: list[tuple[float, float, float]], light: str, dark: str, seed: int) -> Sheet:
-    """เมฆกระดาษสองชั้น: ก้อนเงาด้านล่างกับก้อนสว่างด้านบน ฐานเรียบ"""
+    """A paper cloud in two layers, dark below and light above, with a flat base"""
     s = Sheet(w, h, seed)
     floor = max(y + r * 0.55 for _, y, r in puffs)
     back, front = s.shape(), s.shape()
@@ -446,7 +446,7 @@ def moon() -> None:
 
 @piece
 def lights() -> None:
-    """ไฟราวสามเส้นพาดจากขอบถึงขอบ"""
+    """Three strings of lights from edge to edge"""
     w, h = 1240, 400
     s = Sheet(w, h, 181)
     glow = np.zeros((h, w), np.float32)
@@ -498,9 +498,9 @@ def steam_b() -> None:
     steam_wisp("steam_b", 14, 360, 30, 22)
 
 
-# ---------------------------------------------------------------- โต๊ะและพื้น
+# ---------------------------------------------------------------- Table and ground
 def cloth(name: str, light: str, dark: str, seed: int) -> None:
-    """ผ้าปูโต๊ะลายตาราง ขอบบนหยักเล็กน้อย ใช้เป็นพื้นของฉากของกินหรือของวางโต๊ะ"""
+    """A checked tablecloth with a slightly wavy top edge. The ground for scenes with food or things on a table"""
     w, h, cell = 1500, 620, 74
     s = Sheet(w, h, seed)
     x, y = grid(h, w)
@@ -530,7 +530,7 @@ def cloth_blue() -> None:
 
 @piece
 def ground() -> None:
-    """ทางเดินกระดาษ: แนวหญ้า ฟุตบาท และถนน"""
+    """A paper street: a line of grass, the sidewalk and the road"""
     s = Sheet(1500, 460, 205)
     ridge(s, [(0, 60), (380, 44), (760, 66), (1120, 46), (1500, 60)], LEAF, 31, dots=0.4)
     ridge(s, [(0, 128), (500, 120), (1000, 130), (1500, 122)], "#D8C39B", 32, dots=0.3)
@@ -542,7 +542,7 @@ def ground() -> None:
     s.save(border=0)
 
 
-# ---------------------------------------------------------------- กระดาษเปล่าไว้วางข้อความ
+# ---------------------------------------------------------------- Blank paper for text
 @piece
 def badge() -> None:
     n = 340
@@ -556,7 +556,7 @@ def badge() -> None:
 
 @piece
 def tag() -> None:
-    """ป้ายราคาเปล่า วางข้อความที่ x 58% y 49.5%"""
+    """A blank price tag. Put the text at x 58% y 49.5%"""
     w, h = 720, 250
     s = Sheet(w, h, 221)
     s.put(s.shape().poly((78, 16), (w - 16, 16), (w - 16, h - 16), (78, h - 16), (16, h - 72), (16, 72)), "#F0E2C2", lift=0, shade=0.07, grain=0.06)
@@ -572,7 +572,7 @@ def tag() -> None:
 
 @piece
 def note() -> None:
-    """กระดาษโน้ตมีเทปกาวแปะหัว วางข้อความสั้น ๆ ได้กลางแผ่น"""
+    """A note held by a strip of tape. A short text fits in the middle"""
     w, h = 560, 560
     s = Sheet(w, h, 231)
     s.put(s.shape().poly((30, 52), (530, 44), (536, 524), (24, 530)), "#FBE9A9", lift=0, shade=0.12, grain=0.05)
@@ -584,7 +584,7 @@ def note() -> None:
 
 @piece
 def newsprint() -> None:
-    """หน้าหนังสือพิมพ์เปล่า พับครึ่งกลางหน้า"""
+    """A blank newspaper page, folded across the middle"""
     w, h = 1040, 1400
     x, y = grid(h, w)
     page = rgb("#EADFC4") * (creases(h, w, 241, 6, 0.05) * fibre(h, w, 242, 0.05))
@@ -598,15 +598,15 @@ def newsprint() -> None:
 
 @piece
 def bubble() -> None:
-    """ลูกโป่งคำพูดเปล่า วางข้อความที่ x 50% y 42%"""
+    """An empty speech bubble. Put the text at x 50% y 42%"""
     s = Sheet(760, 520, 251)
     s.put(s.shape().box(20, 20, 720, 360, 120).poly((170, 360), (330, 360), (190, 496)), CREAM, lift=0, shade=0.05)
     s.save(border=10, close=6)
 
 
-# ---------------------------------------------------------------- ใบไม้และดอกไม้
+# ---------------------------------------------------------------- Leaves and flowers
 def leaf_blade(length: float, wide: float, lobes: int = 0) -> list[tuple[float, float]]:
-    """ใบไม้หนึ่งใบ ชี้ขึ้น โคนอยู่ที่ (0, 0)"""
+    """One leaf, pointing up, with its base at (0, 0)"""
     t = np.linspace(0, 1, 60)
     half = wide * np.sin(np.pi * t**0.72) ** 0.9
     if lobes:
@@ -671,7 +671,7 @@ def leaf_big() -> None:
 
 @piece
 def fern() -> None:
-    """กิ่งเฟิร์น ใบย่อยเรียงคู่ไล่จากใหญ่ไปเล็ก"""
+    """A fern with pairs of leaflets that get smaller toward the tip"""
     s = Sheet(620, 900, 264)
     stem = smooth_path([(300, 880), (318, 640), (300, 380), (330, 70)])
     s.put(s.shape().line(*stem, width=9), "#3C6B3E", lift=3)
@@ -686,7 +686,7 @@ def fern() -> None:
 
 @piece
 def wipe() -> None:
-    """แถบดอกไม้ปาดฉาก บังเต็มจอ"""
+    """The strip of flowers for the wipe. It covers the whole screen"""
     s = Sheet(1240, 1010, 271)
     rng = np.random.default_rng(12)
     spots = [(x + rng.uniform(-40, 40), y + rng.uniform(-40, 40)) for y in range(120, 1010, 210) for x in range(60, 1300, 250)]
@@ -698,20 +698,20 @@ def wipe() -> None:
         put_flower(s, x + 60 * (-1) ** i, y, float(rng.uniform(92, 142)), int(rng.integers(6, 9)), outer, inner, GOLD if outer != "#E9A23B" else "#7A4A16", float(rng.uniform(0, 60)))
     plants = Image.fromarray(np.dstack([s.colour, s.alpha * 255]).clip(0, 255).astype(np.uint8))
     band = torn_sticker(np.asarray(wipe_band(plants, 3)), seed=5)
-    target = ASSETS / "wipe.webp"  # ต้องได้ 1240×2900 พอดี จึงไม่ครอป
+    target = ASSETS / "wipe.webp"  # has to be exactly 1240×2900, so it isn't cropped
     Image.fromarray(band).save(target, quality=80, method=5, alpha_quality=90)
     print(f"{'wipe':14s} {band.shape[1]}×{band.shape[0]}  {target.stat().st_size // 1024} KB")
 
 
-# ---------------------------------------------------------------- ตัวเอกและของประกอบ
+# ---------------------------------------------------------------- Subjects and props
 @piece
 def balloon() -> None:
-    """บอลลูนลมร้อนลายทาง"""
+    """A striped hot-air balloon"""
     s = Sheet(760, 1080, 301)
     profile = np.array(smooth_path([(0, 24), (210, 80), (326, 230), (330, 380), (250, 560), (130, 730), (84, 800)]))
 
     def gore(k: float) -> Shape:
-        """ครึ่งความกว้างของผืนผ้าคูณ k จึงได้ลายโค้งตามทรงกลม"""
+        """Half the width of the fabric times k, so the stripes curve around the ball"""
         half = np.clip(profile[:, 0], 0, None) * k
         return s.shape().poly(*zip(380 - half, profile[:, 1]), *zip((380 + half)[::-1], profile[::-1, 1]))
 
@@ -741,7 +741,7 @@ def balloon() -> None:
 
 @piece
 def camera() -> None:
-    """กล้องฟิล์มเก่า"""
+    """An old film camera"""
     s = Sheet(900, 680, 311)
     s.put(s.shape().box(60, 150, 780, 470, 54), TEAL, lift=0, dots=0.5)
     s.put(s.shape().box(60, 150, 780, 130, 54).box(60, 220, 780, 60), CREAM, lift=5, shade=0.07)
@@ -761,7 +761,7 @@ def camera() -> None:
 
 @piece
 def notebook() -> None:
-    """สมุดกางเปิด"""
+    """An open notebook"""
     s = Sheet(980, 700, 321)
     s.put(s.shape().box(20, 40, 940, 630, 26), DEEP_RED, lift=0, dots=0.5)
     for x0, x1 in ((46, 484), (496, 934)):
@@ -781,7 +781,7 @@ def notebook() -> None:
 
 @piece
 def pencil() -> None:
-    """ดินสอ ปลายชี้ซ้าย หมุนด้วย rotateDeg"""
+    """A pencil that points left. Turn it with rotateDeg"""
     s = Sheet(900, 150, 331)
     s.put(s.shape().poly((20, 75), (150, 24), (150, 126)), "#EBCB9B", lift=0, shade=0.15)
     s.put(s.shape().poly((20, 75), (66, 57), (66, 93)), INK, lift=0)
@@ -794,7 +794,7 @@ def pencil() -> None:
 
 @piece
 def scissors() -> None:
-    """กรรไกรอ้าปาก ปลายชี้ขึ้น"""
+    """Open scissors, pointing up"""
     s = Sheet(760, 1000, 341)
     pivot = (380, 560)
     for angle, blade, ring in ((20, "#AEB6BF", DEEP_RED), (-20, "#CFD6DB", RED)):
@@ -813,7 +813,7 @@ def scissors() -> None:
 
 @piece
 def clapper() -> None:
-    """สเลตถ่ายหนัง กระดานเปล่าวางข้อความได้ที่ x 50% y 66%"""
+    """A clapperboard. Text fits on the blank board at x 50% y 66%"""
     s = Sheet(960, 860, 351)
 
     def striped(top: float) -> np.ndarray:
@@ -839,7 +839,7 @@ def clapper() -> None:
 
 @piece
 def phone() -> None:
-    """มือถือจอเปล่า วางข้อความที่ x 50% y 50%"""
+    """A phone with a blank screen. Put the text at x 50% y 50%"""
     s = Sheet(520, 940, 361)
     s.put(s.shape().box(20, 20, 480, 900, 66), INK, lift=0)
     s.put(s.shape().box(42, 46, 436, 848, 46), "#F6E2B6", lift=0, shade=0.08)
@@ -863,7 +863,7 @@ def megaphone() -> None:
 
 @piece
 def cup() -> None:
-    """แก้วกาแฟกับจานรอง"""
+    """A coffee cup on a saucer"""
     s = Sheet(820, 620, 381)
     s.put(s.shape().disc(400, 508, 372, 78), "#DCE4E0", lift=0, dots=0.4)
     s.put(s.shape().disc(400, 494, 300, 54), CREAM, lift=3)
@@ -903,14 +903,14 @@ def star() -> None:
     s.save(close=5)
 
 
-# ---------------------------------------------------------------- อาหารและกาแฟ
+# ---------------------------------------------------------------- Food and coffee
 COFFEE, GROUNDS, CREMA, STEEL = "#4A2A17", "#6B4226", "#B9824F", "#9FB0B8"
 DARK_TEAL, GLASS = "#245F66", "#D9E9EA"
 
 
 @piece
 def bowl() -> None:
-    """ชามก๋วยเตี๋ยวลายน้ำเงิน มีเส้น ไข่ และผัก"""
+    """A noodle bowl with a blue pattern, noodles, egg and greens"""
     s = Sheet(920, 640, 421)
     s.put(s.shape().line((560, 150), (850, 24), width=20), "#8A5228", lift=4, dots=0.4)
     s.put(s.shape().line((600, 176), (884, 70), width=20), WOOD, lift=5, dots=0.4)
@@ -935,7 +935,7 @@ def bowl() -> None:
 
 @piece
 def noodle_lift() -> None:
-    """ตะเกียบคีบเส้น"""
+    """Chopsticks lifting noodles"""
     s = Sheet(760, 1000, 461)
     for i in range(13):
         x, low = 150 + i * 23, 900 - 26 * abs(i - 6) + (i * 37) % 50
@@ -947,7 +947,7 @@ def noodle_lift() -> None:
 
 
 def put_dripper(s: Sheet, cx: float, top: float, k: float, coffee: bool = False) -> None:
-    """ดริปเปอร์ทรงกรวยกับกระดาษกรอง ปากกว้าง 500×k สูง 470×k"""
+    """A cone dripper with its paper filter, 500×k wide at the top and 470×k tall"""
 
     def p(x: float, y: float) -> tuple[float, float]:
         return cx + x * k, top + y * k
@@ -968,7 +968,7 @@ def put_dripper(s: Sheet, cx: float, top: float, k: float, coffee: bool = False)
 
 @piece
 def dripper() -> None:
-    """ดริปเปอร์กับกระดาษกรอง มุมข้าง"""
+    """A dripper with its paper filter, from the side"""
     s = Sheet(820, 640, 501)
     put_dripper(s, 370, 110, 1.05)
     s.save()
@@ -976,7 +976,7 @@ def dripper() -> None:
 
 @piece
 def drip_set() -> None:
-    """ดริปเปอร์วางบนโถแก้ว กาแฟหยดลงแล้ว"""
+    """A dripper on a glass server, with coffee already dripping"""
     s = Sheet(860, 960, 511)
     s.put(s.shape().line((590, 610), (730, 620), (720, 790), (620, 820), width=30, curved=True), "#C9DDE0", lift=4, dots=0.3)
     s.put(s.shape().poly((280, 500), (520, 500), (550, 570), (635, 700), (635, 880), (600, 920), (200, 920), (165, 880), (165, 700), (250, 570)), GLASS, lift=5, shade=0.10)
@@ -989,7 +989,7 @@ def drip_set() -> None:
 
 @piece
 def kettle() -> None:
-    """กาคอห่าน ปากหันซ้าย"""
+    """A gooseneck kettle, spout to the left"""
     s = Sheet(980, 760, 521)
     s.put(s.shape().line((720, 250), (900, 230), (920, 420), (770, 560), width=46, curved=True), INK, lift=5)
     s.put(s.shape().line((420, 590), (300, 590), (250, 470), (230, 330), (170, 240), (70, 236), width=40, curved=True), "#E5573F", lift=5, dots=0.4)
@@ -1003,7 +1003,7 @@ def kettle() -> None:
 
 @piece
 def water() -> None:
-    """สายน้ำจากกา"""
+    """The stream of water from the kettle"""
     s = Sheet(200, 360, 531)
     s.put(s.shape().line((70, 40), (108, 96), (120, 180), (122, 320), width=34, curved=True), "#7CC3DA", lift=0, shade=0.05)
     s.put(s.shape().line((74, 58), (104, 104), (114, 184), (115, 308), width=10, curved=True), "#E6F6FA", lift=0)
@@ -1012,7 +1012,7 @@ def water() -> None:
 
 @piece
 def scale() -> None:
-    """ตาชั่งดิจิทัลมีถ้วยผงกาแฟ จอเปล่าวางข้อความได้ที่ x 49% y 80%"""
+    """A digital scale with a cup of ground coffee. Text fits on the blank display at x 49% y 80%"""
     s = Sheet(980, 720, 541)
     rng = np.random.default_rng(7)
     s.put(s.shape().blob((220, 262), (328, 144), (490, 66), (652, 144), (760, 262), (490, 270)), GROUNDS, lift=3, dots=0.6, grain=0.12)
@@ -1032,7 +1032,7 @@ def scale() -> None:
 
 @piece
 def bloom() -> None:
-    """มองลงไปในดริปเปอร์: ผงกาแฟพองฟู มีฟอง"""
+    """Looking down into the dripper: the coffee bed swells and bubbles"""
     s = Sheet(900, 900, 551)
     rng = np.random.default_rng(5)
 
@@ -1058,7 +1058,7 @@ def bloom() -> None:
 
 @piece
 def bean() -> None:
-    """เมล็ดกาแฟคั่ว"""
+    """Roasted coffee beans"""
     s = Sheet(420, 320, 561)
     s.put(s.shape().disc(210, 160, 176, 122), GROUNDS, lift=0, dots=0.9, shade=0.2)
     s.put(s.shape().line((44, 176), (130, 130), (210, 168), (290, 196), (376, 146), width=17, curved=True), "#2E190D", lift=0)
@@ -1066,10 +1066,10 @@ def bean() -> None:
     s.save()
 
 
-# ---------------------------------------------------------------- ร้าน เวลา และที่อยู่
+# ---------------------------------------------------------------- Shops, time and places
 @piece
 def shop() -> None:
-    """หน้าร้านมีกันสาด ป้ายเปล่าวางชื่อร้านได้ที่ x 49% y 10%"""
+    """A shopfront with an awning. The name fits on the blank sign at x 49% y 10%"""
     s = Sheet(1000, 1040, 571)
     s.put(s.shape().box(90, 250, 820, 720, 10), "#EBD9B4", lift=0, dots=0.5)
     s.put(s.shape().box(130, 40, 740, 170, 26), NAVY, lift=5, dots=0.4)
@@ -1088,7 +1088,7 @@ def shop() -> None:
     s.put(s.shape().disc(632, 800, 15), GOLD, lift=3)
     s.put(s.shape().box(150, 790, 400, 150, 8), "#D9BE8C", lift=2, dots=0.5)
     s.put(s.shape().box(60, 960, 880, 44, 10), "#8C8578", lift=5, dots=0.5)
-    for i in range(8):  # กันสาดสลับสี ชายโค้ง
+    for i in range(8):  # awning in two colors, with a scalloped edge
         x = 50 + i * 112.5
         s.put(s.shape().poly((90 + i * 102.5, 236), (90 + (i + 1) * 102.5, 236), (x + 112.5, 400), (x, 400)).disc(x + 56.25, 400, 56.25, 44), CREAM if i % 2 else RED, lift=4, dots=0.4)
     s.put(s.shape().box(84, 222, 832, 26, 10), DEEP_RED, lift=3)
@@ -1097,7 +1097,7 @@ def shop() -> None:
 
 @piece
 def noodle_boat() -> None:
-    """เรือขายก๋วยเตี๋ยว: หลังคาผ้าใบ หม้อต้ม และตั้งชาม"""
+    """A noodle boat with a canvas roof, a pot of soup and stacks of bowls"""
     s = Sheet(1100, 760, 431)
     s.put(s.shape().box(300, 170, 22, 350).box(800, 170, 22, 350), WOOD, lift=0)
     s.put(s.shape().blob((210, 180), (560, 60), (910, 180), (880, 214), (560, 150), (240, 214)), RED, lift=4, dots=0.7)
@@ -1115,12 +1115,12 @@ def noodle_boat() -> None:
     s.save()
 
 
-CLOCK = (10, 10)  # ชั่วโมง นาที ที่นาฬิกาชี้ ให้ตรงกับเวลาที่คลิปบอก แก้แล้วรัน python scripts/draw_pieces.py clock
+CLOCK = (10, 10)  # hour and minute shown on the clock. It has to match the time the clip mentions. Change it, then run python scripts/draw_pieces.py clock
 
 
 @piece
 def clock() -> None:
-    """นาฬิกาแขวน เข็มชี้เวลาตาม CLOCK"""
+    """A wall clock. Its hands show the time in CLOCK"""
     hour, minute = CLOCK
     s = Sheet(700, 700, 441)
 
@@ -1140,7 +1140,7 @@ def clock() -> None:
 
 @piece
 def calendar() -> None:
-    """ปฏิทินฉีกแผ่นเปล่า วางชื่อวันได้ที่ x 48% y 62%"""
+    """A blank tear-off calendar. The day fits at x 48% y 62%"""
     s = Sheet(720, 760, 451)
     s.put(s.shape().box(50, 90, 620, 630, 18), "#D9CDB2", lift=0)
     s.put(s.shape().box(40, 76, 620, 620, 18), CREAM, lift=5, shade=0.05)
@@ -1159,9 +1159,9 @@ def map_pin() -> None:
     s.save()
 
 
-# ---------------------------------------------------------------- ภาพที่ประกอบจากชิ้นอื่น (วาดชิ้นเหล่านั้นก่อน)
+# ---------------------------------------------------------------- Pictures made from other pieces (draw those pieces first)
 def scenery(w: int, h: int) -> Image.Image:
-    """ทิวเขากับบอลลูน: ภาพกลาง ๆ ไว้ใส่กรอบ"""
+    """Hills and a balloon: a neutral picture to put in a frame"""
     view = Image.open(ASSETS / "bg_day.webp").convert("RGBA").resize((w, round(w * 2112 / 1188)), Image.LANCZOS).crop((0, 0, w, h))
     for name, wide, x, y in (("cloud_a", 0.42, 0.04, 0.10), ("hills_blue", 1.5, -0.30, 0.46), ("hills_green", 1.5, -0.12, 0.66), ("balloon", 0.24, 0.58, 0.10)):
         part = Image.open(ASSETS / f"{name}.webp").convert("RGBA")
@@ -1172,7 +1172,7 @@ def scenery(w: int, h: int) -> Image.Image:
 
 @piece
 def stamp() -> None:
-    """แสตมป์ขอบปรุ รูปทิวเขากับบอลลูน"""
+    """A perforated stamp with the hills and the balloon"""
     w, h = 420, 500
     s = Sheet(w, h, 421)
     outline = s.shape().box(16, 16, w - 32, h - 32).cut()
@@ -1188,7 +1188,7 @@ def stamp() -> None:
 
 @piece
 def newsphoto() -> None:
-    """ภาพขาวดำจุดหมึกแบบหนังสือพิมพ์"""
+    """A black-and-white halftone picture, as in a newspaper"""
     w, h = 800, 470
     grey = np.asarray(scenery(w, h).convert("L"), np.float32) / 255
     grey = np.clip((grey - 0.34) / 0.56, 0, 1)
@@ -1198,7 +1198,7 @@ def newsphoto() -> None:
 
 @piece
 def grain() -> None:
-    """ลายเนื้อกระดาษ 3 แผ่นที่ทับทั้งคลิป ปูต่อกันได้ไม่มีรอยต่อ"""
+    """The 3 paper textures that lie over the whole clip. They tile without a seam"""
     n = 540
     f = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.rfftfreq(n)[None, :])
     for i in range(3):
@@ -1211,7 +1211,7 @@ def grain() -> None:
 
 
 def remember(names: list[str]) -> None:
-    """จดลายนิ้วมือของไฟล์ที่วาดด้วยโค้ด ถ้าวันหลังมีภาพถ่ายมาแทน npm run storyboard จะรู้และถามหาที่มา"""
+    """Notes the fingerprints of the files drawn with code. If a photo takes the place of one later, npm run storyboard notices and asks where it comes from"""
     known = json.loads(DRAWN.read_text(encoding="utf-8")) if DRAWN.exists() else {}
     files = {name: ASSETS / f"{name}.webp" for name in names}
     known |= {name: hashlib.sha256(file.read_bytes()).hexdigest()[:16] for name, file in files.items() if file.exists()}
@@ -1220,14 +1220,14 @@ def remember(names: list[str]) -> None:
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8", errors="replace")  # Windows รุ่นเก่าพิมพ์ไทยไม่ได้แล้วโปรแกรมล้ม
+        stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing a Thai file name would stop the program
     names = sys.argv[1:]
     if names == ["--list"]:
         print("\n".join(PIECES))
         return 0
     unknown = [n for n in names if n not in PIECES]
     if unknown:
-        print(f"ไม่มีชิ้นชื่อ {', '.join(unknown)} ดูชื่อทั้งหมดด้วย --list")
+        print(f"There is no piece named {', '.join(unknown)}. See all the names with --list")
         return 1
     ASSETS.mkdir(parents=True, exist_ok=True)
     for name in names or PIECES:

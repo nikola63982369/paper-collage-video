@@ -5,7 +5,7 @@ import { resolveSrc } from '../utils/motion';
 import { musicVolumeAt, sfxVolumeOf } from '../utils/sound';
 import type { TimelineItem } from '../utils/timeline';
 
-/** เสียงทั้งหมดวางบนเส้นเวลารวม หางเสียงวูบจึงไม่ถูกตัดตอนฉากจบ */
+/** All sounds sit on the overall timeline, so the tail of a whoosh isn't cut off when its scene ends */
 export const SoundTrack: React.FC<{ items: TimelineItem[]; audio: AudioConfig }> = ({ items, audio }) => {
   return (
     <>

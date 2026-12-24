@@ -8,14 +8,14 @@ export const LABEL_DELAY = 13;
 export const STICKER_DELAY = 14;
 
 /**
- * สร้างคิวเสียงจากเหตุการณ์ในฉาก: เปลี่ยน delay ของชิ้นไหน เสียงของชิ้นนั้นเลื่อนตามเอง และดังตรงเฟรมที่ชิ้นลงถึงกระดาษ
- * ตำแหน่งและระดับเสียงของทรานซิชันเป็นไปตามสเปก (whip -3 เฟรม, zoom -5, ดอกไม้ -2 จากจุดเริ่ม)
- * start = เฟรมที่ฉากเริ่มบนเส้นเวลารวม
+ * Builds the sound cues from what happens in the scene. Change a piece's delay and its sound moves with it, landing on the frame where the piece reaches the paper.
+ * Position and level of the transition sounds follow the spec (whip 3 frames before the start, zoom 5, flowers 2)
+ * start = the frame at which the scene begins on the overall timeline
  */
 export const withSfx = (scene: TimedScene, start: number): TimedScene => {
   const frames = Math.round(scene.durationSec * THEME.timing.fps);
   const cues: SfxCue[] = [];
-  // หลายชิ้นลงพร้อมกัน: เสียงเดียวกันในเฟรมเดียวกันเล่นครั้งเดียว ที่ระดับที่ดังกว่า ถ้าเล่นซ้อนเสียงจะแตก
+  // Several pieces landing together: the same sound on the same frame plays once, at the louder level. Stacked copies would clip
   const add = (name: string, atFrame: number, volume: number) => {
     const src = `sfx/${name}.wav`;
     const same = cues.find((c) => c.src === src && c.atFrame === atFrame);
@@ -28,7 +28,7 @@ export const withSfx = (scene: TimedScene, start: number): TimedScene => {
   if (scene.fgSrc && scene.fgEntry && scene.fgEntry !== 'NONE') {
     const at = lands(scene.fgDelay ?? 0, scene.fgEntry);
     if (scene.isFlashBeat) add('thud_soft', at, 0.65);
-    add('paper_pop', at, scene.isFlashBeat ? 0.3 : 0.5); // จังหวะแฟลชให้เสียงประทับนำ
+    add('paper_pop', at, scene.isFlashBeat ? 0.3 : 0.5); // in a flash scene the stamp leads
   }
   if (scene.newspaper) add('paper_pop', seen(scene.newspaper.delayFrames ?? 0), 0.5);
   const heroAt = scene.heroWordDelay ?? HERO_DELAY;
@@ -37,7 +37,7 @@ export const withSfx = (scene: TimedScene, start: number): TimedScene => {
     if (p.entry === 'STAMP') add('thud_soft', lands(p.delayFrames ?? 6), 0.5);
     else if (p.sound) add('paper_pop', lands(p.delayFrames ?? 6, p.entry), 0.32);
   }
-  // แถบข้อความมีเสียงทุกแผ่น ยกเว้นป้ายกำกับเล็ก ๆ อย่าง "ภาพประกอบ"
+  // Every label has a sound, except small tags such as the "Illustration" label
   for (const s of scene.stickers ?? []) if (s.size >= 40) add('paper_pop', lands(s.delayFrames ?? STICKER_DELAY), 0.36);
   if (scene.subtitleBottom) add('paper_pop', lands(scene.subtitleBottomDelay ?? LABEL_DELAY), 0.42);
 
@@ -49,23 +49,23 @@ export const withSfx = (scene: TimedScene, start: number): TimedScene => {
   return { ...scene, sfx: [...cues, ...(scene.sfx ?? [])].sort((a, b) => a.atFrame - b.atFrame) };
 };
 
-const UNDER_VOICE = 0.126; // -18dB ใต้เสียงพากย์
+const UNDER_VOICE = 0.126; // -18dB, under the voiceover
 
-/** ระดับเสียงเอฟเฟกต์: เหลือครึ่งหนึ่งเมื่อมีเสียงพากย์ คำพูดจึงไม่ถูกกลบ และเหลือที่ให้เสียงพากย์ดังได้โดยไม่แตก */
+/** Level of the sound effects: half when there is a voiceover, so speech stays clear and the voice can be loud without clipping */
 export const sfxVolumeOf = (cue: SfxCue, audio: AudioConfig): number => (cue.volume ?? 0.6) * (audio.voiceSrc ? 0.5 : 1);
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-/** เสียงใหญ่ที่เพลงต้องหลบ และเฟรมที่มันดังสุดนับจากต้นไฟล์ (tests/sound.test.mjs เทียบกับไฟล์จริง) */
+/** Big sounds the music makes room for, and the frame where each one peaks, counted from the start of its file (tests/sound.test.mjs compares this with the real files) */
 export const LOUD_SFX: Record<string, number> = {
   'sfx/whoosh_fast.wav': 6.5,
   'sfx/riser_whoosh.wav': 9,
   'sfx/paper_rustle.wav': 7,
   'sfx/thud_soft.wav': 0,
 };
-const DUCK = 0.5; // เพลงเหลือครึ่งหนึ่งตรงจุดที่เสียงใหญ่ดังสุด แล้วกลับมาเต็มใน 8 เฟรม
+const DUCK = 0.5; // the music drops to half where a big sound peaks, and is back to full within 8 frames
 
-/** ระดับเพลงที่เฟรมหนึ่ง: หลบเสียงใหญ่ตรงรอยตัด หยุดกึกในฉากแฟลช เบาลงใต้เสียงพากย์ และเฟดหาย 10 เฟรมสุดท้าย */
+/** Music level at one frame: makes room for big sounds at the cuts, stops dead in a flash scene, stays low under a voiceover, and fades out over the last 10 frames */
 export const musicVolumeAt = (frame: number, items: TimelineItem[], audio: AudioConfig): number => {
   const last = items[items.length - 1];
   const fadeOut = clamp01((last.from + last.durationInFrames - frame) / 10);

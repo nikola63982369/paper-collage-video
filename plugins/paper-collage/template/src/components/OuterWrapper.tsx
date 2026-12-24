@@ -12,7 +12,7 @@ interface OuterWrapperProps {
 }
 
 const VIEW = { width: 615, height: 1093, top: 372, right: 40 } as const; // 9:16
-const TOP_SHIFT = 44; // เลื่อนทั้งชุดลงให้พ้นแถบบนของแอป
+const TOP_SHIFT = 44; // moves the whole set down, clear of the app's top bar
 const PANEL: React.CSSProperties = {
   backgroundColor: 'rgba(18, 20, 26, 0.86)',
   border: '1px solid rgba(255,255,255,0.16)',
@@ -44,14 +44,14 @@ const Pill: React.FC<{ color: string; style: React.CSSProperties; children: Reac
   </div>
 );
 
-/** แถบไทม์ไลน์ด้านล่าง: ทุกคลิปและทุกขีดเสียงวาดจากไทม์ไลน์จริงของวิดีโอ ไม่ใช่ภาพประดับ */
-const MiniTimeline: React.FC<{ items: TimelineItem[] }> = ({ items }) => {
+/** The timeline at the bottom: every clip and every sound mark comes from the video's real timeline, so none of it is decoration */
+const MiniTimeline: React.FC<{ items: TimelineItem[]; labels: WrapperConfig['labels'] }> = ({ items, labels }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const pct = (f: number) => (f / durationInFrames) * 100;
   const tracks = [
-    { label: 'ตัวหนังสือ', color: THEME.colors.cursorOrange, inset: 9 },
-    { label: 'ภาพตัดแปะ', color: THEME.colors.cursorBlue, inset: 0 },
+    { label: labels.text, color: THEME.colors.cursorOrange, inset: 9 },
+    { label: labels.pictures, color: THEME.colors.cursorBlue, inset: 0 },
   ];
   const lane: React.CSSProperties = {
     position: 'relative',
@@ -105,7 +105,7 @@ const MiniTimeline: React.FC<{ items: TimelineItem[] }> = ({ items }) => {
         </div>
       ))}
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        <div style={label}>เสียง</div>
+        <div style={label}>{labels.sound}</div>
         <div style={lane}>
           {items.flatMap((item) =>
             (item.scene.sfx ?? []).map((cue, i) => (
@@ -144,7 +144,7 @@ const MiniTimeline: React.FC<{ items: TimelineItem[] }> = ({ items }) => {
   );
 };
 
-/** กรอบ BEFORE / AFTER แบบ "โต๊ะทำงาน" (โหมด AI_WORKSPACE) ส่วนโหมด NONE คือวิดีโอเต็มจอ */
+/** The BEFORE / AFTER frame that looks like a desk (mode AI_WORKSPACE). Mode NONE is the full-screen video */
 export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -161,7 +161,7 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
       />
       <AbsoluteFill style={{ top: TOP_SHIFT }}>
-      {/* การ์ดคอมเมนต์ */}
+      {/* Comment card */}
       <div
         style={{
           position: 'absolute',
@@ -190,7 +190,7 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
         </div>
       </div>
 
-      {/* คอลัมน์ซ้าย: คำสั่ง + เช็กลิสต์ + การ์ด BEFORE */}
+      {/* Left column: prompt + checklist + BEFORE card */}
       <div
         style={{ position: 'absolute', top: 384, left: 40, width: 366, display: 'flex', flexDirection: 'column', gap: 30 }}
       >
@@ -245,7 +245,7 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 27, lineHeight: 1.6, fontWeight: 800 }}>
               <span>BEFORE</span>
-              <span style={{ opacity: 0.6, fontWeight: 600 }}>ภาพร่าง</span>
+              <span style={{ opacity: 0.6, fontWeight: 600 }}>{config.labels.sketch}</span>
             </div>
             <Img
               src={resolveSrc(config.beforeSketchSrc)}
@@ -255,7 +255,7 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
         )}
       </div>
 
-      {/* จอ AFTER 9:16 */}
+      {/* AFTER screen, 9:16 */}
       <div
         style={{
           position: 'absolute',
@@ -286,13 +286,13 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
         AFTER
       </Pill>
       <Pill color={THEME.colors.cursorBlue} style={{ top: 1272 + bob, right: 22 }}>
-        กล้อง · 12fps
+        {config.labels.camera} · {THEME.timing.posterizeFps}fps
       </Pill>
       <Pill color="#EA580C" style={{ top: 1374 - bob * 0.8, right: 520 }}>
-        ตัดภาพ · ซ้อนชั้น
+        {config.labels.layers}
       </Pill>
 
-      <MiniTimeline items={items} />
+      <MiniTimeline items={items} labels={config.labels} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

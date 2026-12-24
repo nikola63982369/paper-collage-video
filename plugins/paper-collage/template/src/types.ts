@@ -12,27 +12,27 @@ export type TransitionType =
 export type EntryAnimation =
   | 'SNAP_POP'
   | 'SLIDE_UP'
-  | 'SLIDE_LEFT' // เข้าจากขวาไปซ้าย
-  | 'SLIDE_RIGHT' // เข้าจากซ้ายไปขวา
+  | 'SLIDE_LEFT' // comes in from the right, moving left
+  | 'SLIDE_RIGHT' // comes in from the left, moving right
   | 'DROP_DOWN'
-  | 'STAMP' // ตกลงมาประทับ (ป้ายเลข ป้ายราคา)
+  | 'STAMP' // drops onto the paper (number badges, price tags)
   | 'FADE'
   | 'NONE';
 
-/** ชั้นความลึกของ prop: back = หลังคำใหญ่, mid = หน้าคำใหญ่แต่หลังวัตถุหลัก, front = หน้าสุด */
+/** Depth of a prop: back = behind the big word, mid = in front of the word but behind the subject, front = in front of everything */
 export type PropLayer = 'back' | 'mid' | 'front';
 
 export type FontRole = 'display' | 'serifItalic' | 'ui';
 
-/** กรอบของชิ้น: print = ภาพพิมพ์ขอบขาวแบบโพลารอยด์ ใช้กับภาพถ่ายทั่วไปได้เลยโดยไม่ต้องตัดพื้นหลัง */
+/** Frame around a piece: print = a print with a white border, like a Polaroid. Works on any photo without cutting it out */
 export type PieceFrame = 'print';
 
-/** ข้อความที่วางบนชิ้นกระดาษ (ป้ายราคา ป้ายเลข) เป็นตัวหนังสือจริงเสมอ ไม่ฝังในภาพ */
+/** Text on a paper piece (a price, a number). It is always live text, never part of the picture */
 export interface PieceText {
   text: string;
-  xPercent: number; // เทียบกับกรอบของชิ้นนั้น
+  xPercent: number; // relative to the piece's own frame
   yPercent: number;
-  size: number; // % ของความกว้างชิ้น จึงย่อขยายตามชิ้นเสมอ
+  size: number; // % of the piece's width, so it scales with the piece
   color?: string;
   font?: FontRole;
   weight?: number;
@@ -41,86 +41,86 @@ export interface PieceText {
 
 export interface PropConfig {
   id: string;
-  src: string; // path ภายใน public/ เช่น "assets/lime.webp"
-  xPercent: number; // จุดกึ่งกลางของชิ้น เทียบกับจอ
+  src: string; // path inside public/, for example "assets/lime.webp"
+  xPercent: number; // center of the piece, relative to the screen
   yPercent: number;
   widthPercent: number;
   rotateDeg?: number;
   floatAmp?: number;
   floatSpeed?: number;
-  /** ใช้กับ .png ดิบเท่านั้น (.webp อบขอบกับเงามาแล้ว): true = ขอบกระดาษฉีก, false = เงาอย่างเดียว */
+  /** Only for a raw .png (a .webp already has its edge and shadow baked in): true = torn paper edge, false = shadow only */
   tornBorder?: boolean;
   frame?: PieceFrame;
   delayFrames?: number;
-  layer?: PropLayer; // ค่าเริ่มต้น front
-  depth?: number; // ตัวคูณ parallax (ค่าเริ่มต้นตามชั้น)
-  entry?: EntryAnimation; // ค่าเริ่มต้น SNAP_POP
-  driftX?: number; // ระยะเลื่อนตลอดฉาก (px)
+  layer?: PropLayer; // default: front
+  depth?: number; // parallax factor (the default depends on the layer)
+  entry?: EntryAnimation; // default: SNAP_POP
+  driftX?: number; // how far it drifts during the scene (px)
   driftY?: number;
   jitterIntensity?: number;
   flipX?: boolean;
-  sound?: boolean; // มีเสียงป๊อปตอนเข้าฉาก (STAMP มีเสียงเสมอ)
+  sound?: boolean; // play a pop when it enters (STAMP always has a sound)
   texts?: PieceText[];
 }
 
 export interface SfxCue {
-  src: string; // เช่น "sfx/paper_pop.wav"
-  atFrame: number; // นับจากต้นฉาก
+  src: string; // for example "sfx/paper_pop.wav"
+  atFrame: number; // counted from the start of the scene
   volume?: number;
 }
 
-/** แถบข้อความกระดาษ (เช่น ป้าย "ภาพประกอบ") */
+/** A paper strip with text (for example an "Illustration" label) */
 export interface StickerText {
   id: string;
   text: string;
   xPercent: number;
   yPercent: number;
-  size: number; // px ในจอ 1080x1920
+  size: number; // px on a 1080x1920 screen
   tone?: 'cream' | 'vermilion' | 'dark';
   font?: FontRole;
   rotateDeg?: number;
   delayFrames?: number;
 }
 
-/** หน้าหนังสือพิมพ์ของฉากมองจากด้านบน ตัวหนังสือทั้งหมดเป็น DOM */
+/** The newspaper page of a scene seen from above. All of its text is live text */
 export interface NewspaperConfig {
   sheetSrc: string;
   kicker: string;
   headline: string;
   photoSrc: string;
   photoCaption: string;
-  columns: { heading: string; meta: string; body?: string }[]; // ใส่ body เมื่อฉากยาวพอให้อ่านทันเท่านั้น
+  columns: { heading: string; meta: string; body?: string }[]; // add body only when the scene is long enough to read it
   xPercent: number;
   yPercent: number;
   widthPercent: number;
   rotateDeg: number;
-  delayFrames?: number; // เฟรมที่แผ่นหนังสือพิมพ์เด้งขึ้นมา (ค่าเริ่มต้น 0)
+  delayFrames?: number; // frame at which the page bounces up (default 0)
 }
 
 export interface SceneConfig {
   id: string;
-  /** ความยาวเป็นจังหวะเพลง (1 จังหวะ = 15 เฟรม = 0.625 วินาที) รอยตัดตกตรงจังหวะให้เอง ใส่ beats หรือ durationSec อย่างใดอย่างหนึ่ง */
+  /** Length in beats of the music (1 beat = 15 frames = 0.625 seconds). Cuts then land on the beat. Set either beats or durationSec */
   beats?: number;
   durationSec?: number;
-  isFlashBeat?: boolean; // ฉากสั้นมาก 1 จังหวะ ใช้กระแทกคำเดียว
-  isFlatLay?: boolean; // ฉากมองจากด้านบน (หนังสือพิมพ์ / โต๊ะ)
-  voiceover: string; // บทพากย์แนะนำ (คลิปยังไม่มีเสียงพากย์จนกว่าจะใส่ AUDIO.voiceSrc)
+  isFlashBeat?: boolean; // a very short scene, 1 beat, that hits with a single word
+  isFlatLay?: boolean; // a scene seen from above (newspaper, desk)
+  voiceover: string; // suggested narration (the clip has no voice until you set AUDIO.voiceSrc)
 
-  // ข้อความ
-  heroWord?: string; // คำใหญ่ซ่อนหลัง fgSrc (1–2 คำ)
-  heroWordColor?: string; // ถ้าไม่ใส่ ใช้สีที่อ่านออกบนฉากหลังนั้น (ปกติแดง พื้นแดงหรือส้มเป็นขาว พื้นกลางคืนเป็นเหลือง)
-  heroWordSize?: number; // px ถ้าไม่ใส่ ระบบขยายให้เต็มความกว้างที่ปลอดภัยเอง
-  heroWordDelay?: number; // เฟรมที่เริ่มโผล่ (ติดลบ = เห็นตั้งแต่เฟรมแรก)
-  heroWordYPercent?: number; // ระยะจากขอบบน คิดเป็น % ของความกว้างจอ (1% = 10.8px)
-  subtitleTop?: string; // ข้อความเล็กบนแถบกระดาษเหนือ heroWord
-  subtitleTopSize?: number; // px ถ้าไม่ใส่ ใช้ 66 และย่อให้เองเมื่อข้อความยาว
-  subtitleTopGap?: number; // ระยะห่างจากคำใหญ่ (px) ถ้าไม่ใส่ ระบบเว้นให้พอดีกับวรรณยุกต์ซ้อนเอง
-  subtitleBottom?: string; // ข้อความรองด้านล่าง (อยู่หน้าสุด)
-  subtitleBottomPx?: number; // ระยะจากขอบล่าง
-  subtitleBottomSize?: number; // px ถ้าไม่ใส่ ใช้ 78 และย่อให้เองเมื่อข้อความยาว
+  // Text
+  heroWord?: string; // big word that hides behind fgSrc (1–2 words)
+  heroWordColor?: string; // if left out: a color that can be read on that background (normally red, white on red or orange, yellow at night)
+  heroWordSize?: number; // px. If left out, the word grows to fill the safe width
+  heroWordDelay?: number; // frame at which it starts to appear (negative = visible from the first frame)
+  heroWordYPercent?: number; // distance from the top, in % of the screen's width (1% = 10.8px)
+  subtitleTop?: string; // small text on a paper strip above heroWord
+  subtitleTopSize?: number; // px. If left out: 66, shrinking by itself when the text is long
+  subtitleTopGap?: number; // gap to the big word (px). If left out, stacked tone marks get the room they need
+  subtitleBottom?: string; // second line of text at the bottom (in front of everything)
+  subtitleBottomPx?: number; // distance from the bottom edge
+  subtitleBottomSize?: number; // px. If left out: 78, shrinking by itself when the text is long
   subtitleBottomDelay?: number;
 
-  // กล้อง
+  // Camera
   camera: {
     scaleFrom: number;
     scaleTo: number;
@@ -132,18 +132,18 @@ export interface SceneConfig {
     rotateTo?: number;
   };
 
-  // เลเยอร์
+  // Layers
   bgSrc: string;
-  midgroundSrc?: string; // เมฆ / แนวเมือง / ชั้นกลาง
+  midgroundSrc?: string; // clouds, a city, the middle layer
   midgroundDriftX?: number;
-  midgroundYPercent?: number; // ระยะจากขอบบน คิดเป็น % ของความกว้างจอ
+  midgroundYPercent?: number; // distance from the top, in % of the screen's width
   midgroundWidthPercent?: number;
 
-  fgSrc?: string; // วัตถุหลัก
+  fgSrc?: string; // the subject
   fgScale?: number;
   fgXPercent?: number;
   fgBottomPercent?: number;
-  fgRotateDeg?: number; // หมุนรอบขอบล่าง (ส่วน rotateDeg ของ props หมุนรอบกึ่งกลางชิ้น)
+  fgRotateDeg?: number; // turns around its bottom edge (rotateDeg in props turns around the center of the piece)
   fgEntry?: EntryAnimation;
   fgTornBorder?: boolean;
   fgFrame?: PieceFrame;
@@ -155,24 +155,24 @@ export interface SceneConfig {
   stickers?: StickerText[];
   newspaper?: NewspaperConfig;
 
-  // ทรานซิชันขาออก
+  // Transition out of the scene
   transitionOut: TransitionType;
-  transitionFrames?: number; // 6–10 เฟรม ค่าเริ่มต้น 7 (SMASH_CUT = 0)
-  wipePropSrc?: string; // แถบดอกไม้สำหรับ BOTANICAL_WIPE
+  transitionFrames?: number; // 6–10 frames, default 7 (SMASH_CUT = 0)
+  wipePropSrc?: string; // the strip of flowers for BOTANICAL_WIPE
 
-  // เสียงเอฟเฟกต์: ปกติสร้างจากเหตุการณ์ในฉากให้เอง (utils/sound.ts) ใส่เพิ่มเองได้ที่นี่
+  // Sound effects are normally made from what happens in the scene (utils/sound.ts). Add more of your own here
   sfx?: SfxCue[];
 }
 
 export interface AudioConfig {
-  bedSrc?: string; // เสียงฟิล์มเก่าคลอทั้งคลิป
+  bedSrc?: string; // the crackle of old film, under the whole clip
   bedVolume: number;
-  voiceSrc?: string; // ใส่ไฟล์เสียงพากย์แล้วเพลงจะลดเหลือ -18dB ให้เอง
-  voiceVolume?: number; // 0–1 ปกติ 1 (npm test บอกค่าที่ใช้ได้ถ้าเสียงแตก)
-  musicSrc?: string; // วนซ้ำให้เองเมื่อคลิปยาวกว่าเพลง
+  voiceSrc?: string; // with a voice file set, the music drops to -18dB by itself
+  voiceVolume?: number; // 0–1, normally 1 (npm test gives a value that works if the mix clips)
+  musicSrc?: string; // loops by itself when the clip is longer than the music
   musicVolume: number;
-  musicCredit?: string; // ชื่อเพลงและเจ้าของ ใส่เมื่อใช้เพลงอื่นที่ไม่ได้มากับชุดนี้ จะไปอยู่ใน CREDITS.md
-  muteOnFlash?: boolean; // เพลงหยุดกึกในฉาก isFlashBeat
+  musicCredit?: string; // title and owner, for music that didn't come with this kit. It goes into CREDITS.md
+  muteOnFlash?: boolean; // the music stops dead in an isFlashBeat scene
 }
 
 export interface WrapperConfig {
@@ -185,33 +185,35 @@ export interface WrapperConfig {
   promptText: string;
   checklist: string[];
   badgeText?: string;
+  /** Small labels inside the frame. The camera label is followed by the frame rate */
+  labels: { sketch: string; camera: string; layers: string; text: string; pictures: string; sound: string };
 }
 
-// ---------------------------------------------------------------- ที่มาของภาพ
+// ---------------------------------------------------------------- Where pictures come from
 
-/** bg = ฉากหลังเต็มจอ, fg = ตัวเอก / ชั้นกลาง, prop = ชิ้นประกอบ, wipe = แถบดอกไม้ปาดฉาก, photo = ภาพในกรอบ */
+/** bg = full-screen background, fg = subject or middle layer, prop = prop, wipe = strip of flowers, photo = picture in a frame */
 export type PieceKind = 'bg' | 'fg' | 'prop' | 'wipe' | 'photo';
 
 export interface Piece {
   kind: PieceKind;
-  /** บรรยายเฉพาะตัววัตถุเป็นภาษาอังกฤษ ไม่มีตัวหนังสือในภาพ ระบบต่อท้ายด้วย STYLE_TOKENS ให้เอง */
+  /** Describes only the object, in English, with no lettering in the picture. STYLE_TOKENS are added to the end */
   prompt: string;
-  /** ชื่อภาพต้นทางใน src/data/credits.ts ถ้าไม่มี = วาดด้วยโค้ด */
+  /** Names of the source pictures in src/data/credits.ts. Left out = drawn with code */
   from?: string[];
-  /** ภาพนี้ไม่ใช่ของจริงที่คลิปพูดถึง: เขียนว่าจริง ๆ คือภาพอะไร ฉากที่ใช้ต้องมีป้าย "ภาพประกอบ" (มีการทดสอบตรวจให้) */
+  /** This picture isn't the real thing the clip talks about: say what it really shows. Its scene needs an "Illustration" label (a test checks this) */
   standIn?: string;
-  /** แถบพื้นกว้างเต็มจอ (ดิน ผ้าปูโต๊ะ เนินเขา): ส่วนที่ทึบเต็มความกว้างเริ่มและจบตรงไหนของความสูงภาพ (0–1) ใส่แล้วมีการทดสอบกันขอบล่างลอยกลางจอ */
+  /** A strip of ground as wide as the screen (earth, tablecloth, hills): where its solid part starts and ends, as a share of the picture's height (0–1). With this set, a test makes sure its bottom edge never floats partway down the screen */
   solid?: [number, number];
-  /** ชิ้นกระดาษเปล่า: ที่ว่างสำหรับข้อความ [กลางแนวนอน, กลางแนวตั้ง, กว้าง, สูง] เป็น % ของชิ้น ใส่แล้วมีการทดสอบกันข้อความล้น */
+  /** Blank paper: the free area for text [center x, center y, width, height], in % of the piece. With this set, a test catches text that doesn't fit */
   room?: [number, number, number, number];
-  /** ฉากหลัง: สีคำใหญ่ที่อ่านออกบนพื้นนี้ (ไม่ใส่ = แดง) */
+  /** Background: a color for the big word that can be read on it (left out = red) */
   wordColor?: string;
 }
 
 /**
- * CC BY = ต้องให้เครดิต, CC0 / PDM = สาธารณสมบัติ, OWN = ภาพของเราเอง,
- * PERMISSION = เจ้าของอนุญาตแล้ว, AI = เจนด้วย AI
- * สัญญาที่มี SA, NC หรือ ND ใช้ในคลิปแบบนี้ไม่ได้ (ห้ามดัดแปลง ห้ามใช้ทำการค้า หรือบังคับให้คลิปใช้สัญญาเดียวกัน)
+ * CC BY = needs a credit, CC0 / PDM = public domain, OWN = your own picture,
+ * PERMISSION = used with the owner's permission, AI = made with AI.
+ * Licenses with SA, NC or ND can't be used in a clip like this (they demand the same license, forbid commercial use, or forbid changes)
  */
 export type License = `CC BY ${'1.0' | '2.0' | '2.5' | '3.0' | '4.0'}` | 'CC0' | 'PDM' | 'OWN' | 'PERMISSION' | 'AI';
 
@@ -219,6 +221,6 @@ export interface Credit {
   title: string;
   author: string;
   license: License;
-  page?: string; // หน้าเว็บของภาพ จำเป็นสำหรับ CC BY, CC0 และ PDM
-  website?: string; // เจ้าของภาพขอให้ใส่เว็บไซต์คู่กับชื่อ
+  page?: string; // web page of the picture. Required for CC BY, CC0 and PDM
+  website?: string; // the owner asks for their website next to their name
 }

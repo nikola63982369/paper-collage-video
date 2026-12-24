@@ -1,6 +1,6 @@
-"""คลังชิ้นกระดาษที่วาดด้วยโค้ด: รายชื่อตรงกันทุกที่ มีไฟล์ครบ และวาดซ้ำได้ภาพเดิม
+"""The library of pieces drawn with code: the lists agree everywhere, every file exists, and drawing a piece again gives the same picture
 
-ใช้: python -m unittest discover -s tests -p "test_*.py"
+Usage: python -m unittest discover -s tests -p "test_*.py"
 """
 import hashlib
 import json
@@ -68,11 +68,11 @@ class DrawnPieces(unittest.TestCase):
                     colour = np.asarray(new.convert("RGB"), np.int16)
             finally:
                 draw_pieces.ASSETS, draw_pieces.CLOCK = keep
-        y, x = (v.mean() for v in np.nonzero(np.abs(colour - (244, 196, 48)).sum(-1) < 60))  # หมุดสีทองกลางหน้าปัด
+        y, x = (v.mean() for v in np.nonzero(np.abs(colour - (244, 196, 48)).sum(-1) < 60))  # the golden pin in the middle of the dial
         dark = lambda hour, r: colour[round(y - r * np.cos(np.pi * hour / 6)), round(x + r * np.sin(np.pi * hour / 6))].mean() < 110
-        self.assertTrue(dark(8, 90), "เข็มสั้นชี้เลข 8")
-        self.assertTrue(dark(12, 140), "เข็มยาวชี้เลข 12")
-        self.assertFalse(dark(2, 140), "ไม่มีเข็มที่เลข 2")
+        self.assertTrue(dark(8, 90), "the short hand points to 8")
+        self.assertTrue(dark(12, 140), "the long hand points to 12")
+        self.assertFalse(dark(2, 140), "there is no hand at 2")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@
   },
   "globalStyleTokens": {
     "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
-    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
     "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
     "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
     "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
@@ -57,7 +57,7 @@
         "midground": {
           "file": "assets/city.webp",
           "driftX": -14,
-          "prompt": "Wide strip of Bangkok rooftops and distant skyline spanning horizontally, trees and orange temple roofs in front, black-and-white halftone with faint colour, {{fgCutoutSuffix}}"
+          "prompt": "Wide strip of Bangkok rooftops and distant skyline spanning horizontally, trees and orange temple roofs in front, black-and-white halftone with faint color, {{fgCutoutSuffix}}"
         },
         "fgSubject": {
           "file": "assets/tuk_m.webp",
@@ -65,7 +65,7 @@
           "tornPaperBorder": true,
           "scale": 0.68,
           "yOffsetPercent": 15.5,
-          "prompt": "Blue and yellow Bangkok tuk-tuk parked at a slight three-quarter angle facing left, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+          "prompt": "Blue and yellow Bangkok tuk-tuk parked at a slight three-quarter angle facing left, empty blank yellow license plate, no driver, {{fgCutoutSuffix}}"
         },
         "props": [
           {
@@ -90,7 +90,7 @@
             "yPercent": 10.5,
             "floatAmp": 0,
             "rotateDeg": -5,
-            "prompt": "Vintage twin-propeller airliner in flight, side view, silver-grey archival photograph, {{propSuffix}}"
+            "prompt": "Vintage twin-propeller airliner in flight, side view, silver-gray archival photograph, {{propSuffix}}"
           },
           {
             "file": "assets/arun.webp",
@@ -114,7 +114,7 @@
             "yPercent": 90,
             "floatAmp": 0,
             "rotateDeg": 0,
-            "prompt": "Strip of dark asphalt road with white dashes and a red-and-white painted kerb, spanning edge to edge, {{propSuffix}}"
+            "prompt": "Strip of dark asphalt road with white dashes and a red-and-white painted curb, spanning edge to edge, {{propSuffix}}"
           },
           {
             "file": "assets/tuk_l.webp",
@@ -123,7 +123,7 @@
             "floatAmp": 0,
             "rotateDeg": 0,
             "text": "หิว",
-            "prompt": "Blue Bangkok tuk-tuk with a yellow frame, front three-quarter view, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+            "prompt": "Blue Bangkok tuk-tuk with a yellow frame, front three-quarter view, empty blank yellow license plate, no driver, {{fgCutoutSuffix}}"
           },
           {
             "file": "assets/tuk_r.webp",
@@ -132,7 +132,7 @@
             "floatAmp": 0,
             "rotateDeg": 0,
             "text": "เลย",
-            "prompt": "Green and white Bangkok tuk-tuk, front view, empty blank yellow number plate, no driver, {{fgCutoutSuffix}}"
+            "prompt": "Green and white Bangkok tuk-tuk, front view, empty blank yellow license plate, no driver, {{fgCutoutSuffix}}"
           },
           {
             "file": "assets/hib.webp",
@@ -212,7 +212,7 @@
           "tornPaperBorder": true,
           "scale": 0.98,
           "yOffsetPercent": 26.6,
-          "prompt": "Pad thai wrapped in a thin golden egg crepe, topped with two large orange river prawns, fresh coriander and red chilli, low three-quarter view, no plate, {{fgCutoutSuffix}}"
+          "prompt": "Pad thai wrapped in a thin golden egg crepe, topped with two large orange river prawns, fresh cilantro and red chili, low three-quarter view, no plate, {{fgCutoutSuffix}}"
         },
         "props": [
           {
@@ -262,7 +262,7 @@
             "yPercent": 72,
             "floatAmp": 0,
             "rotateDeg": 12,
-            "prompt": "One fresh red and green chilli lying horizontally, {{propSuffix}}"
+            "prompt": "One fresh red and green chili lying horizontally, {{propSuffix}}"
           },
           {
             "file": "assets/boug.webp",
@@ -364,7 +364,7 @@
         "midground": {
           "file": "assets/cloud_d.webp",
           "driftX": -40,
-          "prompt": "Puffy cream-white cumulus cloud with soft grey underside, {{fgCutoutSuffix}}"
+          "prompt": "Puffy cream-white cumulus cloud with soft gray underside, {{fgCutoutSuffix}}"
         },
         "fgSubject": {
           "file": "assets/omelette.webp",
@@ -534,7 +534,7 @@
           "tornPaperBorder": true,
           "scale": 1.14,
           "yOffsetPercent": 16.6,
-          "prompt": "Large white bowl of creamy orange tom yum instant noodles with river prawns, minced pork, a soft-boiled egg and spring onion, high three-quarter view, {{fgCutoutSuffix}}"
+          "prompt": "Large white bowl of creamy orange tom yum instant noodles with river prawns, minced pork, a soft-boiled egg and green onion, high three-quarter view, {{fgCutoutSuffix}}"
         },
         "props": [
           {
@@ -751,7 +751,7 @@
             "yPercent": 16.4,
             "floatAmp": 0,
             "rotateDeg": 5,
-            "prompt": "Long straight grey concrete elevated-rail viaduct beam spanning edge to edge, side view, {{propSuffix}}"
+            "prompt": "Long straight gray concrete elevated-rail viaduct beam spanning edge to edge, side view, {{propSuffix}}"
           },
           {
             "file": "assets/train.webp",
@@ -967,7 +967,7 @@
             "yPercent": 40,
             "floatAmp": 0,
             "rotateDeg": 10,
-            "prompt": "One long glossy red chilli standing vertically, {{propSuffix}}"
+            "prompt": "One long glossy red chili standing vertically, {{propSuffix}}"
           },
           {
             "file": "assets/anise2.webp",
@@ -1073,7 +1073,7 @@
             "yPercent": 44,
             "floatAmp": 0,
             "rotateDeg": 0,
-            "prompt": "Pad thai wrapped in a thin golden egg crepe with prawns and coriander, high three-quarter view, {{propSuffix}}"
+            "prompt": "Pad thai wrapped in a thin golden egg crepe with prawns and cilantro, high three-quarter view, {{propSuffix}}"
           },
           {
             "file": "assets/omelette_s.webp",

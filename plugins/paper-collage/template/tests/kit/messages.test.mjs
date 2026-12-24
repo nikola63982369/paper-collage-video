@@ -1,4 +1,4 @@
-// ข้อความเมื่อแก้ไฟล์ของโปรเจกต์ผิด: อ่านแล้วรู้ว่าต้องแก้ไฟล์ไหน
+// Messages after a mistake in the project's files: they have to say which file to fix
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { ROOT } from '../../scripts/root.mjs';
 
-test('แก้ไฟล์ผิดแล้วรัน npm run storyboard: บอกว่าไฟล์ไหนผิดอะไร ไม่พ่นรายการโค้ดภายใน', (t) => {
+test('npm run storyboard after a mistake names the file and the problem, without a dump of internal code', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'export-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const f of ['src', 'scripts', 'facts.json', 'package.json']) cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });

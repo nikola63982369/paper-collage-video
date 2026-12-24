@@ -1,6 +1,6 @@
-"""ทดสอบการใส่ขอบกระดาษฉีกและการวางภาพใหม่แทนชิ้นเดิม (ไม่ต้องโหลดโมเดลลบพื้นหลัง)
+"""Tests for the torn paper edge and for replacing an old piece with a new picture (the background-removal model isn't needed)
 
-ใช้: python -m unittest discover -s tests -p "test_*.py"
+Usage: python -m unittest discover -s tests -p "test_*.py"
 """
 import json
 import os
@@ -98,7 +98,7 @@ class ManifestKinds(unittest.TestCase):
 
 
 def on_white(size=400, noise=0.0, ground=(254, 253, 252)):
-    """จานขาวขอบแดงบนพื้นขาว แบบภาพสินค้าทั่วไป"""
+    """A white plate with a red rim on white, like an ordinary product photo"""
     y, x = np.mgrid[0:size, 0:size]
     r = np.hypot(x - size / 2, y - size / 2)
     picture = np.full((size, size, 3), ground, np.float32)
@@ -113,7 +113,7 @@ class CutWhite(unittest.TestCase):
         for noise in (0, 3):
             alpha = np.asarray(cut_white(on_white(noise=noise)))[..., 3]
             self.assertEqual(alpha[:60].max(), 0, noise)
-            self.assertEqual(alpha[200, 200], 255, "จานขาวตรงกลางต้องไม่หาย")
+            self.assertEqual(alpha[200, 200], 255, "the white of the plate has to stay")
             self.assertEqual(alpha[200, 95], 255)
             x0, y0, x1, y1 = box_of(alpha)
             for got, want in ((x0, 80), (y0, 80), (x1, 320), (y1, 320)):
@@ -122,12 +122,12 @@ class CutWhite(unittest.TestCase):
     def test_edge_is_soft_not_jagged(self):
         smooth = on_white(1600).resize((400, 400), Image.LANCZOS)
         alpha = np.asarray(cut_white(smooth))[..., 3]
-        around = 2 * np.pi * 30  # เส้นรอบวงของจานหลังย่อ
+        around = 2 * np.pi * 30  # circumference of the plate after shrinking
         self.assertGreater(((alpha > 20) & (alpha < 235)).sum(), around / 5)
 
     def test_ground_that_is_not_plain_white_is_refused_with_a_way_out(self):
         for picture in (on_white(ground=(150, 170, 200)), Image.fromarray(np.tile(np.linspace(120, 255, 300), (300, 1)).astype(np.uint8)).convert("RGB")):
-            with self.assertRaisesRegex(ValueError, "ไม่ขาวล้วน.*--white"):
+            with self.assertRaisesRegex(ValueError, "isn't plain white.*--white"):
                 cut_white(picture)
 
 
@@ -155,7 +155,7 @@ class Process(unittest.TestCase):
         self.assertNotEqual(out.read_bytes(), before)
         self.assertEqual((self.old / "dish.webp").read_bytes(), before)
         self.run_one("dish", Image.new("RGB", (900, 900), "white"))
-        self.assertEqual((self.old / "dish.webp").read_bytes(), before, "ต้นฉบับต้องไม่ถูกเขียนทับในรอบที่สอง")
+        self.assertEqual((self.old / "dish.webp").read_bytes(), before, "the original must not be overwritten in the second run")
 
     def test_background_is_cropped_to_the_frame_without_cutting(self):
         out = self.run_one("bg_sky", Image.new("RGB", (1000, 1000), (10, 200, 90)))
@@ -174,7 +174,7 @@ class Process(unittest.TestCase):
         Image.fromarray(disc(colour=(200, 40, 40))).save(self.raw / "logo.png")
 
         def refuse(picture):
-            raise AssertionError("ภาพพื้นใสอยู่แล้ว ไม่ต้องตัดอีก")
+            raise AssertionError("already transparent, so it must not be cut again")
 
         out = pixels(process(self.raw / "logo.png", self.assets, self.old, self.kinds, refuse))
         self.assertEqual(out[..., 3][0].max(), 0)
@@ -193,7 +193,7 @@ class Process(unittest.TestCase):
 
 
 class Command(unittest.TestCase):
-    """รันทั้งคำสั่งในโปรเจกต์จำลอง แบบเดียวกับที่คนใช้"""
+    """Runs the whole command in a pretend project, the way people use it"""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -215,8 +215,8 @@ class Command(unittest.TestCase):
         (self.root / "raw_fg" / ".gitkeep").write_bytes(b"")
         done = self.run_script("remove_bg.py", "--white")
         text = done.stdout.decode("utf-8")
-        self.assertEqual(done.returncode, 1, "มีไฟล์ที่ไม่ได้ทำ ต้องไม่บอกว่าสำเร็จหมด")
-        self.assertRegex(text, r"IMG_1\.HEIC: ข้าม .*JPG")
+        self.assertEqual(done.returncode, 1, "one file was not done, so it must not claim complete success")
+        self.assertRegex(text, r"IMG_1\.HEIC: skipped.*JPG")
         self.assertIn("'my coffee': { kind: 'fg'", text)
         self.assertNotIn("gitkeep", text)
 
@@ -230,10 +230,10 @@ class Command(unittest.TestCase):
     def test_only_heic_pictures_still_explains_what_to_do(self):
         (self.root / "raw_fg" / "IMG_1.HEIC").write_bytes(b"x")
         done = self.run_script("remove_bg.py", "--white")
-        self.assertRegex(done.stdout.decode("utf-8"), r"IMG_1\.HEIC: ข้าม .*JPG")
+        self.assertRegex(done.stdout.decode("utf-8"), r"IMG_1\.HEIC: skipped.*JPG")
 
-    def test_thai_messages_do_not_crash_an_old_windows_terminal(self):
-        on_white().save(self.root / "raw_fg" / "plate.jpg", quality=95)
+    def test_thai_names_do_not_crash_an_old_windows_terminal(self):
+        on_white().save(self.root / "raw_fg" / "จาน.jpg", quality=95)
         old = {"PYTHONIOENCODING": "", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "LC_ALL": "C", "LANG": "C"}
         for script, args in (("remove_bg.py", ["--white"]), ("draw_pieces.py", ["star"]), ("draw_pieces.py", ["ไม่มี"]), ("draw_pieces.py", ["--list"]),
                              ("measure_font.py", [])):

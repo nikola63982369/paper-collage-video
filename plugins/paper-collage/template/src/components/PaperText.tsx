@@ -8,10 +8,10 @@ import { HERO_DELAY } from '../utils/sound';
 
 const segmenter = new Intl.Segmenter('th', { granularity: 'grapheme' });
 
-/** แยกเป็นตัวอักษรที่ "ตัดแปะ" ทีละตัว โดยสระบน สระล่าง และวรรณยุกต์ติดไปกับพยัญชนะเสมอ */
+/** Splits a word into the letters that are "pasted on" one by one. Vowels above and below the line and tone marks always stay with their consonant */
 export const splitClusters = (text: string): string[] => Array.from(segmenter.segment(text), (s) => s.segment);
 
-/** ขอบที่ตัดด้วยมือ ไม่ตรงเป๊ะเหมือนกล่องสี่เหลี่ยม */
+/** An edge cut by hand, not as straight as a box */
 const HAND_CUT = 'polygon(0.5% 5%, 28% 0%, 66% 4%, 99.4% 0.5%, 100% 93%, 71% 100%, 32% 95.5%, 0% 99.5%)';
 
 const TONES = {
@@ -20,7 +20,7 @@ const TONES = {
   cream: { paper: THEME.colors.tornWhite, ink: THEME.colors.charcoal, shade: 'rgba(30,20,14,0.36)' },
 } as const;
 
-/** แถบกระดาษพร้อมข้อความ และเงาแข็งแบบโปสเตอร์ */
+/** A paper strip with text and a hard shadow, like a poster */
 export const PaperStrip: React.FC<{
   seed: string;
   text: string;
@@ -56,7 +56,7 @@ export const PaperStrip: React.FC<{
           textAlign: 'center',
           whiteSpace: 'pre-line',
           color: t.ink,
-          // Trirong วางวรรณยุกต์สูงกว่าฟอนต์อื่น (ขั้นที่) เผื่อไม่พอจะชิดขอบกระดาษ
+          // Trirong places tone marks higher than other fonts do (ขั้นที่). Without enough room they touch the edge of the paper
           padding: `${size * (font === 'serifItalic' ? 0.24 : 0.1)}px ${(size * STRIP_PAD) / 2}px ${size * 0.14}px`,
         }}
       >
@@ -66,7 +66,7 @@ export const PaperStrip: React.FC<{
   );
 };
 
-/** LAYER 2: คำใหญ่ที่โผล่ขึ้นมาจากหลังวัตถุหลัก ทีละตัวอักษร */
+/** LAYER 2: the big word, rising from behind the subject one letter at a time */
 export const HeroWord: React.FC<{ scene: SceneConfig }> = ({ scene }) => {
   const { fps, pFrame, since } = usePaperTime(scene.isFlashBeat);
   const size = heroSizeOf(scene);
@@ -83,7 +83,7 @@ export const HeroWord: React.FC<{ scene: SceneConfig }> = ({ scene }) => {
         flexDirection: 'column',
         alignItems: 'center',
         paddingTop: `${scene.heroWordYPercent ?? 26}%`,
-        // จัดกึ่งกลางของพื้นที่ที่ปุ่มแอปไม่บัง คำจึงใหญ่ได้เต็มที่โดยไม่ล้ำแถบขวา
+        // Centered in the area the app's buttons leave free, so the word can be as large as possible without running under them
         paddingLeft: THEME.safe.left,
         paddingRight: THEME.safe.right,
       }}

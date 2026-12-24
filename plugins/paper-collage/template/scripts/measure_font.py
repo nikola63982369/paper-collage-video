@@ -1,9 +1,9 @@
-"""วัดความกว้างตัวอักษรของฟอนต์คำใหญ่ ลง src/config/display_widths.json (ทำใหม่ทุกครั้งที่เปลี่ยนฟอนต์คำใหญ่)
+"""Measures the letter widths of the big word's font for src/config/display_widths.json (run it again whenever you change that font)
 
   pip install fonttools brotli
-  python scripts/measure_font.py public/fonts/ฟอนต์.woff2 [อีกไฟล์.woff2 ถ้าไทยกับอังกฤษแยกกัน]
+  python scripts/measure_font.py public/fonts/font.woff2 [another.woff2 if Thai and English are in separate files]
 
-ฟอนต์แบบปรับน้ำหนักและความแคบได้ จะวัดที่ค่าเดียวกับ fonts.display ใน src/config/theme.ts (หนา 900 แคบ 62.5%)
+If weight and width of the font can be adjusted, it is measured at the values of fonts.display in src/config/theme.ts (weight 900, width 62.5%)
 """
 from __future__ import annotations
 
@@ -29,12 +29,12 @@ def widths(file: str) -> dict[str, float]:
 
 if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8", errors="replace")  # Windows รุ่นเก่าพิมพ์ไทยไม่ได้แล้วโปรแกรมล้ม
+        stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing Thai would stop the program
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     found: dict[str, float] = {}
     for file in sys.argv[1:]:
-        found = {**widths(file), **found}  # ตัวที่ซ้ำใช้ของไฟล์แรก
+        found = {**widths(file), **found}  # if a character is in both files, the first file counts
     OUT.write_text(json.dumps(dict(sorted(found.items())), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     thai = sum("ก" <= c <= "๛" for c in found)
-    print(f"วัดแล้ว {len(found)} ตัวอักษร เป็นไทย {thai}" + ("" if thai else "  ฟอนต์นี้ไม่มีภาษาไทย"))
+    print(f"Measured {len(found)} characters, {thai} of them Thai" + ("" if thai else ". This font has no Thai"))

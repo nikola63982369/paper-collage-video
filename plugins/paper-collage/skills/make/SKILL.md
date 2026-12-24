@@ -1,63 +1,63 @@
 ---
 name: make
-description: 'ทำคลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะ (คอลลาจ 2.5D) จากหัวข้อจนได้ไฟล์ MP4 พร้อมโพสต์ TikTok / Reels / Shorts หรือแก้คลิปที่ทำจากชุดนี้. Use whenever someone wants a short vertical video made with code: paper-collage or Vox-style explainers, shop, food or product promos, listicles, how-tos, in Thai or English, even if they don''t name this command.'
-argument-hint: หัวข้อคลิป
+description: 'Make a vertical 9:16 paper-collage video (cut paper, 2.5D) from a topic, all the way to an MP4 ready for TikTok, Reels or Shorts, or edit a clip made with this kit. Use whenever someone wants a short vertical video made with code: paper-collage or Vox-style explainers, shop, food or product promos, listicles, how-tos, in Thai or English, even if they don''t name this command.'
+argument-hint: topic
 ---
 
-# ทำคลิปกระดาษจากหัวข้อเดียว
+# Make a paper-collage clip from one topic
 
-หัวข้อที่ผู้ใช้ให้มา: $ARGUMENTS
+The user's topic: $ARGUMENTS
 
-งานนี้จบเมื่อมีไฟล์ `out/paper_collage.mp4` ที่ผ่านการตรวจ และคุณได้ดูภาพทุกฉากด้วยตาแล้ว ไม่ใช่แค่เขียนโค้ดเสร็จ
+The job is done when `out/paper_collage.mp4` exists and has passed its check, and you have looked at every scene with your own eyes. Working code is only half of it.
 
-ผู้ใช้หลายคนไม่ได้เขียนโค้ด คุยภาษาเดียวกับเขา บอกความคืบหน้าสั้น ๆ และตัดสินใจเรื่องหน้าตาคลิปเองแล้วเล่าให้ฟัง ถามเฉพาะเรื่องที่เขารู้คนเดียวและคลิปขาดไม่ได้ เช่น ราคาหรือเวลาเปิดร้านของเขาเอง รวมถามครั้งเดียว ถ้ายังไม่มีหัวข้อเลย ให้ถามหัวข้อก่อน
+Many users don't write code. Talk to them in their own language, keep them posted in short lines, make the design decisions yourself and tell them what you chose. The text on screen follows the user's language too, unless they ask for another. Ask only about things that they alone know and the clip can't do without, such as the prices or opening hours of their own shop, and ask everything in one go. If there is no topic yet, ask for it first.
 
-## 1. เตรียมโปรเจกต์
+## 1. Set up the project
 
-ดูโฟลเดอร์ที่อยู่ตอนนี้และโฟลเดอร์ย่อยชั้นแรก ถ้ามี `src/data/storyboard.ts` กับ `remotion.config.ts` แปลว่าเป็นคลิปที่ทำไว้แล้ว ผู้ใช้ขอแก้คลิปนั้นให้แก้ในนั้น ข้ามไปขั้นที่ 2 ถ้าเป็นเรื่องใหม่ให้สร้างโฟลเดอร์ใหม่
+Look at the current folder and the folders directly inside it. If one of them has `src/data/storyboard.ts` and `remotion.config.ts`, it holds a clip that already exists. When the user wants that clip changed, edit it there and go to step 2. A new topic gets a new folder.
 
-ก่อนสร้าง เช็กว่า `node --version` เป็น 22 ขึ้นไป ถ้าไม่มีหรือเก่ากว่า ให้บอกผู้ใช้ติดตั้งรุ่น LTS จาก https://nodejs.org แล้วหยุดรอ จากนั้นสร้างโปรเจกต์ ตั้งชื่อโฟลเดอร์เป็นภาษาอังกฤษตามหัวข้อ
+Before you create one, check that `node --version` is 22 or later. If Node.js is missing or older, ask the user to install the LTS version from https://nodejs.org and wait. Then create the project. Name the folder in English, after the topic.
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/new_project.mjs" ชื่อโฟลเดอร์
+node "${CLAUDE_PLUGIN_ROOT}/scripts/new_project.mjs" folder-name
 ```
 
-แล้วรัน `npm install` ในโฟลเดอร์นั้นแบบเบื้องหลัง ระหว่างรอทำขั้นที่ 2 ได้เลย
+Run `npm install` in that folder in the background. You can start on step 2 while it works.
 
-อยากดูตัวอย่างคลิปที่ใช้ภาพถ่ายจริงเป็นหลัก ดูที่ `${CLAUDE_PLUGIN_ROOT}/examples/bangkok-thai-food/src/data/storyboard.ts`
+For a clip built mostly from real photos, see `${CLAUDE_PLUGIN_ROOT}/examples/bangkok-thai-food/src/data/storyboard.ts`.
 
-## 2. หาข้อเท็จจริงก่อนเขียน
+## 2. Get the facts before you write
 
-คลิปที่บอกราคาหรือตัวเลขผิดทำให้เจ้าของช่องเสียชื่อ จึงต้องรู้ก่อนว่าอะไรจริง
+A wrong price or number hurts the reputation of whoever posts the clip, so find out what is true first.
 
-- ใช้ข้อมูลที่ผู้ใช้ให้มาเป็นหลัก ส่วนที่เหลือค้นจากเว็บ แล้วจดลง `facts.json` ทีละข้อ: `claim` (ข้อความ) `source` (ลิงก์ หรือคำว่า `ผู้ใช้ให้มา`) `checked` (วันที่ แบบ 2026-01-31)
-- หาที่มาไม่ได้ก็ไม่ต้องใส่ในคลิป อย่าเดา และอย่าแต่งรีวิว ยอดขาย หรือรางวัล
-- `npm test` จับตัวเลขบนจอที่ไม่มีในไฟล์นี้ เฉพาะเลขสองหลักขึ้นไป หรือเลขที่มีหน่วยหรือสัญลักษณ์เงิน คำกล่าวอ้างที่ไม่มีตัวเลขต้องเช็กเอง เลขที่ไม่ใช่ข้อเท็จจริง (เช่น ชื่อรุ่น) ใส่ไว้ในรายการ `notFacts`
+- Start from what the user told you and look up the rest on the web. Record each fact in `facts.json`: `claim` (the statement), `source` (a link, or the words `provided by the user`) and `checked` (the date, written like 2026-01-31).
+- If you can't find a source, leave it out of the clip. Don't guess, and don't make up reviews, sales numbers or awards.
+- `npm test` catches numbers on screen that aren't in this file, but only numbers with two or more digits, or with a unit or a currency sign. Check claims without numbers yourself. A number that isn't a fact, such as a model name, goes in the `notFacts` list.
 
-## 3. เขียนสตอรีบอร์ด
+## 3. Write the storyboard
 
-อ่าน [references/storyboard.md](references/storyboard.md) ก่อน แล้วแก้ `src/data/storyboard.ts` ไฟล์เดียว ถ้าข้อความเป็นภาษาไทยอ่าน [references/thai-text.md](references/thai-text.md) ด้วย
+Read [references/storyboard.md](references/storyboard.md) first, then edit one file, `src/data/storyboard.ts`. If the text is in Thai, read [references/thai-text.md](references/thai-text.md) too.
 
-โครงที่ได้ผล: 6–9 ฉาก รวม 15–25 วินาที
+A structure that works is 6–9 scenes, 15–25 seconds in all:
 
-1. **เปิด** คำใหญ่บอกเรื่องตั้งแต่เฟรมแรก คนเลื่อนผ่านใน 1–2 วินาที
-2. **เนื้อหา** ฉากละหนึ่งประเด็น คำใหญ่ 1–2 คำ รายละเอียดหนึ่งบรรทัด
-3. **แฟลช** 1 จังหวะ ตรงกลางเรื่อง ให้จังหวะไม่ราบ (มีหรือไม่ก็ได้)
-4. **สรุป** หน้าหนังสือพิมพ์หรือภาพรวม ให้คนกดบันทึก
-5. **ชวนคุย** ด้วยคำถามที่ตอบได้ทันที
+1. **Opening.** A big word says what the clip is about from the first frame. People scroll past within 1–2 seconds.
+2. **Content.** One point per scene, with a big word of 1–2 words and one line of detail.
+3. **Flash.** One beat in the middle, so the rhythm isn't flat. This one is optional.
+4. **Summary.** A newspaper page or an overview, something people will want to save.
+5. **Invitation.** A question that anyone can answer right away.
 
-## 4. เลือกภาพ
+## 4. Choose the pictures
 
-อ่าน [references/pictures.md](references/pictures.md) เลือกตามลำดับนี้
+Read [references/pictures.md](references/pictures.md), then choose in this order:
 
-1. **ภาพของผู้ใช้** จริงที่สุดและไม่มีปัญหาสิทธิ์ ถ้าเป็นคลิปร้านหรือสินค้า ให้ถามหาก่อน
-2. **ชิ้นกระดาษในคลัง** 63 ชิ้นใช้ได้ทันที รายชื่ออยู่ใน `src/data/drawn.ts` มีฉากหลัง ของทั่วไป อาหาร กาแฟ และหน้าร้าน หัวข้ออื่นมักต้องใช้ภาพถ่าย หรือวาดชิ้นใหม่ด้วยโค้ด (ต้องมี Python)
-3. **ภาพถ่ายที่สัญญาให้ใช้ได้** `npm run photos -- "คำค้นภาษาอังกฤษ"`
-4. **ภาพเจน** ใช้พรอมป์ใน `assets_manifest.json` ถ้าผู้ใช้มีเครื่องมือของตัวเอง
+1. **The user's own pictures** show the real thing and raise no rights questions. For a shop or a product, ask for them first.
+2. **Paper pieces from the library.** All 63 pieces are ready to use, and their names are in `src/data/drawn.ts`: backgrounds, everyday objects, food, coffee and shop fronts. Other topics usually need photos, or new pieces drawn with code (which takes Python).
+3. **Photos with a license that allows it.** `npm run photos -- "search words in English"`
+4. **Generated pictures.** Use the prompts in `assets_manifest.json` if the user has a tool of their own.
 
-ภาพถ่ายหรือภาพเจนที่ไม่ใช่ของจริงที่คลิปพูดถึงต้องมีป้าย "ภาพประกอบ" (คลิปอังกฤษใช้ "Illustration") และภาพถ่ายทุกใบต้องมีเครดิตใน `src/data/credits.ts`
+A photo or generated picture that doesn't show the real thing the clip talks about needs an "Illustration" label ([references/thai-text.md](references/thai-text.md) has the Thai word). Every photo needs a credit in `src/data/credits.ts`.
 
-## 5. ตรวจ แล้วดูด้วยตา
+## 5. Test it, then look at it
 
 ```
 npm run storyboard
@@ -65,38 +65,38 @@ npm test
 npm run sheet
 ```
 
-`npm test` บอกเป็นภาษาไทยว่าฉากไหนอ่านไม่ทัน คำไหนล้นจอ หรือภาพไหนขาดเครดิต แก้ที่ต้นเหตุ ไม่ใช่แก้การทดสอบ
+`npm test` tells you which text is gone before anyone can read it, which word runs off the screen and which picture has no credit. Fix the cause and leave the test alone.
 
-จากนั้น **เปิด `out/sheet.jpg` ดูจริง ๆ** การทดสอบมองไม่เห็นความสวย และไม่รู้ว่าตัวเอกบังคำใหญ่ ไล่ดูทีละฉาก
+Then **open `out/sheet.jpg` and really look at it**. The tests can't see whether the clip looks good, and they don't notice when the subject covers the big word. Go through it scene by scene:
 
-- อ่านคำใหญ่ออกในแวบเดียวไหม ตัวเอกบังคำจนอ่านไม่ได้หรือเปล่า
-- ตัวเอกเด่นอยู่กลางภาพไหม มีชิ้นไหนลอยผิดที่ ซ้อนกันรก หรือโดนตัดครึ่งโดยไม่ตั้งใจ
-- ส่วนล่างของจอโล่งเกินไปไหม (แอปจะเอาแคปชันมาทับช่วงล่างสุด แต่ภาพยังต้องดูเต็ม)
-- สีพื้นของฉากที่ติดกันต่างกันพอให้รู้ว่าเปลี่ยนฉากไหม
+- Can you read the big word at a glance, or does the subject cover too much of it?
+- Does the subject stand out in the middle of the picture? Is anything floating in the wrong place, piled up, or cut in half by accident?
+- Is the bottom of the screen too empty? The app puts its caption over the very bottom, but the picture should still look full.
+- Are the backgrounds of neighboring scenes different enough to show that the scene changed?
 
-ถ้าผู้ใช้ขอดูตัวอย่างก่อน ส่ง `out/sheet.jpg` หรือคลิปรอบแรกให้ดูแล้วรอคำตอบ
+If the user asked for a preview, send `out/sheet.jpg` or a first render and wait for the answer.
 
-แก้แล้วทำแผ่นใหม่จนไม่มีอะไรสะดุดตา ปกติ 2–3 รอบ ดูเฟรมเดียวแบบเต็มจอด้วย `npm run still -- --frame=44` เรื่องกล้อง ทรานซิชัน เพลง อยู่ใน [references/motion-sound.md](references/motion-sound.md)
+Fix what you find and make a new sheet until nothing bothers you. This usually takes 2–3 rounds. To see one frame at full size, run `npm run still -- --frame=44`. Camera, transitions and music are covered in [references/motion-sound.md](references/motion-sound.md).
 
-## 6. เรนเดอร์
+## 6. Render
 
 ```
 npm run render
 ```
 
-ราว 1–4 นาที รันแบบเบื้องหลังได้ เสร็จแล้วระบบตรวจไฟล์ให้เองและต้องขึ้นว่า `ผ่าน` ถ้าขึ้นว่า `ไม่ผ่าน` หรือเรนเดอร์ไม่ได้ อ่าน [references/troubleshooting.md](references/troubleshooting.md)
+This takes about 1–4 minutes and can run in the background. The file is then checked automatically, and the result has to be `PASS`. If it says `FAIL`, or the render doesn't work, read [references/troubleshooting.md](references/troubleshooting.md).
 
-ถ้าผู้ใช้อยากได้กรอบ BEFORE / AFTER แบบโต๊ะทำงาน รัน `npm run render:workspace` เพิ่ม และทำภาพร่างของฉากแรกใหม่ตามที่หัวไฟล์ `scripts/make_wrapper_art.py` บอก
+If the user wants the version inside a BEFORE / AFTER frame that looks like a desk, first change the texts in `WRAPPER_CONFIG` and redraw the sketch of the opening scene as described at the top of `scripts/make_wrapper_art.py`. Then run `npm run render:workspace`.
 
-## 7. ส่งมอบ
+## 7. Hand it over
 
-บอกผู้ใช้สั้น ๆ
+Tell the user, briefly:
 
-- ไฟล์อยู่ที่ไหน ยาวกี่วินาที ขนาดเท่าไร ถ้ามีเครื่องมือส่งไฟล์ให้ส่งไฟล์จริงไปด้วย
-- โฟลเดอร์ของคลิปนี้ชื่ออะไร จะแก้ต่อให้เปิด Claude Code ในโฟลเดอร์นั้น
-- อะไรที่คุณเลือกให้และเขาอาจอยากเปลี่ยน ฉากไหนใช้ภาพแทนของจริง
-- ข้อเท็จจริงที่ควรเช็กก่อนโพสต์ โดยเฉพาะราคา
-- ถ้ามีภาพของคนอื่น: ส่งข้อความเครดิตจาก `CREDITS.md` ให้เลย แบบสั้นสำหรับแคปชัน แบบเต็มสำหรับ YouTube หรือหน้าเว็บ (คลิปอังกฤษได้ข้อความอังกฤษ)
-- อยากได้หน้าเว็บให้คนกดเล่นและดาวน์โหลด ใช้ `/paper-collage:share`
+- where the file is, how many seconds long and how big it is. If you have a tool for sending files, send the file itself too.
+- the name of this clip's folder. To change the clip later, they open Claude Code in that folder.
+- what you chose for them that they may want to change, and which scenes use stand-in pictures.
+- which facts to check before posting, prices above all.
+- the credit text from `CREDITS.md`, if the clip uses other people's pictures: the short version for a caption, the full version for YouTube or a web page. For a clip in Thai the file has a Thai caption as well.
+- that `/paper-collage:share` makes a web page where people can play and download the clip.
 
-ผู้ใช้ขอแก้ทีหลัง: แก้เฉพาะจุด รันขั้นที่ 5 และ 6 ใหม่ แล้วบอกว่าอะไรเปลี่ยน ถ้าลบหรือสลับฉาก เช็กด้วยว่าฉากที่มาติดกันไม่ใช้พื้นหลัง ตัวเอก หรือทรานซิชันซ้ำกัน ถ้าได้รูปจริงมาแทนภาพประกอบ ทำตามรายการท้ายหัวข้อ "ลงทะเบียนภาพ" ใน [references/pictures.md](references/pictures.md)
+When they ask for changes later, change only that part, run steps 5 and 6 again, and say what changed. If you removed or reordered scenes, check that the scenes now next to each other don't share a background, a subject or a transition. When real photos arrive to replace stand-ins, follow the list at the end of "Register the picture" in [references/pictures.md](references/pictures.md).

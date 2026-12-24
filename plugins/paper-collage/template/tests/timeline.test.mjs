@@ -1,4 +1,4 @@
-// สตอรีบอร์ด: จังหวะ ความยาว ไฟล์ เสียง และข้อความที่คนดูต้องอ่านทัน ใช้ตรวจได้ทุกเรื่อง
+// Storyboard: timing, length, files, sound, and text that viewers have time to read. Works for a clip about anything
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ const { CONTACT, WIPE_BAND, firstSeen, getTransitionIn, getWipeBand } = await lo
 const { items, totalFrames } = computeTimeline(SCENES);
 const FPS = 24;
 
-/** เฟรมในฉากที่ทรานซิชันขาเข้าพ้นไปแล้ว ก่อนหน้านี้คนดูยังไม่เห็นว่าอะไรลงตรงไหน */
+/** The frame in the scene by which the transition in is over. Until then nobody can see what lands where */
 const arrives = ({ prevTransition: type, prevTransitionFrames: n }) => {
   for (let k = 0; ; k++) {
     if (type === 'BOTANICAL_WIPE') {
@@ -30,19 +30,19 @@ const arrives = ({ prevTransition: type, prevTransitionFrames: n }) => {
     }
   }
 };
-/** เฟรมในฉากที่ทรานซิชันขาออกเริ่มเบลอหรือบัง */
+/** The frame in the scene at which the transition out starts to blur or cover it */
 const leaves = ({ scene, durationInFrames }) => {
   const n = transitionFramesOf(scene);
   return durationInFrames - (scene.transitionOut === 'BOTANICAL_WIPE' ? Math.floor(n / 2) : n);
 };
 const seen = (it, delay) => Math.max(0, it.scene.isFlashBeat ? delay : firstSeen(delay, it.from));
 const lands = (it, delay, entry = 'STAMP') => seen(it, delay) + (CONTACT[entry] ?? 0);
-/** จำนวนตัวอักษรที่ตาเห็น (สระบน สระล่าง และวรรณยุกต์นับรวมกับพยัญชนะ) */
+/** Number of letters the eye sees (vowels above and below the line and tone marks count together with their consonant) */
 const letters = (text) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text.replace(/\s/g, ''))].length;
 const LETTERS_PER_SEC = 14;
 const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
 
-test('ฉากต่อกันโดยซ้อนเท่ากับความยาวทรานซิชันของฉากก่อนหน้า', () => {
+test('scenes overlap by exactly the length of the previous scene\'s transition', () => {
   for (let i = 1; i < items.length; i++) {
     const prev = items[i - 1];
     const overlap = prev.from + prev.durationInFrames - items[i].from;
@@ -51,11 +51,11 @@ test('ฉากต่อกันโดยซ้อนเท่ากับค�
   assert.equal(totalFrames, items.at(-1).from + items.at(-1).durationInFrames);
 });
 
-test('ฉากที่นับเป็นจังหวะเพลง: กลางทรานซิชันทุกชนิดตกตรงจังหวะพอดี', () => {
+test('in scenes counted in beats, the middle of every kind of transition lands on the beat', () => {
   const camera = { scaleFrom: 1, scaleTo: 1.05 };
   const kinds = ['WHIP_PAN_LEFT', 'BOTANICAL_WIPE', 'SMASH_CUT', 'ZOOM_PUSH', 'WHIP_PAN_UP', 'SMASH_CUT'];
   const board = kinds.map((transitionOut, i) => ({ id: `t${i}`, voiceover: '', camera, bgSrc: '', beats: i === 2 ? 1 : 4, transitionOut, transitionFrames: 6 + (i % 4) }));
-  // เพลงที่จังหวะหนึ่งไม่ลงตัวเป็นจำนวนเฟรม (เช่น 100 BPM = 14.4) ต้องไม่เลื่อนสะสมจนหลุดจังหวะท้ายคลิป
+  // When a beat isn't a whole number of frames (100 BPM = 14.4), the error must not add up until the end of the clip is off the beat
   for (const beat of [THEME.timing.beatFrames, ...[64, 88, 100, 128, 174].map((bpm) => (24 * 60) / bpm)]) {
     let at = 0;
     computeTimeline(board, beat).items.forEach((it, i) => {
@@ -63,39 +63,39 @@ test('ฉากที่นับเป็นจังหวะเพลง: ก
       const n = transitionFramesOf(it.scene);
       const end = it.from + it.durationInFrames;
       const middle = it.scene.transitionOut === 'BOTANICAL_WIPE' ? end : end - n / 2;
-      assert.ok(Math.abs(middle - at) <= 0.5, `${it.scene.id} ตัดที่ ${middle} ควรเป็น ${at} (จังหวะละ ${beat} เฟรม)`);
+      assert.ok(Math.abs(middle - at) <= 0.5, `${it.scene.id} cuts at ${middle} and should cut at ${at} (${beat} frames per beat)`);
       assert.equal(it.scene.durationSec, it.durationInFrames / FPS);
     });
   }
   assert.throws(() => computeTimeline([{ ...board[0], beats: undefined }]), /t0.*beats/);
 });
 
-test('ฉากสุดท้ายอยู่เต็มจอจนจบ แม้ลบฉากท้ายออกแล้วฉากใหม่ที่มาอยู่ท้ายตั้งให้วิ่งออก', () => {
-  // ไม่มีฉากต่อให้เห็น ถ้าวิ่งออกคลิปจะจบบนพื้นเปล่า
+test('the last scene fills the screen until the end, even if the scene that is now last was set to fly out', () => {
+  // There is no next scene to show. If it flew out, the clip would end on an empty background
   for (const transitionOut of ['WHIP_PAN_RIGHT', 'ZOOM_PUSH', 'BOTANICAL_WIPE']) {
     const cut = computeTimeline(SCENES.slice(0, 3).map((scene) => ({ ...scene, transitionOut }))).items;
     assert.deepEqual(cut.map((it) => it.scene.transitionOut), [transitionOut, transitionOut, 'SMASH_CUT']);
   }
 });
 
-test('ฉากยาวพอดี: ปกติ 1.2–5 วินาที ฉากแฟลช 0.35–0.75 วินาที', () => {
+test('scene lengths are right: 1.2–5 seconds normally, 0.35–0.75 seconds for a flash scene', () => {
   for (const s of SCENES) {
-    if (s.isFlashBeat) assert.ok(s.durationSec >= 0.35 && s.durationSec <= 0.75, `${s.id} ยาว ${s.durationSec.toFixed(2)} วินาที ฉากแฟลชใช้ beats: 1 (เพลงช้ากว่า 80 BPM ใช้ beats: 0.5)`);
-    else assert.ok(s.durationSec >= 1.2 && s.durationSec <= 5, `${s.id} ยาว ${s.durationSec} วินาที ถ้ายาวเกินให้แบ่งเป็นสองฉาก`);
+    if (s.isFlashBeat) assert.ok(s.durationSec >= 0.35 && s.durationSec <= 0.75, `${s.id} is ${s.durationSec.toFixed(2)} s long. A flash scene uses beats: 1 (with music slower than 80 BPM, beats: 0.5)`);
+    else assert.ok(s.durationSec >= 1.2 && s.durationSec <= 5, `${s.id} is ${s.durationSec} s long. If it's too long, split it into two scenes`);
   }
 });
 
-/** กล้องซูม เลื่อน หรือหมุน อย่างใดอย่างหนึ่ง */
+/** The camera zooms, pans or turns */
 const moves = (camera) => ['scale', 'panX', 'panY', 'rotate'].some((k) => (camera[`${k}From`] ?? 0) !== (camera[`${k}To`] ?? 0));
 
-test('คำใหญ่ 1–2 คำ และทุกฉากมีกล้องเคลื่อนตลอด', () => {
+test('the big word is 1–2 words, and the camera moves in every scene', () => {
   for (const s of SCENES) {
     if (s.heroWord) assert.ok(s.heroWord.trim().split(/\s+/).length <= 2, s.heroWord);
-    assert.ok(moves(s.camera), `${s.id} กล้องนิ่ง`);
+    assert.ok(moves(s.camera), `${s.id} the camera doesn't move`);
   }
 });
 
-test('ทรานซิชันยาว 6–10 เฟรม และมีเสียงคู่กันตรงตำแหน่งที่สเปกกำหนด', () => {
+test('transitions take 6–10 frames, each with its sound where the spec puts it', () => {
   const rule = { WHIP: ['whoosh_fast', 3], ZOOM: ['riser_whoosh', 5], BOTA: ['paper_rustle', 2] };
   for (const it of items) {
     const s = it.scene;
@@ -105,12 +105,12 @@ test('ทรานซิชันยาว 6–10 เฟรม และมี�
     assert.ok(n >= 6 && n <= 10, `${s.id} ${n}`);
     const start = s.transitionOut === 'BOTANICAL_WIPE' ? it.durationInFrames - Math.floor(n / 2) : it.durationInFrames - n;
     const cue = s.sfx?.find((c) => c.src.includes(r[0]));
-    assert.ok(cue, `${s.id} ไม่มีเสียง ${r[0]}`);
+    assert.ok(cue, `${s.id} has no sound ${r[0]}`);
     assert.equal(cue.atFrame, start - r[1], `${s.id} ${r[0]}`);
   }
 });
 
-test('ไฟล์ภาพและเสียงที่สตอรีบอร์ดอ้างถึงมีอยู่จริง', () => {
+test('every picture and sound file named in the storyboard exists', () => {
   const files = new Set([WRAPPER_CONFIG.backdropSrc, WRAPPER_CONFIG.beforeSketchSrc, AUDIO.bedSrc, AUDIO.musicSrc, AUDIO.voiceSrc]);
   JSON.stringify(SCENES, (k, v) => {
     if (typeof v === 'string' && /^(assets|sfx)\//.test(v)) files.add(v);
@@ -120,47 +120,47 @@ test('ไฟล์ภาพและเสียงที่สตอรีบ�
   assert.deepEqual(missing, []);
 });
 
-/** ฉากที่ใช้ภาพแทนของจริงแล้วยังไม่บอกคนดู (null = ไม่มีปัญหา) */
+/** A scene that shows a stand-in picture and doesn't tell the viewer (null = nothing wrong) */
 const unlabelled = (s, pieces = PIECES) => {
   const standIns = [s.bgSrc, s.midgroundSrc, s.fgSrc, s.newspaper?.photoSrc, ...(s.props ?? []).map((p) => p.src)].filter((src) => src && pieces[stem(src)]?.standIn);
-  if (standIns.length && s.isFlashBeat) return `${s.id}: ฉากแฟลชสั้นเกินกว่าจะอ่านป้าย "ภาพประกอบ" ทัน เปลี่ยน ${standIns} เป็นภาพของจริงหรือชิ้นที่วาด`;
+  if (standIns.length && s.isFlashBeat) return `${s.id}: a flash scene is too short for anyone to read an "Illustration" label. Replace ${standIns} with a picture of the real thing or a drawn piece`;
   const labels = [...(s.stickers ?? []).map((x) => x.text), s.newspaper?.photoCaption ?? ''].filter((text) => /ภาพประกอบ|illustration/i.test(text));
-  return labels.length >= standIns.length ? null : `${s.id}: ${standIns} ต้องมีสติกเกอร์ "ภาพประกอบ" (คลิปอังกฤษใช้ "Illustration") ครบทุกภาพ (ภาพในหน้าหนังสือพิมพ์เขียนใน photoCaption ก็ได้)`;
+  return labels.length >= standIns.length ? null : `${s.id}: ${standIns} needs an "Illustration" sticker ("ภาพประกอบ" in a Thai clip), one for each picture. For a picture on the newspaper page, photoCaption can say it instead`;
 };
 
-test('ภาพที่ไม่ใช่ของจริงที่คลิปพูดถึง มีป้าย "ภาพประกอบ" กำกับทุกครั้งที่ปรากฏ', () => {
+test('a picture that isn\'t the real thing carries an "Illustration" label every time it appears', () => {
   assert.deepEqual(SCENES.map((s) => unlabelled(s)).filter(Boolean), []);
 });
 
-test('ตัวตรวจป้ายภาพประกอบ: รับป้ายอังกฤษ และบอกทางแก้เมื่อเป็นฉากแฟลช', () => {
-  const pieces = { latte: { standIn: 'ใช้ภาพลาเต้ทั่วไป' } };
+test('the check for "Illustration" labels takes Thai and English ones, and says what to do in a flash scene', () => {
+  const pieces = { latte: { standIn: 'a latte from another café' } };
   const s = { id: 'x', fgSrc: 'assets/latte.webp' };
-  assert.match(unlabelled(s, pieces), /ภาพประกอบ.*Illustration/);
+  assert.match(unlabelled(s, pieces), /Illustration.*ภาพประกอบ/);
   assert.match(unlabelled({ ...s, stickers: [{ text: 'Stock photo' }] }, pieces), /Illustration/);
   for (const text of ['ภาพประกอบ', 'Illustration']) assert.equal(unlabelled({ ...s, stickers: [{ text }] }, pieces), null);
-  // ภาพเต็มจอด้านหลัง และภาพในหน้าหนังสือพิมพ์ ก็ต้องบอก
+  // A full-screen picture at the back and a picture on the newspaper page need one too
   assert.match(unlabelled({ id: 'x', bgSrc: 'assets/latte.webp' }, pieces), /latte/);
   const news = (photoCaption) => unlabelled({ id: 'x', bgSrc: 'assets/bg_desk.webp', newspaper: { photoSrc: 'assets/latte.webp', photoCaption } }, pieces);
-  assert.match(news('หน้าร้านของเรา'), /latte.*photoCaption/);
-  assert.equal(news('ภาพประกอบ: ลาเต้'), null);
-  assert.match(unlabelled({ ...s, isFlashBeat: true, stickers: [{ text: 'ภาพประกอบ' }] }, pieces), /แฟลช.*เปลี่ยน assets\/latte/);
+  assert.match(news('The front of our shop'), /latte.*photoCaption/);
+  assert.equal(news('ภาพประกอบ: latte'), null);
+  assert.match(unlabelled({ ...s, isFlashBeat: true, stickers: [{ text: 'ภาพประกอบ' }] }, pieces), /flash scene.*Replace assets\/latte/);
 });
 
-test('ข้อความทุกชิ้นอยู่บนจอนานพอให้อ่านทัน (14 ตัวอักษรต่อวินาที และไม่ต่ำกว่า 1.3 วินาที)', () => {
+test('every piece of text stays long enough to be read (14 letters per second, and at least 1.3 seconds)', () => {
   for (const it of items) {
     const { scene: s } = it;
     const check = (text, from, least = 1.3) => {
       const sec = (leaves(it) - from) / FPS;
       const need = Math.max(least, letters(text) / LETTERS_PER_SEC);
-      assert.ok(sec >= need, `${s.id} "${text}" อยู่ ${sec.toFixed(2)} วินาที ต้องอย่างน้อย ${need.toFixed(2)}`);
+      assert.ok(sec >= need, `${s.id} "${text}" is on screen for ${sec.toFixed(2)} s and needs at least ${need.toFixed(2)} s`);
     };
     if (s.heroWord && !s.isFlashBeat) check(s.heroWord, seen(it, s.heroWordDelay ?? HERO_DELAY) + 8, 1.6);
     if (s.subtitleBottom) check(s.subtitleBottom, lands(it, s.subtitleBottomDelay ?? LABEL_DELAY), 1.6);
     const written = [...(s.props ?? []).map((p) => [p.texts, p.delayFrames ?? 6, p.entry ?? 'SNAP_POP']), [s.fgTexts, s.fgDelay ?? 0, s.fgEntry]];
-    // ข้อความบนชิ้นกระดาษ ไม่นับป้ายเลขกับคำสั้น ๆ ที่เป็นของตกแต่ง
+    // Text on paper pieces. Number badges and very short words are decoration and don't count
     for (const [texts, delay, entry] of written) for (const t of texts ?? []) if (letters(t.text) >= 5) check(t.text, lands(it, delay, entry));
     for (const x of s.stickers ?? []) check(x.text, lands(it, x.delayFrames ?? STICKER_DELAY));
-    // หน้าหนังสือพิมพ์: เวลาที่หน้านิ่งคมชัดต้องพอให้อ่านพาดหัว หรือข้อมูลของร้านใดร้านหนึ่งจนจบ
+    // Newspaper page: while the page is still and sharp, there has to be time to read the headline, or everything about one of the shops
     if (s.newspaper) {
       const still = seen(it, s.newspaper.delayFrames ?? 0) + 4;
       check(s.newspaper.headline, still);
@@ -169,44 +169,44 @@ test('ข้อความทุกชิ้นอยู่บนจอนา�
   }
 });
 
-test('คำใหญ่ทุกฉากอยู่เต็มคำในจอและพ้นแถบปุ่มของแอป ตลอดการซูมของกล้อง', () => {
+test('the big word stays whole on the screen and clear of the app\'s buttons during the entire camera move', () => {
   const { left, right } = THEME.safe;
   const middle = (1080 + left - right) / 2;
-  const DEPTH = 0.85; // เท่ากับ WORD_DEPTH ใน utils/heroSize.ts
+  const DEPTH = 0.85; // the same as WORD_DEPTH in utils/heroSize.ts
   for (const s of SCENES.filter((x) => x.heroWord)) {
     const { scaleFrom, scaleTo, panXFrom = 0, panXTo = 0 } = s.camera;
     const moments = [[scaleTo, panXTo]];
     if (!s.isFlashBeat) moments.push([scaleFrom, panXFrom]);
     for (const line of s.heroWord.split('\n')) {
-      for (const c of line) assert.ok(c in WIDTHS, `${s.id} ฟอนต์คำใหญ่ไม่มีตัวอักษร "${c}"`);
+      for (const c of line) assert.ok(c in WIDTHS, `${s.id} the font of the big word has no letter "${c}"`);
       const half = ([...line].reduce((sum, c) => sum + WIDTHS[c], 0) * heroSizeOf(s)) / 2;
       for (const [scale, pan] of moments) {
         const zoom = 1 + (scale - 1) * DEPTH;
         const at = 540 + (middle - 540) * zoom + pan * DEPTH;
-        assert.ok(at - half * zoom >= 23, `${s.id} "${line}" ชิดขอบซ้าย x=${(at - half * zoom).toFixed(0)} ลบ heroWordSize ออกให้ระบบคำนวณเอง`);
-        assert.ok(at + half * zoom <= 1080 - right + 7, `${s.id} "${line}" ถึง x=${(at + half * zoom).toFixed(0)} ลบ heroWordSize ออกให้ระบบคำนวณเอง`);
+        assert.ok(at - half * zoom >= 23, `${s.id} "${line}" starts at x=${(at - half * zoom).toFixed(0)}, too close to the left edge. Remove heroWordSize and let the layout work it out`);
+        assert.ok(at + half * zoom <= 1080 - right + 7, `${s.id} "${line}" reaches x=${(at + half * zoom).toFixed(0)}, under the app's buttons. Remove heroWordSize and let the layout work it out`);
       }
     }
   }
 });
 
-/** ข้อความที่ปุ่มหรือแคปชันของแอปจะทับ หรือหลุดจอ วัดตอนกล้องซูมเข้าสุด (ผังจออยู่ใน references/storyboard.md) */
+/** Text that the app's buttons or caption would cover, or that runs off the screen, measured when the camera is zoomed in the most (the map of the screen is in references/storyboard.md) */
 const covered = (s, ratio = ratioOf) => {
   const { top, bottom, left, right } = THEME.safe;
   const zoom = Math.max(s.camera.scaleFrom, s.camera.scaleTo) - 1;
   const found = [];
-  /** width = ความกว้างของแถบ (ข้อความบนชิ้นกระดาษดูแค่จุดกลาง) */
+  /** width = width of the strip (for text on a paper piece only the center counts) */
   const check = (text, x, y, depth, width) => {
     const on = (v, middle) => Math.round(middle + (v - middle) * (1 + zoom * depth));
     const [from, to, at] = [on(x - (width ?? 0) / 2, 540), on(x + (width ?? 0) / 2, 540), on(y, 960)];
     const say = (what) => found.push(`${s.id} "${text.replaceAll('\n', ' ')}" ${what}`);
-    if (width && to > 1080 - right + 6) say(`ถึง x=${to} เกิน ${1080 - right + 6} ตัดข้อความให้สั้นลง หรือลดขนาด`);
-    if (!width && to > 1080 - right) say(`อยู่ใต้ปุ่มทางขวาของแอป (x=${to} เกิน ${1080 - right}) ย้ายชิ้นไปทางซ้าย`);
-    if (from < 0) say(`หลุดขอบซ้ายของจอ (x=${from}) เพิ่ม xPercent`);
-    if (at > 1920 - bottom) say(`อยู่ใต้แคปชันของแอป (y=${at} เกิน ${1920 - bottom}) ย้ายขึ้น`);
-    if (at < top - 10) say(`อยู่ใต้ปุ่มด้านบนของแอป (y=${at} น้อยกว่า ${top}) ย้ายลง`);
+    if (width && to > 1080 - right + 6) say(`reaches x=${to}, past ${1080 - right + 6}. Shorten the text or make it smaller`);
+    if (!width && to > 1080 - right) say(`is under the app's buttons on the right (x=${to}, past ${1080 - right}). Move the piece to the left`);
+    if (from < 0) say(`runs off the left edge of the screen (x=${from}). Increase xPercent`);
+    if (at > 1920 - bottom) say(`is under the app's caption (y=${at}, past ${1920 - bottom}). Move it up`);
+    if (at < top - 10) say(`is under the app's buttons at the top (y=${at}, above ${top}). Move it down`);
   };
-  /** ข้อความบนชิ้นกระดาษ: ชิ้นกว้าง width จุดกึ่งกลางอยู่ที่ x, y */
+  /** Text on a paper piece: the piece is width wide, with its center at x, y */
   const onPiece = (texts, src, x, y, width, turn, depth) => {
     const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
     for (const t of texts ?? []) {
@@ -225,35 +225,35 @@ const covered = (s, ratio = ratioOf) => {
   return found;
 };
 
-test('ข้อความทุกชิ้นพ้นปุ่มและแคปชันของแอป แม้กล้องซูมเข้าสุดแล้ว', () => {
+test('all text stays clear of the app\'s buttons and caption, even when the camera is zoomed in the most', () => {
   assert.deepEqual(SCENES.flatMap((s) => covered(s)), []);
 });
 
-test('ตัวตรวจข้อความใต้ปุ่มของแอปจับได้ทุกด้าน ทั้งแถบข้อความและราคาบนป้าย', () => {
+test('the check for text under the app\'s buttons works on every side, for labels and for a price on a tag', () => {
   const s = { id: 'x', camera: { scaleFrom: 1, scaleTo: 1 } };
   const sticker = (xPercent, yPercent) => covered({ ...s, stickers: [{ id: 'a', text: 'สั่งเลยตอนนี้', xPercent, yPercent, size: 40 }] }).join();
   assert.equal(sticker(50, 60), '');
-  assert.match(sticker(90, 60), /เกิน 968/);
-  assert.match(sticker(50, 95), /แคปชัน/);
-  assert.match(sticker(50, 3), /ด้านบน/);
-  assert.match(sticker(0, 60), /ขอบซ้าย/);
+  assert.match(sticker(90, 60), /past 968/);
+  assert.match(sticker(50, 95), /caption/);
+  assert.match(sticker(50, 3), /at the top/);
+  assert.match(sticker(0, 60), /left edge/);
   const price = (xPercent, yPercent) => covered({ ...s, props: [{ id: 'p', src: 'assets/tag.webp', widthPercent: 40, xPercent, yPercent, texts: [{ text: '45 บาท', xPercent: 58, yPercent: 50 }] }] }, () => 0.5).join();
   assert.equal(price(50, 60), '');
-  assert.match(price(95, 60), /ปุ่มทางขวา/);
-  assert.match(price(50, 92), /แคปชัน/);
-  assert.match(covered({ ...s, subtitleBottom: 'ราคาเดียว', subtitleBottomPx: 40 }).join(), /แคปชัน/);
-  assert.match(covered({ ...s, subtitleTop: 'ขั้นที่ 1', heroWordYPercent: 6 }).join(), /ด้านบน/);
-  assert.match(covered({ ...s, fgSrc: 'assets/scale.webp', fgScale: 0.8, fgBottomPercent: 0, fgTexts: [{ text: '15 g', xPercent: 50, yPercent: 80 }] }, () => 0.5).join(), /แคปชัน/);
+  assert.match(price(95, 60), /buttons on the right/);
+  assert.match(price(50, 92), /caption/);
+  assert.match(covered({ ...s, subtitleBottom: 'ราคาเดียว', subtitleBottomPx: 40 }).join(), /caption/);
+  assert.match(covered({ ...s, subtitleTop: 'ขั้นที่ 1', heroWordYPercent: 6 }).join(), /at the top/);
+  assert.match(covered({ ...s, fgSrc: 'assets/scale.webp', fgScale: 0.8, fgBottomPercent: 0, fgTexts: [{ text: '15 g', xPercent: 50, yPercent: 80 }] }, () => 0.5).join(), /caption/);
 });
 
-test('ข้อความในหน้าหนังสือพิมพ์อยู่บนกระดาษครบ และยังเหลือที่ให้ภาพ', () => {
+test('all the text of the newspaper page fits on the paper and leaves room for the picture', () => {
   for (const s of SCENES.filter((x) => x.newspaper)) {
     const room = photoRoomOf(s.newspaper);
-    assert.ok(room >= 20, `${s.id} ข้อความในหน้าหนังสือพิมพ์ยาวเกินไป ภาพเหลือสูงแค่ ${room.toFixed(0)}% ของความกว้างแผ่น (ต้อง 20 ขึ้นไป) ตัดพาดหัวหรือข้อความในช่องให้สั้นลง`);
+    assert.ok(room >= 20, `${s.id} the newspaper page has too much text. That leaves the picture only ${room.toFixed(0)}% of the sheet's width in height, and it needs 20 or more. Shorten the headline or the text in the columns`);
   }
 });
 
-/** สูงเป็นกี่เท่าของความกว้าง อ่านจากหัวไฟล์ WebP */
+/** Height as a multiple of the width, read from the header of a WebP file */
 const ratioOf = (src) => {
   const b = readFileSync(path.join(ROOT, 'public', src)).subarray(0, 32);
   const kind = b.toString('latin1', 12, 16);
@@ -261,43 +261,43 @@ const ratioOf = (src) => {
   if (kind === 'VP8L') return (((b.readUInt32LE(21) >> 14) & 0x3fff) + 1) / ((b.readUInt32LE(21) & 0x3fff) + 1);
   return (b.readUInt16LE(28) & 0x3fff) / (b.readUInt16LE(26) & 0x3fff);
 };
-/** ข้อความที่ล้นที่ว่างของชิ้นกระดาษ คืนข้อความพร้อมค่าที่ใช้ได้ (null = พอดี) */
+/** Text that doesn't fit the free area of its paper piece. Returns a message with values that work (null = it fits) */
 const spills = ({ text, xPercent, yPercent, size, font }, [x, y, w, h], ratio) => {
   const lines = text.split('\n');
   const em = emOf(text, font);
-  // ความสูงจริงของตัวอักษร: วรรณยุกต์ซ้อนสูงสุด ไทยธรรมดารองลงมา อังกฤษและตัวเลขเตี้ยสุด
+  // Real height of the letters: stacked tone marks are the tallest, then ordinary Thai, while English letters and digits are the lowest
   const tall = (lines.length - 1) * 1.25 + (stacked(lines[0]) ? 1.25 : /[ก-๙]/.test(text) ? 1.1 : 0.95);
   const most = Math.min(w / em, (h * ratio) / tall);
-  if (size > most * 1.01) return `ใหญ่เกินที่ว่าง ลด size เหลือ ${Math.floor(most * 10) / 10} หรือตัดคำให้สั้นลง`;
+  if (size > most * 1.01) return `is too big for the space. Set size to ${Math.floor(most * 10) / 10} or shorten the text`;
   const off = Math.abs(xPercent - x) > (w - size * em) / 2 + w * 0.1 || Math.abs(yPercent - y) > (h - (size * tall) / ratio) / 2 + h * 0.1;
-  return off ? `เลยขอบที่ว่าง ใช้ xPercent: ${x}, yPercent: ${y}` : null;
+  return off ? `runs past the edge of the space. Use xPercent: ${x}, yPercent: ${y}` : null;
 };
 
-test('ข้อความบนชิ้นกระดาษ (ป้าย จอ ป้ายร้าน) ไม่ล้นที่ว่างของชิ้นนั้น', () => {
+test('text on a paper piece (a tag, a screen, a shop sign) fits the free area of that piece', () => {
   for (const s of SCENES)
     for (const [src, texts] of [[s.fgSrc, s.fgTexts], ...(s.props ?? []).map((p) => [p.src, p.texts])]) {
       const room = src && PIECES[stem(src)]?.room;
       for (const t of (room && texts) || []) {
         const problem = spills(t, room, ratioOf(src));
-        assert.equal(problem, null, `${s.id} "${t.text.replace('\n', ' ')}" บน ${stem(src)} ${problem}`);
+        assert.equal(problem, null, `${s.id} "${t.text.replace('\n', ' ')}" on ${stem(src)} ${problem}`);
       }
     }
 });
 
-test('ตัวตรวจข้อความบนชิ้น: จับชื่อร้านที่ยาวเกินป้าย และค่าที่แนะนำใช้แล้วพอดี', () => {
+test('the check for text on a piece catches a shop name that is too long for its sign, and the values it suggests fit', () => {
   const [sign, tag] = [DRAWN.shop.room, DRAWN.tag.room];
-  const [signRatio, tagRatio] = [1038 / 966, 286 / 752]; // สัดส่วนภาพในคลัง (โปรเจกต์นี้อาจเปลี่ยนภาพไปแล้ว)
+  const [signRatio, tagRatio] = [1038 / 966, 286 / 752]; // proportions of the library pictures (this project may have replaced them)
   const at = ([xPercent, yPercent], text, size) => ({ text, xPercent, yPercent, size });
   const long = spills(at(sign, 'ก๋วยเตี๋ยวเรือสูตรคุณยาย ตลาดน้ำ', 11), sign, signRatio);
-  assert.match(long, /ลด size เหลือ \d/);
-  assert.equal(spills(at(sign, 'ก๋วยเตี๋ยวเรือสูตรคุณยาย ตลาดน้ำ', Number(long.match(/เหลือ ([\d.]+)/)[1])), sign, signRatio), null);
+  assert.match(long, /Set size to \d/);
+  assert.equal(spills(at(sign, 'ก๋วยเตี๋ยวเรือสูตรคุณยาย ตลาดน้ำ', Number(long.match(/size to ([\d.]+)/)[1])), sign, signRatio), null);
   assert.equal(spills(at(sign, 'ร้านกาแฟ', 10), sign, signRatio), null);
-  assert.match(spills(at(tag, '15 g\nmedium grind', 12), tag, tagRatio), /ลด size/, 'สองบรรทัดทับเส้นขอบป้าย');
+  assert.match(spills(at(tag, '15 g\nmedium grind', 12), tag, tagRatio), /Set size/, 'two lines cover the border of the tag');
   assert.equal(spills(at(tag, '15 g\nmedium grind', 9), tag, tagRatio), null);
   assert.match(spills({ ...at(tag, '45 บาท', 14), yPercent: 70 }, tag, tagRatio), /xPercent: \d+, yPercent: \d+/);
 });
 
-/** แถบพื้นที่จบกลางจอ เห็นของข้างหลังลอดใต้: คืนรหัสชิ้น ระยะที่ขาด และค่าที่แก้แล้วขอบบนอยู่ที่เดิม */
+/** Strips of ground that end partway down the screen, so what is behind shows through underneath. Returns the piece's id, how far it falls short, and a fix that keeps the top edge where it is */
 const floatingStrips = (scene, solidOf = (src) => PIECES[stem(src)]?.solid, ratio = ratioOf) => {
   const { camera: c, midgroundSrc: mid } = scene;
   const place = (id, src, width, depth, jitter, topOf) => {
@@ -314,7 +314,7 @@ const floatingStrips = (scene, solidOf = (src) => PIECES[stem(src)]?.solid, rati
     ...props.flatMap((p) => place(p.id, p.src, p.widthPercent, p.depth ?? PROP_DEPTH[p.layer ?? 'front'], p.jitterIntensity ?? 0.6, (h) => p.yPercent * 19.2 - h / 2)),
   ];
   return strips.flatMap((a, i) => {
-    // ขอบล่างต้องอยู่ใต้ขอบจอ (เผื่อกระดาษสั่น) หรือมีแถบข้างหน้าทับ
+    // The bottom edge has to be below the screen (with some spare, because the paper trembles), or covered by a strip in front of it
     const short = Math.max(...a.edges.map(([, end], cam) => Math.min(a.floor, ...strips.slice(i + 1).filter((b) => b.edges[cam][1] > end).map((b) => b.edges[cam][0] + 4)) - end));
     if (short <= 0) return [];
     const h = a.h + (short + 6) / a.solid[1];
@@ -322,15 +322,15 @@ const floatingStrips = (scene, solidOf = (src) => PIECES[stem(src)]?.solid, rati
   });
 };
 
-test('แถบพื้น (ดิน ผ้าปูโต๊ะ เนินเขา แนวเมือง) ไม่จบกลางจอ: ขอบล่างเลยขอบจอ หรือมีแถบข้างหน้าบัง ตลอดการซูม', () => {
+test('strips of ground (earth, tablecloth, hills, skyline) never end partway down the screen: the bottom edge is below it or covered during the entire camera move', () => {
   const wrong = SCENES.flatMap((s) => floatingStrips(s).map((g) => {
-    const fix = g.id === 'midground' ? `midgroundYPercent: ${g.midgroundYPercent}` : `widthPercent: ${g.widthPercent}, yPercent: ${g.yPercent} (ขอบบนอยู่ที่เดิม)`;
-    return `${s.id} "${g.id}" จบกลางจอ เห็นของข้างหลังลอดใต้ ${g.short}px แก้เป็น ${fix}`;
+    const fix = g.id === 'midground' ? `midgroundYPercent: ${g.midgroundYPercent}` : `widthPercent: ${g.widthPercent}, yPercent: ${g.yPercent} (the top edge stays where it is)`;
+    return `${s.id} "${g.id}" ends partway down the screen, so what is behind it shows through underneath (${g.short}px). Change it to ${fix}`;
   }));
   assert.equal(wrong.length, 0, wrong.join('\n'));
 });
 
-test('ตัวตรวจแถบพื้นจับได้ทั้งขอบล่างที่ลอยและช่องว่างระหว่างแถบ และค่าที่แนะนำใช้แล้วหาย', () => {
+test('the check for strips of ground finds a floating bottom edge and a gap between two strips, and the values it suggests fix both', () => {
   const check = (scene) => floatingStrips(scene, (src) => (src === 'strip' ? [0.1, 0.9] : undefined), () => 0.4);
   const strip = (more) => ({ id: 'ground', src: 'strip', xPercent: 50, layer: 'mid', ...more });
   for (const camera of [{ scaleFrom: 1, scaleTo: 1.06 }, { scaleFrom: 1.06, scaleTo: 1, panYTo: -12 }]) {
@@ -339,7 +339,7 @@ test('ตัวตรวจแถบพื้นจับได้ทั้ง�
     assert.equal(low.id, 'ground');
     const fixed = [strip({ widthPercent: low.widthPercent, yPercent: low.yPercent })];
     assert.deepEqual(check({ camera, props: fixed }), []);
-    // แถบไกลจบก่อนถึงแถบหน้า: เห็นฟ้าลอดระหว่างสองแถบ
+    // The far strip ends before the near one begins, so sky shows between them
     const far = { camera, midgroundSrc: 'strip', midgroundWidthPercent: 140, midgroundYPercent: 60, props: fixed };
     const [gap] = check(far);
     assert.equal(gap.id, 'midground');
@@ -347,14 +347,14 @@ test('ตัวตรวจแถบพื้นจับได้ทั้ง�
   }
 });
 
-test('ดอกไม้ปาดฉากมีภาพใช้เสมอ แม้เปลี่ยนแค่ transitionOut โดยไม่ได้ระบุภาพ', () => {
+test('a flower wipe always has a picture, even when only transitionOut was changed and no picture was named', () => {
   const bare = { id: 'x', transitionOut: 'BOTANICAL_WIPE' };
   assert.equal(wipeOf({ ...bare, wipePropSrc: 'assets/other.webp' }), 'assets/other.webp');
   assert.ok(existsSync(path.join(ROOT, 'public', wipeOf(bare))), String(wipeOf(bare)));
   assert.equal(wipeOf({ ...bare, transitionOut: 'SMASH_CUT' }), null);
 });
 
-test('ทุกชิ้นที่ลงบนจอมีเสียงตรงเฟรมที่มันลงถึงกระดาษ และไม่มีเสียงลอย', () => {
+test('every piece that lands has its sound on the frame where it reaches the paper, and no sound plays without a cause', () => {
   for (const it of items) {
     const { scene: s } = it;
     const want = [];
@@ -373,19 +373,19 @@ test('ทุกชิ้นที่ลงบนจอมีเสียงต�
     }
     const hits = s.sfx.filter((c) => /paper_pop|thud_soft|click_tick/.test(c.src));
     assert.deepEqual(hits.map((c) => `${path.basename(c.src, '.wav')}@${c.atFrame}`).sort(), [...new Set(want)].sort(), s.id);
-    for (const c of s.sfx) assert.ok(c.volume >= 0.3 && c.volume <= 0.7, `${s.id} ${c.src} ระดับ ${c.volume}`);
+    for (const c of s.sfx) assert.ok(c.volume >= 0.3 && c.volume <= 0.7, `${s.id} ${c.src} has volume ${c.volume}`);
   }
 });
 
-test('เสียงของชิ้นที่ลงดังหลังจากฉากเข้ามาให้เห็นแล้วเท่านั้น', () => {
+test('the sound of a landing piece plays only after the scene has come into view', () => {
   for (const it of items)
     for (const c of it.scene.sfx.filter((x) => /paper_pop|thud_soft|click_tick/.test(x.src)))
-      assert.ok(c.atFrame >= arrives(it), `${it.scene.id} ${c.src} ดังที่เฟรม ${c.atFrame} แต่ฉากเพิ่งเห็นที่เฟรม ${arrives(it)}`);
+      assert.ok(c.atFrame >= arrives(it), `${it.scene.id} ${c.src} plays at frame ${c.atFrame}, but the scene only appears at frame ${arrives(it)}`);
 });
 
-test('รหัสของฉากและของชิ้นในฉากไม่ซ้ำกัน', () => {
+test('ids of scenes, and of the pieces within a scene, are unique', () => {
   const unique = (ids, where) => assert.equal(new Set(ids).size, ids.length, `${where}: ${ids}`);
-  unique(SCENES.map((s) => s.id), 'ฉาก');
+  unique(SCENES.map((s) => s.id), 'scenes');
   for (const s of SCENES) {
     unique((s.props ?? []).map((p) => p.id), s.id);
     unique((s.stickers ?? []).map((x) => x.id), s.id);

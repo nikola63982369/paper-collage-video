@@ -1,0 +1,52 @@
+{
+  "page": {
+    "<html lang=\"en\">": "<html lang=\"th\">",
+    "Video: __TITLE__": "คลิป __TITLE__",
+    "Copy the link to this page": "คัดลอกลิงก์หน้านี้",
+    "Opening the clip": "กำลังเปิดคลิป",
+    "The clip didn’t open. Check your connection and try again": "เปิดคลิปไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "Try again": "ลองอีกครั้ง",
+    "The clip is ready. Tap it to play": "คลิปพร้อมแล้ว แตะที่คลิปเพื่อเล่น",
+    "This browser can’t play the clip. Try this page in another browser": "เบราว์เซอร์นี้เล่นคลิปไม่ได้ ลองเปิดหน้านี้ในเบราว์เซอร์อื่น",
+    "Slow connection. The clip will play smoothly once all of it has loaded": "เน็ตช้า รอให้คลิปมาครบก่อนจะเล่นได้ไม่สะดุด",
+    "Load it all, then play": "รอให้ครบ แล้วค่อยเล่น",
+    "If a window opens, press Save file": "ถ้ามีหน้าต่างขึ้นมา ให้กด Save file",
+    ", then choose Save Video or Download": " แล้วเลือก \"บันทึกวิดีโอ\" (Save Video) หรือ \"ดาวน์โหลด\" (Download)",
+    "Look in Photos, or in the Downloads folder of the Files app": "ดูในแอปรูปภาพ หรือแอปไฟล์ที่โฟลเดอร์รายการดาวน์โหลด",
+    "If you don’t see it, look in your Downloads folder": "ถ้าไม่เห็น ให้ดูในโฟลเดอร์ดาวน์โหลด",
+    " copy the link and open it in": "คัดลอกลิงก์ไปเปิดใน",
+    " open this page in": "เปิดหน้านี้ใน",
+    " Chrome or Safari": " Chrome หรือ Safari",
+    " where you are signed in to Claude": " ที่ล็อกอิน Claude แล้ว",
+    "This page was opened from a folder on your computer. The video is ${now.post} in the same folder": "เปิดจากโฟลเดอร์ในเครื่องอยู่ ไฟล์วิดีโอคือ ${now.post} ในโฟลเดอร์เดียวกัน",
+    "The download failed. Check your connection and press again": "ดาวน์โหลดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดอีกครั้ง",
+    "Not saved again. The file was already sent to your device. ": "ไม่ได้บันทึกซ้ำ ไฟล์เดิมส่งให้เครื่องไปแล้ว ",
+    "Not saved yet. You can press download again": "ยังไม่ได้บันทึก กดดาวน์โหลดอีกครั้งได้",
+    "The preview in the chat can’t save files. Open this clip’s full page, or${browser}, then press download again": "ตัวอย่างในแชตบันทึกไฟล์ไม่ได้ ให้เปิดหน้าเต็มของคลิปนี้ หรือ${browser} แล้วกดดาวน์โหลดอีกครั้ง",
+    "If a Save file window is open, confirm in it. If not, wait a moment and press again": "ถ้ามีหน้าต่าง Save file เปิดอยู่ ให้กดยืนยันในนั้น ถ้าไม่มี รอสักครู่แล้วกดใหม่",
+    "This app can’t save files. Please${browser}, then press download again": "แอปนี้บันทึกไฟล์ไม่ได้ ให้${browser} แล้วกดดาวน์โหลดอีกครั้ง",
+    "Saving failed. Press again, and if it still fails,${browser}": "บันทึกไม่สำเร็จ ลองกดอีกครั้ง ถ้ายังไม่ได้ ให้${browser}",
+    "Preparing the file": "กำลังเตรียมไฟล์",
+    "The app hasn’t answered yet. Wait a moment, or${browser}": "แอปยังไม่ตอบ รอสักครู่ หรือ${browser}",
+    "Waiting for the other version to finish saving. If a window opens, press Save file and this one will follow": "รออีกแบบบันทึกเสร็จก่อน ถ้ามีหน้าต่างขึ้นมา ให้กด Save file แล้วไฟล์นี้จะตามมา",
+    "If no Save file window opens,${browser}": "ถ้าไม่มีหน้าต่าง Save file ขึ้นมา ให้${browser}",
+    "The file was sent to your device. ": "ส่งไฟล์ให้เครื่องของคุณแล้ว ",
+    "Copied. Paste it into the address bar of Chrome or Safari": "คัดลอกแล้ว วางในช่องที่อยู่ของ Chrome หรือ Safari ได้เลย",
+    "Press and hold the link below to copy it": "แตะค้างที่ลิงก์ด้านล่างเพื่อคัดลอก"
+  },
+  "words": {
+    "label": "แบบที่ {n}",
+    "start": "แตะที่คลิปเพื่อเล่น ยาว {seconds} วินาที",
+    "sound": " มีเสียง",
+    "save": "ดาวน์โหลดวิดีโอ ({size} MB)",
+    "about": "หน้าเล่นคลิป: {title} กดเล่นได้ทันที และกดดาวน์โหลดไฟล์ MP4 ไปโพสต์ได้ A video player page.",
+    "tabs": "แบบของคลิป",
+    "credits": "เครดิตภาพ",
+    "by": "โดย"
+  },
+  "credits": {
+    "Source pictures from ": "ภาพต้นทางจาก ",
+    "background removed, recolored, paper edge added": "ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว",
+    " and ": " และ "
+  }
+}

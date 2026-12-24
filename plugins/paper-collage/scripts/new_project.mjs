@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// สร้างโปรเจกต์คลิปกระดาษใหม่จากเทมเพลต ใช้ได้ทั้ง Windows, macOS และ Linux
-//   node new_project.mjs <โฟลเดอร์ใหม่>
-//   node new_project.mjs <โฟลเดอร์ใหม่> --example bangkok-thai-food
+// Makes a new paper-collage project from the template. Works on Windows, macOS and Linux
+//   node new_project.mjs <new-folder>
+//   node new_project.mjs <new-folder> --example bangkok-thai-food
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,19 +14,19 @@ const fail = (message) => {
   process.exit(1);
 };
 const examples = readdirSync(EXAMPLES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-const usage = `ใช้: node new_project.mjs <โฟลเดอร์ใหม่> [--example ${examples.join(' | ')}]`;
+const usage = `Usage: node new_project.mjs <new-folder> [--example ${examples.join(' | ')}]`;
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--example');
 const example = at < 0 ? null : args[at + 1];
 const rest = args.filter((_, i) => at < 0 || (i !== at && i !== at + 1));
 if (rest.length !== 1 || rest[0].startsWith('-')) fail(usage);
-if (at >= 0 && !examples.includes(example)) fail(`ไม่มีตัวอย่างชื่อ "${example ?? ''}"\n${usage}`);
+if (at >= 0 && !examples.includes(example)) fail(`There is no example named "${example ?? ''}"\n${usage}`);
 
 const target = path.resolve(rest[0]);
 if (existsSync(target)) {
-  if (!statSync(target).isDirectory()) fail(`${target} เป็นไฟล์ที่มีอยู่แล้ว ใช้ชื่ออื่น`);
-  if (readdirSync(target).length > 0) fail(`โฟลเดอร์ ${target} ไม่ว่าง ใช้ชื่ออื่น จะได้ไม่ทับงานเดิม`);
+  if (!statSync(target).isDirectory()) fail(`${target} is an existing file. Use another name`);
+  if (readdirSync(target).length > 0) fail(`The folder ${target} isn't empty. Use another name, so nothing in it gets overwritten`);
 }
 
 const skip = /[\\/](node_modules|out|\.venv|__pycache__)([\\/]|$)/;
@@ -35,10 +35,10 @@ mkdirSync(target, { recursive: true });
 copy(path.join(PLUGIN, 'template'));
 if (example) copy(path.join(EXAMPLES, example));
 copyFileSync(path.join(PLUGIN, 'LICENSE'), path.join(target, 'LICENSE'));
-// เก็บเป็น gitignore ในปลั๊กอิน เพราะบางเครื่องมือตัดไฟล์ที่ขึ้นต้นด้วยจุดทิ้งตอนแพ็ก
+// It's stored as gitignore in the plugin, because some tools drop files that start with a dot when they pack it
 if (existsSync(path.join(target, 'gitignore'))) renameSync(path.join(target, 'gitignore'), path.join(target, '.gitignore'));
 
-// npm รับเฉพาะชื่ออังกฤษตัวเล็ก
+// npm only takes names in lower-case English letters
 const name = path.basename(target).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'paper-collage-clip';
 for (const file of ['package.json', 'package-lock.json']) {
   const where = path.join(target, file);
@@ -50,13 +50,13 @@ for (const file of ['package.json', 'package-lock.json']) {
 }
 
 const shown = path.relative(process.cwd(), target) || '.';
-console.log(`สร้างโปรเจกต์แล้วที่ ${target}
+console.log(`Created the project in ${target}
 
-ขั้นต่อไป
+Next steps
   cd ${/[^\w./\\-]/.test(shown) ? `"${shown}"` : shown}
-  npm install          ติดตั้งครั้งแรกราว 1 นาที (ต้องมี Node.js 22 ขึ้นไป)
-  npm run dev          เปิดดูตัวอย่างในเบราว์เซอร์
-  npm run sheet        ดูทุกฉากในภาพเดียวที่ out/sheet.jpg
-  npm run render       ได้คลิปที่ out/paper_collage.mp4
+  npm install          takes about 1 minute the first time (needs Node.js 22 or newer)
+  npm run dev          opens a preview in the browser
+  npm run sheet        puts every scene in one picture, out/sheet.jpg
+  npm run render       makes the clip, out/paper_collage.mp4
 
-แก้เนื้อหาที่ src/data/storyboard.ts`);
+Edit the content in src/data/storyboard.ts`);

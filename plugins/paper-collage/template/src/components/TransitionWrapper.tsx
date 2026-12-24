@@ -19,7 +19,7 @@ interface TransitionWrapperProps {
   children: (sceneScale: number) => React.ReactNode;
 }
 
-/** เลื่อน ซูม และเบลอทั้งฉากตอนเข้าและออก เดินเต็ม 24fps ให้ลื่นตา ต่างจากในฉากที่เดิน 12fps */
+/** Slides, zooms and blurs the whole scene on its way in and out, at the full 24fps so it looks smooth. Inside a scene everything runs at 12fps */
 export const TransitionWrapper: React.FC<TransitionWrapperProps> = ({
   id,
   transitionOut,
@@ -55,7 +55,7 @@ export const TransitionWrapper: React.FC<TransitionWrapperProps> = ({
   );
 };
 
-/** แถบดอกไม้ปาดฉาก วาดทับทั้งฉากเก่าและฉากใหม่ จุดตัดจึงถูกบังมิดเสมอ */
+/** The strip of flowers, drawn over the old and the new scene, so the cut is always hidden */
 export const BotanicalWipe: React.FC<{ src: string; frames: number }> = ({ src, frames }) => {
   const frame = useCurrentFrame();
   const { topPx, blurY } = getWipeBand(frame, frames);

@@ -1,7 +1,7 @@
-# ใช้เฉพาะตอนเพิ่มภาพ (remove_bg.py) วาดชิ้นใหม่ (draw_pieces.py) หรือทำเสียงใหม่ (make_sfx.py)
-# การเรนเดอร์วิดีโอไม่ต้องใช้ Python
+# Only for adding pictures (remove_bg.py), drawing new pieces (draw_pieces.py) or making new sounds (make_sfx.py)
+# Rendering the video doesn't need Python
 numpy>=1.26
 pillow>=10
 opencv-python-headless>=4.9
-# ลบพื้นหลังภาพถ่ายทั่วไป (ไม่ต้องลงถ้าใช้ --white กับภาพพื้นขาวอย่างเดียว)
+# Removes the background of ordinary photos (leave it out if you only use --white with pictures on white)
 rembg[cpu]>=2.0.60

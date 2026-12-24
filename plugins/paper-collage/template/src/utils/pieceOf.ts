@@ -1,5 +1,5 @@
 import { PIECES } from '../data/pieces';
 import type { Piece } from '../types';
 
-/** ข้อมูลของชิ้นจากชื่อไฟล์ ("assets/cup.webp" -> PIECES.cup) ภาพที่ยังไม่ลงทะเบียนได้ undefined */
+/** Finds a piece by its file name ("assets/cup.webp" -> PIECES.cup). undefined for a picture that isn't registered yet */
 export const pieceOf = (src: string): Piece | undefined => PIECES[src.replace(/^.*\//, '').replace(/\.\w+$/, '')];

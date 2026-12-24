@@ -1,37 +1,37 @@
 ---
 name: check
-description: 'ตรวจว่าทำไมไฟล์ MP4 เปิดบนมือถือไม่ได้ และทำไฟล์ใหม่ที่เล่นได้. Use when a video won''t play, stutters, shows black, or is too heavy to send or post, whatever program made it.'
-argument-hint: ไฟล์.mp4
+description: 'Find out why an MP4 won''t play on a phone, and make a copy that will. Use when a video won''t play, stutters, shows black, or is too heavy to send or post, whatever program made it.'
+argument-hint: file.mp4
 ---
 
-# ตรวจและซ่อมไฟล์วิดีโอ
+# Check and repair a video file
 
-ไฟล์: $ARGUMENTS
+File: $ARGUMENTS
 
-ถ้าไม่ได้บอกไฟล์ ให้หา .mp4 ล่าสุดในโฟลเดอร์นี้และใน `out/` ถ้ามีหลายไฟล์และไม่ชัดว่าไฟล์ไหน ให้ถาม
+Talk to the user in their own language. If they didn't name a file, look for the newest .mp4 in this folder and in `out/`. If there are several and it isn't clear which one they mean, ask.
 
-1. ตรวจ (อ่านอย่างเดียว ไม่แก้ไฟล์)
-
-   ```
-   node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "ไฟล์.mp4"
-   ```
-
-   ต้องมี ffmpeg ในเครื่อง หรือรันจากโฟลเดอร์โปรเจกต์ที่ `npm install` แล้ว ถ้าขึ้นว่าไม่พบ ให้บอกวิธีติดตั้ง ffmpeg ตามระบบของผู้ใช้
-
-2. ขึ้น `ผ่าน` แปลว่ามือถือทั่วไปเล่นได้ ถ้าผู้ใช้ยังเปิดไม่ได้ ปัญหาอยู่ที่ช่องทางส่ง ไม่ใช่ตัวไฟล์ ถามว่าเปิดจากแอปไหน ขึ้นข้อความอะไร แล้วเสนอให้ส่งเป็นไฟล์แนบ อัปขึ้นที่เก็บไฟล์ หรือทำหน้าเว็บด้วย `/paper-collage:share`
-
-3. ขึ้น `ไม่ผ่าน` ให้อธิบายสาเหตุเป็นภาษาคน แล้วซ่อม
+1. Check the file. This only reads it.
 
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" --fix "ไฟล์.mp4"
+   node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "file.mp4"
    ```
 
-   ได้ไฟล์ใหม่ชื่อลงท้าย `_phone.mp4` ข้างไฟล์เดิม ไฟล์เดิมไม่ถูกแตะ คำสั่งตรวจไฟล์ใหม่ให้ด้วย ต้องขึ้น `ผ่าน` จึงบอกว่าเสร็จ
+   This needs ffmpeg on the computer, or a project folder where `npm install` has been run. If it says it can't find ffmpeg, explain how to install it on the user's system.
 
-   ขึ้นว่าไฟล์ไม่ครบ แปลว่าโหลดหรือส่งออกไม่จบ ซ่อมไม่ได้ ให้ผู้ใช้โหลดหรือส่งออกใหม่
+2. `PASS` means that ordinary phones can play it. If the user still can't open it, the trouble is in how it was sent and the file itself is fine. Ask which app they open it in and what message they get. Then suggest sending it as an attachment, uploading it to a file storage service, or making a web page with `/paper-collage:share`.
 
-   คลิปที่มาจากโปรเจกต์ของชุดนี้ เรนเดอร์ใหม่ด้วย `npm run render` ดีกว่า ภาพไม่ถูกบีบซ้ำ โดยเฉพาะเมื่อขึ้นว่ามีเฟรมที่วาดไม่เสร็จ เพราะการซ่อมไฟล์แก้ภาพที่เสียแล้วไม่ได้
+3. `FAIL` means it needs a repair. Explain the cause in plain words, then run:
 
-บอกผลสั้น ๆ: ไฟล์ไหน ผ่านหรือไม่ เพราะอะไร ไฟล์ใหม่อยู่ที่ไหน ขนาดลดจากเท่าไรเหลือเท่าไร
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" --fix "file.mp4"
+   ```
 
-การตรวจนี้ดูจากตัวไฟล์ ไม่ได้ลองเล่นบนโทรศัพท์จริง อย่าบอกว่าทดสอบบนมือถือแล้ว
+   You get a new file next to the old one, with a name that ends in `_phone.mp4`. The old file isn't touched. The command checks the new file as well, and only a `PASS` there means you're done.
+
+   If it says the file is incomplete, the download or export never finished and there's nothing to repair. Ask the user to download or export it again.
+
+   A clip that comes from one of this kit's projects is better rendered again with `npm run render`, because then the picture isn't compressed twice. This matters most when some frames weren't fully painted: a repair can't bring back a damaged picture.
+
+Report briefly: which file it was, whether it passed and why, where the new file is, and the size before and after.
+
+This check reads the file. It doesn't play it on a real phone, so don't say it was tested on one.

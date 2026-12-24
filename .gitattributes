@@ -1,2 +1,2 @@
-# ไฟล์ข้อความใช้ LF เสมอ แม้ clone บน Windows
+# Text files always use LF, even in a clone on Windows
 * text=auto eol=lf

@@ -1,17 +1,17 @@
-# เครดิตภาพ ฟอนต์ และเสียง
+# Credits for pictures, fonts and sound
 
-ไฟล์นี้สร้างอัตโนมัติจาก `src/data/credits.ts`, `src/data/pieces.ts` และ `facts.json` (รัน `npm run storyboard`)
+This file is made from `src/data/credits.ts`, `src/data/pieces.ts` and `facts.json`. Run `npm run storyboard` to update it.
 
-## ข้อความพร้อมวาง
+## Text to paste
 
-คลิปนี้ไม่มีภาพที่บังคับให้เครดิต โพสต์ได้เลย
+No picture in this clip requires a credit. You can post it as it is.
 
-## ฟอนต์
+## Fonts
 
-- Noto Sans Thai และ Trirong สัญญา SIL Open Font License 1.1 (ตัวสัญญาอยู่ใน `public/fonts/`)
+- Noto Sans Thai and Trirong, SIL Open Font License 1.1 (the license text is in `public/fonts/`)
 
-## เสียงและส่วนที่วาดด้วยโค้ด
+## Sound and drawn pieces
 
-- เพลง: สังเคราะห์ด้วย `scripts/make_sfx.py` ไม่มีเสียงของผู้อื่น
-- เสียงประกอบ: สังเคราะห์ด้วย `scripts/make_sfx.py` ไม่มีเสียงของผู้อื่น
-- ชิ้นที่วาดด้วยโค้ด: bg_morning, bg_day, bg_sunset, bg_night, bg_rays, bg_red, bg_kraft, hills_blue, hills_green, city_day, city_night, ground, cloth_blue, cloud_a, cloud_b, cloud_c, cloud_night, sun, moon, lights, birds, badge, note, newsprint, newsphoto, stamp, flower_red, flower_blue, leaf_big, fern, wipe, balloon, camera, notebook, clapper, scissors, megaphone, cup, pencil, paper_plane, heart, star, wrapper_backdrop, before_sketch และเนื้อกระดาษที่ทับทั้งคลิป
+- Music: synthesized with `scripts/make_sfx.py`, so nothing in it belongs to anyone else
+- Sound effects: synthesized with `scripts/make_sfx.py`, so nothing in them belongs to anyone else
+- Pieces drawn with code: bg_morning, bg_day, bg_sunset, bg_night, bg_rays, bg_red, bg_kraft, hills_blue, hills_green, city_day, city_night, ground, cloth_blue, cloud_a, cloud_b, cloud_c, cloud_night, sun, moon, lights, birds, badge, note, newsprint, newsphoto, stamp, flower_red, flower_blue, leaf_big, fern, wipe, balloon, camera, notebook, clapper, scissors, megaphone, cup, pencil, paper_plane, heart, star, wrapper_backdrop, before_sketch, and the paper texture over the whole clip

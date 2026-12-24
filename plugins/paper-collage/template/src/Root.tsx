@@ -20,15 +20,15 @@ const common = {
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* เต็มจอ เหมาะกับโพสต์ลง TikTok / Reels / Shorts */}
+    {/* Full screen, for posting to TikTok, Reels or Shorts */}
     <Composition id="PaperCollageVideo" {...common} defaultProps={{ enableSfx: true, wrapperMode: 'NONE' as const }} />
-    {/* อยู่ในกรอบ BEFORE / AFTER แบบโต๊ะทำงาน */}
+    {/* Inside a BEFORE / AFTER frame that looks like a desk */}
     <Composition
       id="PaperCollageWorkspace"
       {...common}
       defaultProps={{ enableSfx: true, wrapperMode: 'AI_WORKSPACE' as const }}
     />
-    {/* ทุกฉากในภาพเดียว ไว้ตรวจด้วยตา: npm run sheet */}
+    {/* Every scene in one picture, for checking by eye: npm run sheet */}
     <Composition id="ContactSheet" component={ContactSheet} durationInFrames={totalFrames} fps={THEME.timing.fps} {...SHEET_SIZE} />
   </>
 );

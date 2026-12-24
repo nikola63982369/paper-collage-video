@@ -3,17 +3,17 @@ import { withSfx } from '../utils/sound';
 import { computeTimeline } from '../utils/timeline';
 
 /**
- * สตอรีบอร์ดของคลิป: แก้ข้อความ ภาพ ตำแหน่ง และจังหวะที่ไฟล์นี้ไฟล์เดียว
+ * The storyboard of the clip. Text, pictures, positions and timing are all edited here, in this one file
  *
- * จังหวะ  beats: 4 = 4 จังหวะเพลง (2.5 วินาที) ฉากปกติใช้ 3–4 ส่วนฉากแฟลชใช้ 1
- * ตำแหน่ง xPercent / yPercent คือจุดกึ่งกลางของชิ้นเทียบกับจอ (0,0 = ซ้ายบน)
- * ชั้น    back = หลังคำใหญ่, mid = ระหว่างคำใหญ่กับตัวเอก, front = หน้าสุด (ค่าเริ่มต้น)
- * ภาพ     ชื่อที่ใช้ได้อยู่ใน src/data/drawn.ts ภาพของคุณเองเพิ่มที่ src/data/pieces.ts
+ * Timing    beats: 4 = 4 beats of the music (2.5 seconds). A normal scene uses 3–4, a flash scene 1
+ * Position  xPercent / yPercent is the center of the piece on the screen (0,0 = top left)
+ * Layer     back = behind the big word, mid = between the word and the subject, front = in front of everything (default)
+ * Pictures  the names you can use are in src/data/drawn.ts. Add your own pictures in src/data/pieces.ts
  */
 export const TITLE = 'ทำคลิปกระดาษเองได้ใน 3 ขั้น';
 
 const BOARD: SceneConfig[] = [
-  // ------------------------------------------------------------------ 1. เปิดเรื่อง: เห็นหัวข้อตั้งแต่เฟรมแรก
+  // ------------------------------------------------------------------ 1. Opening: the topic is on screen from the first frame
   {
     id: 's01_hook',
     voiceover: 'คลิปกระดาษแบบนี้ ทำเองได้ใน 3 ขั้น',
@@ -21,7 +21,7 @@ const BOARD: SceneConfig[] = [
     subtitleTop: 'ใคร ๆ ก็ทำได้',
     heroWord: 'คลิปกระดาษ',
     heroWordYPercent: 26,
-    heroWordDelay: -14, // ติดลบ = อ่านได้ตั้งแต่เฟรมแรก ใช้เป็นภาพปกได้
+    heroWordDelay: -14, // negative = readable from the first frame, so it also works as a cover
     subtitleBottom: 'ทำเองใน 3 ขั้น',
     subtitleBottomDelay: 14,
     camera: { scaleFrom: 1.0, scaleTo: 1.07, panXFrom: 14, panXTo: -14, panYFrom: 6, panYTo: -10 },
@@ -48,7 +48,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'WHIP_PAN_LEFT',
   },
 
-  // ------------------------------------------------------------------ 2. ข้อที่ 1
+  // ------------------------------------------------------------------ 2. Step 1
   {
     id: 's02_story',
     voiceover: 'หนึ่ง คิดเรื่อง เปิดให้สะดุด เล่าทีละข้อ แล้วชวนคุย',
@@ -83,7 +83,7 @@ const BOARD: SceneConfig[] = [
     transitionFrames: 10,
   },
 
-  // ------------------------------------------------------------------ 3. ข้อที่ 2
+  // ------------------------------------------------------------------ 3. Step 2
   {
     id: 's03_pictures',
     voiceover: 'สอง เลือกภาพ ใช้รูปที่ถ่ายเอง หรือชิ้นกระดาษในคลัง',
@@ -117,7 +117,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'SMASH_CUT',
   },
 
-  // ------------------------------------------------------------------ 4. แฟลชหนึ่งจังหวะ: เพลงหยุดกึก
+  // ------------------------------------------------------------------ 4. One-beat flash: the music stops dead
   {
     id: 's04_flash',
     voiceover: 'ฉับ!',
@@ -138,7 +138,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'SMASH_CUT',
   },
 
-  // ------------------------------------------------------------------ 5. ข้อที่ 3
+  // ------------------------------------------------------------------ 5. Step 3
   {
     id: 's05_render',
     voiceover: 'สาม กดเรนเดอร์ ได้ไฟล์วิดีโอพร้อมโพสต์',
@@ -175,7 +175,7 @@ const BOARD: SceneConfig[] = [
     transitionFrames: 8,
   },
 
-  // ------------------------------------------------------------------ 6. สรุปบนหน้าหนังสือพิมพ์ มองจากด้านบน
+  // ------------------------------------------------------------------ 6. Summary on a newspaper page, seen from above
   {
     id: 's06_news',
     voiceover: 'สรุปสั้น ๆ คิดเรื่อง เลือกภาพ แล้วกดเรนเดอร์',
@@ -211,7 +211,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'WHIP_PAN_RIGHT',
   },
 
-  // ------------------------------------------------------------------ 7. ชวนทำต่อ
+  // ------------------------------------------------------------------ 7. Call to action
   {
     id: 's07_cta',
     voiceover: 'อยากเล่าเรื่องอะไร คอมเมนต์บอกกันได้เลย',
@@ -253,7 +253,7 @@ export const AUDIO: AudioConfig = {
   muteOnFlash: true,
 };
 
-/** ข้อความในกรอบ BEFORE / AFTER (npm run render:workspace) คอมเมนต์นี้แต่งขึ้น ถ้าใช้คอมเมนต์จริงให้ขอเจ้าของก่อน */
+/** Text in the BEFORE / AFTER frame (npm run render:workspace). The comment is made up. Before you use a real one, ask the person who wrote it */
 export const WRAPPER_CONFIG: WrapperConfig = {
   mode: 'NONE',
   backdropSrc: 'assets/wrapper_backdrop.webp',
@@ -264,7 +264,8 @@ export const WRAPPER_CONFIG: WrapperConfig = {
   promptText: 'ทำคลิปสอน 3 ขั้น\nทำคลิปกระดาษเอง\nสไตล์ตัดแปะ',
   checklist: [`ตัดต่อ ${BOARD.length} ฉาก`, 'ภาพซ้อน 5 ชั้น', 'เสียงประกอบ'],
   badgeText: 'คำสั่งงาน',
+  labels: { sketch: 'ภาพร่าง', camera: 'กล้อง', layers: 'ตัดภาพ · ซ้อนชั้น', text: 'ตัวหนังสือ', pictures: 'ภาพตัดแปะ', sound: 'เสียง' },
 };
 
-/** สตอรีบอร์ดพร้อมคิวเสียงที่คำนวณจากเหตุการณ์ในแต่ละฉาก */
+/** The storyboard with its sound cues, worked out from what happens in each scene */
 export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from));

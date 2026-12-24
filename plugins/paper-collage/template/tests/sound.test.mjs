@@ -1,4 +1,4 @@
-// เสียง: จุดที่ดังที่สุดต้องตรงกับกลางทรานซิชัน ไม่แตก และเสียงคลอวนซ้ำได้ไม่มีรอยต่อ
+// Sound: the loudest point has to fall in the middle of the transition, nothing may clip, and background sound has to loop without a seam
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const { items, totalFrames } = line;
 
 const wav = (src) => {
   const b = readFileSync(path.join(ROOT, 'public', src));
-  const convert = `${src} ต้องเป็น WAV 48 kHz 16 บิต สเตอริโอ แปลงด้วย: npx remotion ffmpeg -i public/${src} -ar 48000 -ac 2 -c:a pcm_s16le public/${src.replace(/\.\w+$/, '')}_48k.wav แล้วแก้ชื่อไฟล์ใน AUDIO`;
+  const convert = `${src} must be a 48 kHz WAV, 16-bit stereo. Convert it with: npx remotion ffmpeg -i public/${src} -ar 48000 -ac 2 -c:a pcm_s16le public/${src.replace(/\.\w+$/, '')}_48k.wav , then change the file name in AUDIO`;
   assert.equal(b.toString('latin1', 0, 4), 'RIFF', convert);
   const [rate, channels] = [48000, 2];
   let at = 12;
@@ -35,7 +35,7 @@ const wav = (src) => {
   }
 };
 
-/** เวลาที่พลังงานเฉลี่ย 40ms สูงสุด */
+/** The moment with the highest average energy over 40ms */
 const loudestAt = ({ mono, rate }) => {
   const w = Math.round(rate * 0.04);
   let best = 0;
@@ -50,18 +50,18 @@ const loudestAt = ({ mono, rate }) => {
 
 const used = [...new Set([AUDIO.bedSrc, AUDIO.musicSrc, AUDIO.voiceSrc, ...SCENES.flatMap((s) => (s.sfx ?? []).map((c) => c.src))])].filter(Boolean);
 
-test('ไฟล์เสียงทุกไฟล์เป็น 48kHz ไม่เงียบ และไม่แตก', () => {
+test('every sound file is 48kHz, isn\'t silent and doesn\'t clip', () => {
   for (const src of used) {
     const a = wav(src);
     const peak = a.raw.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32768;
-    // เพลงกับเสียงพากย์ของผู้ใช้มักดังเต็มระดับมาแล้ว ดูว่าแตกไหมตอนผสมรวม
+    // Music and voice files that people bring are often at full level already. Whether they clip is checked in the mix
     const most = [AUDIO.musicSrc, AUDIO.voiceSrc].includes(src) ? 1 : 0.96;
     assert.ok(peak > 0.05 && peak <= most, `${src} peak ${peak.toFixed(3)}`);
   }
 });
 
-test('เสียงทรานซิชันดังสุดตรงกลางรอยตัด (คลาดได้ไม่เกิน 2 เฟรม)', () => {
-  // จุดเริ่มเสียง -> กลางทรานซิชัน: whip 3 + 3.5, zoom 5 + 4, ดอกไม้ 2 + 5 (จุดตัดอยู่ตรงที่ดอกไม้บังเต็มจอ)
+test('transition sounds are loudest in the middle of the cut (within 2 frames)', () => {
+  // From the start of the sound to the middle of the transition: whip 3 + 3.5, zoom 5 + 4, flowers 2 + 5 (the cut is where the flowers cover the screen)
   assert.deepEqual(LOUD_SFX, {
     'sfx/whoosh_fast.wav': 6.5,
     'sfx/riser_whoosh.wav': 9,
@@ -70,20 +70,20 @@ test('เสียงทรานซิชันดังสุดตรงก�
   });
   for (const [src, frames] of Object.entries(LOUD_SFX)) {
     const got = loudestAt(wav(src)) * 24;
-    assert.ok(Math.abs(got - frames) <= 2, `${src} ดังสุดที่เฟรม ${got.toFixed(1)} ควรเป็น ${frames}`);
+    assert.ok(Math.abs(got - frames) <= 2, `${src} is loudest at frame ${got.toFixed(1)} and should be at ${frames}`);
   }
 });
 
-test('เสียงป๊อป ประทับ และคลิกดังทันทีที่ชิ้นลง (ภายใน 1 เฟรมครึ่ง)', () => {
+test('pop, stamp and click sounds hit as soon as the piece lands (within a frame and a half)', () => {
   for (const src of ['sfx/paper_pop.wav', 'sfx/thud_soft.wav', 'sfx/click_tick.wav']) {
     const at = loudestAt(wav(src));
-    assert.ok(at <= 1.5 / 24, `${src} ดังสุดที่ ${at.toFixed(3)}s`);
+    assert.ok(at <= 1.5 / 24, `${src} is loudest at ${at.toFixed(3)}s`);
   }
 });
 
-test('เสียงประทับยังได้ยินจากลำโพงมือถือ ซึ่งแทบไม่มีเสียงต่ำกว่า 400Hz', () => {
+test('the stamp sound can still be heard on a phone speaker, which has almost nothing below 400Hz', () => {
   const { mono, rate } = wav('sfx/thud_soft.wav');
-  // ตัดเสียงต่ำ 2 ชั้น แล้ววัดพลังงานเฉลี่ย 100ms แรก
+  // Filter out the low end twice, then measure the average energy of the first 100ms
   let y = mono;
   const k = 1 / (1 + (2 * Math.PI * 400) / rate);
   for (let pass = 0; pass < 2; pass++) {
@@ -94,24 +94,24 @@ test('เสียงประทับยังได้ยินจากล�
   const n = Math.round(rate * 0.1);
   const rms = Math.sqrt(y.slice(0, n).reduce((s, v) => s + v * v, 0) / n);
   const dB = 20 * Math.log10(rms);
-  assert.ok(dB >= -21, `เหลือ ${dB.toFixed(1)} dBFS เมื่อฟังจากลำโพงมือถือ`);
+  assert.ok(dB >= -21, `only ${dB.toFixed(1)} dBFS is left on a phone speaker`);
 });
 
-test('เสียงคลอและเพลงที่ต้องวนซ้ำ ต่อกันแล้วไม่มีรอยกระโดด', () => {
+test('background sound and music that loop have no jump where they join', () => {
   const loops = [AUDIO.bedSrc, AUDIO.musicSrc].filter(Boolean).filter((src) => wav(src).seconds < totalFrames / 24);
   for (const src of new Set([...loops, AUDIO.bedSrc])) {
     const { mono, rate } = wav(src);
-    // เทียบก้าวตรงรอยต่อกับก้าวใน 0.1 วินาทีรอบ ๆ ถ้าต่อเนื่องกันจะไม่โดดกว่าเนื้อเสียงแถวนั้น
+    // Compares the step at the seam with the steps in the 0.1 seconds around it. If the sound carries on, it is no bigger than the ones nearby
     const n = Math.round(rate * 0.1);
     const around = [...mono.slice(-n), ...mono.slice(0, n)];
     let step = 0;
     for (let i = 1; i < around.length; i++) if (i !== n) step = Math.max(step, Math.abs(around[i] - around[i - 1]));
-    assert.ok(Math.abs(around[n] - around[n - 1]) <= step * 1.01, `${src} รอยต่อของลูปกระโดด`);
+    assert.ok(Math.abs(around[n] - around[n - 1]) <= step * 1.01, `${src} jumps where the loop joins`);
   }
 });
 
 const LIMIT = 10 ** (-1.2 / 20);
-/** ผสมเสียงทั้งคลิปแบบเดียวกับตอนเรนเดอร์ คืนยอดคลื่น และระดับของเพลงหรือเสียงพากย์ที่จะทำให้ไม่แตก */
+/** Mixes the sound of the whole clip the way the render does. Returns the peak, and the level of the music or voice at which nothing clips */
 const mixDown = (audio, read = wav, { items, totalFrames } = line) => {
   const perFrame = 48000 / 24;
   const empty = () => [0, 1].map(() => new Float32Array(totalFrames * perFrame));
@@ -144,19 +144,19 @@ const mixDown = (audio, read = wav, { items, totalFrames } = line) => {
   return { dB: 20 * Math.log10(peak), where, name: main === 'voice' ? 'voiceVolume' : 'musicVolume', value: Math.floor(now * keep * 100) / 100 };
 };
 const howToFix = ({ dB, where, name, value }) =>
-  `ยอด ${dB.toFixed(2)} dBFS ที่เฟรม ${where.toFixed(0)} ${value > 0 ? `ตั้ง AUDIO.${name} เป็น ${value}` : 'เลื่อน delay ไม่ให้เสียงใหญ่ลงพร้อมกัน'}`;
+  `peaks at ${dB.toFixed(2)} dBFS at frame ${where.toFixed(0)}. ${value > 0 ? `Set AUDIO.${name} to ${value}` : 'Move a delay so the loud sounds don\'t land together'}`;
 
-test('ผสมเสียงทั้งคลิป รวมเพลงและเสียงพากย์ แล้วยอดคลื่นไม่เกิน -1.2 dBFS (เผื่อการบีบอัด) เสียงจึงไม่แตก', () => {
+test('with music and voice mixed in, the clip never peaks above -1.2 dBFS (room for compression), so nothing clips', () => {
   const mix = mixDown(AUDIO);
   assert.ok(mix.dB <= -1.2, howToFix(mix));
 });
 
-test('เพลงหรือเสียงพากย์ที่ดังเต็มระดับ: จับได้ และระดับที่แนะนำใช้แล้วไม่แตก', () => {
+test('music or a voice at full level is caught, and at the suggested level nothing clips', () => {
   const full = { raw: Int16Array.from({ length: 48000 * 2 * 20 }, (_, i) => 32767 * Math.sin((i >> 1) / 20)) };
   const read = (src) => (src.startsWith('test/') ? full : wav(src));
-  // เส้นเวลาของการทดสอบเอง ผลจึงไม่เปลี่ยนตามสตอรีบอร์ดของแต่ละคลิป
+  // The test has its own timeline, so the result doesn't depend on the storyboard of a clip
   const camera = { scaleFrom: 1, scaleTo: 1.05 };
-  const board = ['WHIP_PAN_LEFT', 'ZOOM_PUSH', 'SMASH_CUT'].map((transitionOut, i) => ({ id: `t${i}`, voiceover: '', camera, bgSrc: '', beats: 4, subtitleBottom: 'ป้าย', transitionOut }));
+  const board = ['WHIP_PAN_LEFT', 'ZOOM_PUSH', 'SMASH_CUT'].map((transitionOut, i) => ({ id: `t${i}`, voiceover: '', camera, bgSrc: '', beats: 4, subtitleBottom: 'label', transitionOut }));
   const own = computeTimeline(board);
   const fixed = { ...own, items: own.items.map((it) => ({ ...it, scene: withSfx(it.scene, it.from) })) };
   for (const [audio, name] of [
@@ -169,7 +169,7 @@ test('เพลงหรือเสียงพากย์ที่ดัง�
   }
 });
 
-test('เสียงพากย์เล่นที่ระดับ voiceVolume (ไม่ใส่ = เต็ม)', () => {
+test('the voiceover plays at voiceVolume (left out = full level)', () => {
   const volumeOf = (more) => {
     const { children } = SoundTrack({ items: [], audio: { ...AUDIO, voiceSrc: 'https://example.com/voice.wav', ...more } }).props;
     return children.flat().find((c) => c?.props?.src?.endsWith('voice.wav')).props.volume;
@@ -178,7 +178,7 @@ test('เสียงพากย์เล่นที่ระดับ voiceVo
   assert.equal(volumeOf({}) ?? 1, 1);
 });
 
-test('ใส่เสียงพากย์แล้วเสียงเอฟเฟกต์เบาลงครึ่งหนึ่ง ไม่กลบคำพูด', () => {
+test('with a voiceover, sound effects drop to half and don\'t drown the speech', () => {
   const cue = { src: 'https://example.com/pop.wav', atFrame: 0, volume: 0.6 };
   const line = [{ scene: { id: 'a', sfx: [cue] }, from: 0, durationInFrames: 24 }];
   const levelOf = (voiceSrc) => {
@@ -189,17 +189,17 @@ test('ใส่เสียงพากย์แล้วเสียงเอ�
   assert.equal(levelOf('https://example.com/voice.wav'), 0.3);
 });
 
-test('ใส่เสียงพากย์แล้วเพลงลดเหลือ -18dB และจบคลิปแล้วเพลงเงียบ', () => {
+test('with a voiceover, the music drops to -18dB, and it is silent when the clip ends', () => {
   const alone = { ...AUDIO, voiceSrc: undefined };
   const levels = Array.from({ length: totalFrames }, (_, f) => musicVolumeAt(f, items, alone));
-  const calm = levels.indexOf(Math.max(...levels)); // เฟรมที่ไม่มีเสียงใหญ่อยู่ใกล้
+  const calm = levels.indexOf(Math.max(...levels)); // a frame with no big sound nearby
   assert.equal(levels[calm], AUDIO.musicVolume);
   const spoken = 20 * Math.log10(musicVolumeAt(calm, items, { ...AUDIO, voiceSrc: 'sfx/voice.wav' }));
   assert.ok(Math.abs(spoken + 18) < 0.05, `${spoken} dB`);
   assert.equal(musicVolumeAt(totalFrames, items, alone), 0);
 });
 
-test('muteOnFlash: เพลงหยุดในฉากแฟลช แล้วกลับมาในฉากถัดไป', () => {
+test('muteOnFlash: the music stops in a flash scene and comes back in the next one', () => {
   const camera = { scaleFrom: 1, scaleTo: 1 };
   const scene = (id, more) => ({ id, voiceover: '', camera, bgSrc: '', beats: 4, transitionOut: 'SMASH_CUT', ...more });
   const { items: line } = computeTimeline([scene('a'), scene('b', { isFlashBeat: true, beats: 1 }), scene('c')]);
@@ -210,14 +210,14 @@ test('muteOnFlash: เพลงหยุดในฉากแฟลช แล้
   assert.ok(musicVolumeAt(line[2].from + 20, line, { ...audio, muteOnFlash: true }) > 0);
 });
 
-test('หลายชิ้นลงพร้อมกันได้เสียงเดียว ไม่ซ้อนจนเสียงแตก', () => {
+test('several pieces landing together make one sound, so copies don\'t stack up and clip', () => {
   const pop = (id, entry, more) => ({ id, src: `assets/${id}.webp`, xPercent: 50, yPercent: 50, widthPercent: 20, rotateDeg: 0, delayFrames: 8, entry, ...more });
   const scene = { id: 'x', voiceover: '', camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', durationSec: 2.5, transitionOut: 'SMASH_CUT', sfx: [],
-    props: [pop('a', 'STAMP'), pop('b', 'STAMP'), pop('c', 'SNAP_POP', { sound: true }), pop('d', 'SNAP_POP', { sound: true })], subtitleBottom: 'ป้าย', subtitleBottomDelay: 8 };
+    props: [pop('a', 'STAMP'), pop('b', 'STAMP'), pop('c', 'SNAP_POP', { sound: true }), pop('d', 'SNAP_POP', { sound: true })], subtitleBottom: 'label', subtitleBottomDelay: 8 };
   const cues = withSfx(scene, 0).sfx.map((c) => `${c.src}@${c.atFrame}`);
   assert.deepEqual(cues, [...new Set(cues)]);
   assert.equal(cues.filter((c) => c.startsWith('sfx/thud_soft')).length, 1);
-  // เสียงเดียวกันในเฟรมเดียวกัน เก็บระดับที่ดังกว่า
+  // The same sound on the same frame: the louder level is kept
   const [thud] = withSfx({ ...scene, isFlashBeat: true, fgSrc: 'assets/cup.webp', fgEntry: 'STAMP', fgDelay: 8 }, 0).sfx.filter((c) => c.src === 'sfx/thud_soft.wav');
   assert.equal(thud.volume, 0.65);
 });

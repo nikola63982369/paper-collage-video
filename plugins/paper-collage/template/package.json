@@ -2,7 +2,7 @@
   "name": "my-paper-collage",
   "version": "1.0.0",
   "private": true,
-  "description": "คลิปแนวตั้ง 9:16 สไตล์กระดาษตัดแปะ 2.5D (Remotion + React + TypeScript) สร้างจากเทมเพลต paper-collage",
+  "description": "Vertical 9:16 paper-collage video, 2.5D (Remotion + React + TypeScript), made from the paper-collage template",
   "engines": {
     "node": ">=22"
   },

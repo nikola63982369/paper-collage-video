@@ -1,10 +1,10 @@
-"""สร้างเพลงและเสียงประกอบทั้งหมดของคลิปด้วย numpy (ไม่มีเสียงของคนอื่น ใช้ได้เสรี)
+"""Makes all the music and sounds of the clip with numpy (nothing recorded by anyone else, free to use)
 
-ใช้: python scripts/make_sfx.py            -> เขียนลง public/sfx/
-ต้องมีแค่ numpy รันกี่ครั้งก็ได้ไฟล์เดิมทุกไบต์ (ตั้ง seed ไว้)
+Usage: python scripts/make_sfx.py            -> writes to public/sfx/
+Needs only numpy. Every run gives the same files, byte for byte (the seed is fixed)
 
-อยากได้เพลงอื่น: แก้ทำนองใน music_bed() หรือวางไฟล์ WAV 48kHz ของคุณที่ public/sfx/ แล้วแก้ AUDIO.musicSrc
-ใน src/data/storyboard.ts ถ้าเพลงไม่ใช่ 96 BPM ให้แก้ beatFrames ใน src/config/theme.ts ด้วย
+For other music, edit the melody in music_bed(), or put your own 48kHz WAV file in public/sfx/ and change AUDIO.musicSrc
+in src/data/storyboard.ts. If the music isn't at 96 BPM, change beatFrames in src/config/theme.ts too
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def seconds(n: float) -> int:
 
 
 def limit(audio: np.ndarray, ceiling: float) -> np.ndarray:
-    """กดเฉพาะยอดที่เกินเพดาน โดยลดเสียงลงล่วงหน้าอย่างนุ่ม ๆ เสียงรวมจึงดังขึ้นได้โดยไม่แตก"""
+    """Holds down only the peaks above the ceiling, by lowering the level gently just before them. The mix can then be louder without clipping"""
     need = np.minimum(1, ceiling / np.maximum(np.abs(audio).max(axis=1), 1e-9))
     size = seconds(0.05) | 1
     pad = np.pad(need, size // 2, constant_values=1)
@@ -34,7 +34,7 @@ def limit(audio: np.ndarray, ceiling: float) -> np.ndarray:
 
 
 def save(name: str, audio: np.ndarray, peak: float) -> None:
-    """ปรับยอดคลื่นให้ได้ระดับที่กำหนด แล้วเขียนเป็น WAV 16 บิต สเตอริโอ"""
+    """Sets the peak to the given level, then writes a 16-bit stereo WAV"""
     if audio.ndim == 1:
         audio = np.stack([audio, audio], axis=1)
     audio = audio / np.abs(audio).max() * peak
@@ -48,7 +48,7 @@ def save(name: str, audio: np.ndarray, peak: float) -> None:
 
 
 def swept_noise(length: float, centre, width: float, seed: int) -> np.ndarray:
-    """เสียงลม: noise ที่กรองให้เหลือย่านความถี่รอบ centre(t) ซึ่งเลื่อนไปตามเวลา"""
+    """Wind: noise filtered down to the band around centre(t), which moves over time"""
     n, size, hop = seconds(length), 1024, 256
     noise = np.random.default_rng(seed).standard_normal(n + 2 * size)
     window = np.hanning(size + 1)[:-1]
@@ -64,7 +64,7 @@ def swept_noise(length: float, centre, width: float, seed: int) -> np.ndarray:
 
 
 def curve(length: float, points: list[tuple[float, float]]) -> np.ndarray:
-    """เส้นความดังจากจุด (วินาที, ระดับ) โค้งนุ่มระหว่างจุด"""
+    """A volume curve through points (second, level), with soft bends"""
     t = np.arange(seconds(length)) / SR
     xs, ys = zip(*points)
     k = np.clip(np.searchsorted(xs, t, side="right") - 1, 0, len(xs) - 2)
@@ -75,12 +75,12 @@ def curve(length: float, points: list[tuple[float, float]]) -> np.ndarray:
 
 
 def stereo(audio: np.ndarray, pan) -> np.ndarray:
-    """pan: -1 ซ้าย ถึง 1 ขวา เป็นตัวเลขหรือเส้นตามเวลาก็ได้"""
+    """pan: -1 left to 1 right, either a number or a curve over time"""
     angle = (np.asarray(pan) + 1) * np.pi / 4
     return np.stack([audio * np.cos(angle), audio * np.sin(angle)], axis=1) * np.sqrt(2)
 
 
-# ------------------------------------------------------------------ เสียงประกอบ
+# ------------------------------------------------------------------ Sound effects
 def whoosh_fast() -> None:
     length, mid = 0.52, 6.5 / FPS
     air = swept_noise(length, lambda t: 420 * 2 ** (2.9 * np.exp(-(((t * length - mid) / 0.13) ** 2))), 0.62, 11)
@@ -107,7 +107,7 @@ def paper_rustle() -> None:
     n = seconds(length)
     rng = np.random.default_rng(31)
     grains = np.zeros(n)
-    for _ in range(150):  # กระดาษยับหลาย ๆ แผ่นเสียดกัน
+    for _ in range(150):  # many crumpled sheets of paper rubbing together
         at = int(np.clip(rng.normal(mid, 0.12), 0, length - 0.03) * SR)
         size = int(rng.uniform(0.002, 0.018) * SR)
         burst = rng.standard_normal(size) * np.exp(-np.arange(size) / (size * 0.28)) * rng.uniform(0.2, 1)
@@ -144,7 +144,7 @@ def click_tick() -> None:
 
 
 def vintage_film_loop() -> None:
-    """เสียงเครื่องฉายหนังเก่า ยาว 4 วินาที วนซ้ำได้: ทุกอย่างคำนวณแบบวงกลม จึงไม่มีรอยต่อ"""
+    """The sound of an old film projector, 4 seconds long, made to loop: everything is computed in a circle, so there is no seam"""
     n = seconds(4.0)
     rng = np.random.default_rng(61)
     f = np.fft.rfftfreq(n, 1 / SR)
@@ -153,7 +153,7 @@ def vintage_film_loop() -> None:
     hiss /= hiss.std()
     ticks = np.zeros(n)
     k = np.arange(seconds(0.02)) / SR
-    for i in range(48):  # ฟันเฟืองดึงฟิล์ม 12 ครั้งต่อวินาที
+    for i in range(48):  # the sprocket pulls the film 12 times a second
         shot = np.sin(2 * np.pi * rng.uniform(900, 1250) * k) * np.exp(-k / 0.004) * rng.uniform(0.6, 1)
         ticks[(np.arange(len(k)) + int(i * n / 48 + rng.integers(0, 90))) % n] += shot
     dust = np.zeros(n)
@@ -163,7 +163,7 @@ def vintage_film_loop() -> None:
     save("vintage_film_loop", (hiss * 0.10 + ticks * 0.42 + dust * 0.5).T, 0.72)
 
 
-# ------------------------------------------------------------------ เพลงคลอ 96 BPM (1 จังหวะ = 15 เฟรม)
+# ------------------------------------------------------------------ Background music at 96 BPM (1 beat = 15 frames)
 BEAT = 60 / 96
 NOTE = {n: 440 * 2 ** ((i - 9) / 12) for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 
@@ -173,7 +173,7 @@ def hz(name: str) -> float:
 
 
 class Mix:
-    """วางเสียงซ้อนกันบนเส้นเวลา loop=True: หางเสียงที่เลยท้ายวนกลับไปต้น เพลงจึงต่อกันไม่มีรอย"""
+    """Layers sounds on a timeline. loop=True: a tail that runs past the end wraps around to the start, so the music repeats without a seam"""
 
     def __init__(self, length: float, loop: bool = False) -> None:
         self.dry = np.zeros((seconds(length), 2))
@@ -192,7 +192,7 @@ class Mix:
         self.wet[where] += part * send
 
     def render(self) -> np.ndarray:
-        """ห้องเล็ก ๆ ให้เครื่องดนตรีอยู่ที่เดียวกัน"""
+        """A small room, so the instruments sound as if they were in the same place"""
         rng = np.random.default_rng(71)
         n = seconds(0.9)
         t = np.arange(n) / SR
@@ -205,7 +205,7 @@ class Mix:
 
 
 def save_music(name: str, mix: Mix) -> None:
-    """บีบยอดคลื่นนุ่ม ๆ ให้ดังสม่ำเสมอเมื่อฟังจากลำโพงมือถือ แล้วมนปลายแหลมแบบแผ่นเสียงเก่า"""
+    """Softly compresses the peaks so the level stays even on a phone speaker, then rounds off the highs like an old record"""
     audio = mix.render()
     audio = np.tanh(audio / np.abs(audio).max() * 2.6)
     f = np.fft.rfftfreq(len(audio), 1 / SR)[:, None]
@@ -216,7 +216,7 @@ def save_music(name: str, mix: Mix) -> None:
 
 
 def ranat(f: float, length: float = 0.55) -> np.ndarray:
-    """ระนาด: ไม้ตีดังเป๊าะ เสียงสั้น โอเวอร์โทนห่างแบบแท่งไม้"""
+    """Ranat (Thai xylophone): a sharp knock from the mallet, a short note, and the wide overtones of a wooden bar"""
     t = np.arange(seconds(length)) / SR
     tone = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / d) for r, a, d in ((1, 1, 0.16), (3.93, 0.34, 0.045), (9.2, 0.12, 0.014)) if f * r < 20_000)
     knock = np.random.default_rng(int(f)).standard_normal(len(t)) * np.exp(-t / 0.0025) * 0.12
@@ -224,7 +224,7 @@ def ranat(f: float, length: float = 0.55) -> np.ndarray:
 
 
 def khim(f: float, length: float = 1.4) -> np.ndarray:
-    """ขิม: สายโลหะตีด้วยไม้ เสียงใส หางยาว"""
+    """Khim (Thai hammered dulcimer): metal strings struck with sticks, bright, with a long tail"""
     t = np.arange(seconds(length)) / SR
     out = np.zeros_like(t)
     for detune in (-0.0011, 0.0009):
@@ -242,7 +242,7 @@ def bass(f: float, length: float = 0.55) -> np.ndarray:
 
 
 def ching(is_open: bool) -> np.ndarray:
-    """ฉิ่ง: เปิดกังวาน (ฉิ่ง) กับปิดสั้น (ฉับ)"""
+    """Ching (small Thai cymbals): the ringing open stroke (ching) and the short closed one (chap)"""
     t = np.arange(seconds(1.1 if is_open else 0.12)) / SR
     decay = 0.36 if is_open else 0.022
     return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / (decay * d)) for f, a, d in ((3180, 1, 1), (3202, 0.8, 0.9), (6120, 0.5, 0.5), (8950, 0.3, 0.3)))
@@ -262,12 +262,12 @@ def shaker(accent: bool) -> np.ndarray:
 
 
 def music_bed() -> None:
-    """เพลงคลอ 8 ห้อง (20 วินาที) แต่งใหม่ บันไดเสียงห้าโน้ต วนต่อกันได้สนิท คลิปจะยาวเท่าไรก็ได้"""
+    """Background music, 8 bars (20 seconds). A new melody on a five-note scale that loops without a seam, for clips of any length"""
     mix = Mix(8 * 4 * BEAT, loop=True)
     kick, tom, snap = drum(52, 128, 0.10, 0.05, 1), drum(118, 210, 0.085, 0.10, 2), drum(240, 420, 0.03, 0.55, 3)
     open_, closed = ching(True), ching(False)
     chords = [("G2", "D4 G4 B4"), ("E2", "B3 E4 G4"), ("C3", "E4 G4 C5"), ("D3", "D4 A4 D5")] * 2
-    # ทำนองระนาด: (ตำแหน่งในห้องเป็นเขบ็ตสองชั้น 0-15, โน้ต)
+    # Ranat melody: (position in the bar in sixteenth notes 0-15, note)
     riff = [
         [(0, "B4"), (3, "D5"), (4, "E5"), (6, "D5"), (8, "G5"), (10, "E5"), (12, "D5"), (14, "B4")],
         [(0, "E5"), (2, "G5"), (3, "E5"), (6, "D5"), (8, "B4"), (11, "D5"), (12, "E5")],
@@ -294,7 +294,7 @@ def music_bed() -> None:
             mix.add(sound, t0 + s * step, level, 0.08, 0.12)
         for s in range(0, 16, 2):
             mix.add(shaker(s % 4 == 2), t0 + s * step, 0.42, 0.5, 0.05)
-        for beat in range(4):  # ฉิ่ง - ฉับ
+        for beat in range(4):  # ching - chap
             mix.add(closed if beat % 2 else open_, t0 + beat * BEAT, 0.050 if beat % 2 else 0.042, 0.3, 0.4)
     save_music("music_bed", mix)
 

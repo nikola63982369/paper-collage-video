@@ -1,4 +1,4 @@
-// ค่าตั้งเรนเดอร์: ไฟล์ที่ได้ต้องเล่นบนมือถือได้ และทุกการเรนเดอร์ต้องตรวจไฟล์ต่อ (ตัวตรวจไฟล์เองทดสอบใน tests/kit/)
+// Render settings: the file has to play on phones, and every render has to check its file afterward (the file check itself is tested in tests/kit/)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,41 +7,41 @@ import { test } from 'node:test';
 import { LIMITS } from '../scripts/check_video.mjs';
 import { ROOT, loadTs } from '../scripts/load_ts.mjs';
 
-// ใช้ require ให้ได้ชุดค่าตั้งเดียวกับที่ remotion.config.ts เขียนลงไป (ตัว import เป็นคนละชุด)
+// require gives the same settings object that remotion.config.ts writes to (import gives another one)
 const require = createRequire(import.meta.url);
 const { BrowserSafeApis } = require('@remotion/renderer/client');
 const { ConfigInternals } = require('@remotion/cli/config');
 const { THEME } = await loadTs('src/config/theme.ts');
 const { fps } = THEME.timing;
 
-test('ค่าตั้งเรนเดอร์จำกัดบิตเรตและระยะคีย์เฟรมไว้ในเกณฑ์ที่มือถือเล่นได้', async () => {
+test('the render settings keep bitrate and keyframe distance within what phones can play', async () => {
   await loadTs('remotion.config.ts');
   const setting = (option) => BrowserSafeApis.options[option].getValue({ commandLine: {} }).value;
   const command = (...args) => ConfigInternals.getFfmpegOverrideFunction()({ type: 'pre-stitcher', args });
   const h264 = command('-c:v', 'libx264', '-crf', '18', 'out.mp4');
   const mbps = (flag) => (h264.includes(flag) ? parseFloat(h264[h264.indexOf(flag) + 1]) : Infinity);
-  assert.equal(h264.at(-1), 'out.mp4', 'ชื่อไฟล์ต้องอยู่ท้ายคำสั่ง');
-  assert.ok(mbps('-maxrate') <= LIMITS.steadyMbps, `เพดานบิตเรต ${mbps('-maxrate')}`);
-  assert.ok(mbps('-bufsize') <= LIMITS.burstMbit, `บัฟเฟอร์ ${mbps('-bufsize')}`);
-  // ใน 1 วินาทีใดๆ ไฟล์หนักได้มากสุดเท่ากับเพดานรวมกับบัฟเฟอร์
+  assert.equal(h264.at(-1), 'out.mp4', 'the file name has to stay at the end of the command');
+  assert.ok(mbps('-maxrate') <= LIMITS.steadyMbps, `bitrate cap ${mbps('-maxrate')}`);
+  assert.ok(mbps('-bufsize') <= LIMITS.burstMbit, `buffer ${mbps('-bufsize')}`);
+  // In any 1 second the file can hold at most the cap plus the buffer
   assert.ok(mbps('-maxrate') + mbps('-bufsize') <= LIMITS.peakMbps);
-  assert.ok((setting('gopSizeOption') ?? Infinity) / fps <= LIMITS.keyframeGapSec, `คีย์เฟรมทุก ${setting('gopSizeOption')} เฟรม`);
+  assert.ok((setting('gopSizeOption') ?? Infinity) / fps <= LIMITS.keyframeGapSec, `a keyframe every ${setting('gopSizeOption')} frames`);
 
-  // VP8, VP9 และ AV1 ไม่รับเพดานแบบนี้ ถ้าตั้งไว้รวม ๆ จะเรนเดอร์ไม่ได้เลย
+  // VP8, VP9 and AV1 don't accept a cap like this. Set for all codecs, it would stop them from rendering at all
   assert.equal(setting('encodingMaxRateOption'), null);
   assert.equal(setting('encodingBufferSizeOption'), null);
   const vp9 = ['-c:v', 'libvpx-vp9', '-crf', '28', 'out.webm'];
   assert.deepEqual(command(...vp9), vp9);
   const chosen = ['-c:v', 'libx264', '-maxrate', '12M', '-bufsize', '18M', 'out.mp4'];
-  assert.deepEqual(command(...chosen), chosen, 'เพดานที่ผู้ใช้สั่งเองต้องไม่ถูกทับ');
+  assert.deepEqual(command(...chosen), chosen, 'a cap that the user asked for is not overwritten');
 });
 
-test('เรนเดอร์ทุกแบบตรวจไฟล์ต่อให้เอง และส่งตัวเลือกเพิ่มไปถึง Remotion ได้', () => {
+test('every kind of render checks its file afterward, and passes extra options on to Remotion', () => {
   const { scripts } = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const renders = Object.keys(scripts).filter((name) => scripts[name].startsWith('remotion render'));
   assert.deepEqual(renders, ['render', 'render:workspace']);
   for (const name of renders) {
-    // npm ต่อตัวเลือกเพิ่ม (npm run render -- --frames=0-47) ไว้ท้ายคำสั่ง คำสั่งจึงต้องจบที่ Remotion
+    // npm puts extra options (npm run render -- --frames=0-47) at the end of the command, so the command has to end with Remotion
     assert.doesNotMatch(scripts[name], /&|;|\|/, name);
     assert.equal(scripts[`post${name}`], `node scripts/check_video.mjs ${scripts[name].match(/out\/\S+\.mp4/)[0]}`);
   }

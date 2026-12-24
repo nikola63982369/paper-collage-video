@@ -1,9 +1,9 @@
-"""ทำภาพ 2 ภาพของกรอบ BEFORE / AFTER (โหมด AI_WORKSPACE)
+"""Makes the 2 pictures of the BEFORE / AFTER frame (mode AI_WORKSPACE)
 
-  before_sketch.webp     ภาพร่างดินสอของฉากแรก ทำจากเฟรมที่เรนเดอร์จริง
-  wrapper_backdrop.webp  ฉากหลังเบลอ ทำไว้ล่วงหน้าเพื่อไม่ต้องเบลอสดทุกเฟรม
+  before_sketch.webp     a pencil sketch of the first scene, made from a real rendered frame
+  wrapper_backdrop.webp  the blurred background, made ahead of time so it isn't blurred again on every frame
 
-ใช้ (ทำใหม่ทุกครั้งที่เปลี่ยนฉากแรก ต้องมี numpy กับ pillow):
+Usage (run it again whenever the first scene changes. It needs numpy and pillow):
   npx remotion still PaperCollageVideo out/frame.png --frame=44
   python scripts/make_wrapper_art.py out/frame.png
 """
@@ -23,12 +23,12 @@ def pencil_sketch(still: Path) -> Image.Image:
     grey = np.asarray(frame.filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32)
     rng = np.random.default_rng(7)
 
-    # เส้นดินสอ: ความต่างของภาพเบลอสองระดับ (เส้นหนักเฉพาะขอบจริง)
+    # Pencil lines: the difference between two levels of blur (heavy only on real edges)
     small = np.asarray(Image.fromarray(grey.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.4)), dtype=np.float32)
     large = np.asarray(Image.fromarray(grey.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5.0)), dtype=np.float32)
     lines = np.clip((large - small - 2.2) / 15.0, 0, 1)
 
-    # แรเงาเฉียงเฉพาะส่วนมืด
+    # Diagonal shading, only in the dark parts
     y, x = np.mgrid[0:1920, 0:1080]
     stroke = 0.5 + 0.5 * np.sin((x * 0.82 + y * 0.57) / 3.1 + rng.normal(0, 0.35, (1920, 1080)))
     tone = np.asarray(frame.filter(ImageFilter.GaussianBlur(9)), dtype=np.float32) / 255
@@ -41,7 +41,7 @@ def pencil_sketch(still: Path) -> Image.Image:
     graphite = np.array([58, 58, 64], dtype=np.float32)
     out = Image.fromarray(np.clip(paper * (1 - ink[..., None]) + graphite * ink[..., None], 0, 255).astype(np.uint8))
 
-    # โน้ตของผู้กำกับ: กรอบแบ่งสาม และลูกศรทิศเคลื่อนที่
+    # The director's notes: a grid of thirds, and an arrow for the direction of movement
     draw = ImageDraw.Draw(out, "RGBA")
     blue = (70, 120, 176, 90)
     for k in (1, 2):
@@ -62,7 +62,7 @@ def pencil_sketch(still: Path) -> Image.Image:
 
 
 def backdrop() -> Image.Image:
-    """ท้องฟ้ากลางคืน เมือง และไฟราว เบลอแล้วหรี่ ให้ตัวหนังสือในกรอบอ่านชัด"""
+    """A night sky, a city and strings of lights, blurred and dimmed so the text in the frame stays readable"""
     canvas = Image.open(ASSETS / "bg_night.webp").convert("RGB").resize((1080, 1920), Image.LANCZOS).convert("RGBA")
     for name, width, x, y in (
         ("city_night", 1900, -380, 1080),
@@ -77,13 +77,13 @@ def backdrop() -> Image.Image:
     a = np.asarray(soft, dtype=np.float32)
     y = np.linspace(0, 1, 1920)[:, None, None]
     a = a * (0.62 - 0.12 * np.abs(y - 0.5)) + np.array([10, 12, 20], dtype=np.float32) * 0.5
-    a += np.random.default_rng(3).normal(0, 1.4, a.shape)  # กันแถบสีเป็นขั้น
+    a += np.random.default_rng(3).normal(0, 1.4, a.shape)  # keeps the gradient from showing as bands
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8", errors="replace")  # Windows รุ่นเก่าพิมพ์ไทยไม่ได้แล้วโปรแกรมล้ม
+        stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing Thai would stop the program
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     pencil_sketch(Path(sys.argv[1])).resize((660, 1173), Image.LANCZOS).save(ASSETS / "before_sketch.webp", quality=86)

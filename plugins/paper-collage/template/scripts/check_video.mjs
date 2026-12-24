@@ -1,23 +1,23 @@
-// ตรวจไฟล์วิดีโอว่าเปิดดูบนมือถือได้จริง และคลิปของโปรเจกต์ไม่มีเฟรมที่วาดไม่เสร็จ (npm run render เรียกให้เองทุกครั้ง)
-//   node scripts/check_video.mjs                         ตรวจทุกไฟล์ใน out/
-//   node scripts/check_video.mjs คลิป.mp4                 ตรวจไฟล์ไหนก็ได้ ไม่ต้องเป็นไฟล์ของโปรเจกต์
-//   node scripts/check_video.mjs --fix คลิป.mp4           ถ้าไม่ผ่าน ทำไฟล์ใหม่ชื่อ คลิป_phone.mp4 (ไม่แตะไฟล์เดิม)
+// Checks that a video file really plays on phones, and that a clip from this project has no frame that wasn't fully painted (npm run render runs this every time)
+//   node scripts/check_video.mjs                         checks every file in out/
+//   node scripts/check_video.mjs clip.mp4                checks any file, from this project or from elsewhere
+//   node scripts/check_video.mjs --fix clip.mp4          if it fails, makes a new file named clip_phone.mp4 (the old one isn't touched)
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ffmpeg } from './ffmpeg.mjs';
 import { ROOT, isMain } from './root.mjs';
 
 export const LIMITS = {
-  steadyMbps: 8.4, // YouTube แนะนำภาพ 8 Mbps สำหรับ 1080p ที่ 24–30 fps บวกเสียงอีกเล็กน้อย
-  burstMbit: 12, // บัฟเฟอร์ใน remotion.config.ts ตัวเข้ารหัสใช้เกินเพดานได้เท่านี้รวมทั้งคลิป
-  peakMbps: 20, // มาตรฐาน Android บังคับให้มือถือถอดรหัส 1080p ได้ถึง 20 Mbps
-  keyframeGapSec: 2, // Apple แนะนำคีย์เฟรมทุก 2 วินาที
+  steadyMbps: 8.4, // YouTube recommends 8 Mbps of picture for 1080p at 24–30 fps, and sound adds a little
+  burstMbit: 12, // the buffer in remotion.config.ts: all that the encoder can go over the cap in the whole clip
+  peakMbps: 20, // the Android standard requires phones to decode 1080p at up to 20 Mbps
+  keyframeGapSec: 2, // Apple recommends a keyframe every 2 seconds
 };
 
-/** น้ำหนักเฉลี่ยสูงสุดของคลิปยาวเท่านี้ คลิปสั้นเฉลี่ยสูงกว่าได้ เพราะบัฟเฟอร์ก้อนเดียวกันเฉลี่ยลงบนเวลาน้อยกว่า */
+/** Highest average bitrate for a clip of this length. A short clip may average more, because the same buffer is spread over less time */
 export const averageLimit = (durationSec) => LIMITS.steadyMbps + LIMITS.burstMbit / durationSec;
 
-// ข้อมูลเปิดไฟล์ (moov) ต้องมาก่อนตัวภาพ (mdat) ไม่อย่างนั้นต้องโหลดครบทั้งไฟล์ก่อนจึงเริ่มเล่น
+// The index (moov) has to come before the picture (mdat). Otherwise the whole file has to download before it starts to play
 const moovComesFirst = (file) => {
   const size = statSync(file).size;
   const fd = openSync(file, 'r');
@@ -38,14 +38,14 @@ const moovComesFirst = (file) => {
   }
 };
 
-const CELLS = 18 * 32; // ย่อภาพเหลือ 18×32 ช่อง ช่องละ 60×60 พิกเซลของภาพ 1080×1920
+const CELLS = 18 * 32; // shrinks the picture to 18×32 cells, each one 60×60 pixels of a 1080×1920 picture
 
-// เบราว์เซอร์อาจถูกจับภาพก่อนวาดเสร็จ (เจอตอนใช้ Chrome ตัวเต็มเรนเดอร์หลายแท็บ) เฟรมนั้นจะเห็นพื้นเปล่าหลังทุกชั้น
-// นับเป็นเฟรมเสียเมื่อพื้นเปล่าโผล่เกิน 5% ของจอ และหายไปภายใน 4 เฟรม ฉากมืดที่ตั้งใจจะอยู่นานกว่านั้น
+// The browser can be captured before it has finished painting (seen when full Chrome rendered in several tabs). Such a frame shows the bare background behind all the layers
+// A frame counts as damaged when the bare background shows on more than 5% of the screen and is gone within 4 frames. A scene that is meant to be dark lasts longer
 const halfPaintedFrames = (file, grounds) => {
   const read = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file),
     '-vf', 'scale=18:32:flags=area', '-pix_fmt', 'rgb24', '-c:v', 'rawvideo', '-f', 'image2pipe', 'pipe:1']);
-  if (read.status !== 0) throw new Error(`อ่านภาพไม่ได้: ${file}\n${read.stderr}`);
+  if (read.status !== 0) throw new Error(`Can't read the picture: ${file}\n${read.stderr}`);
   const count = read.stdout.length / (CELLS * 3);
   const showsThrough = (frame, ground) => {
     const distance = (at, cell) => Math.max(...ground.map((c, k) => Math.abs(read.stdout[(at * CELLS + cell) * 3 + k] - c)));
@@ -62,17 +62,17 @@ const halfPaintedFrames = (file, grounds) => {
   return Array.from({ length: count }, (_, frame) => frame).filter((frame) => grounds.some((ground) => showsThrough(frame, ground)));
 };
 
-/** grounds = สีพื้นหลังสุดที่คลิปของโปรเจกต์ใช้ สีละ [แดง, เขียว, น้ำเงิน] ใช้หาเฟรมที่วาดไม่เสร็จ (คลิปจากที่อื่นไม่ต้องใส่) */
+/** grounds = the bottommost background colors of the project's clips, each as [red, green, blue], for finding frames that weren't fully painted (leave out for clips from elsewhere) */
 export const measure = (file, grounds = []) => {
-  if (!existsSync(file)) throw new Error(`ไม่พบไฟล์ ${file}`);
+  if (!existsSync(file)) throw new Error(`File not found: ${file}`);
   const probe = ffmpeg('ffprobe', ['-v', 'error',
     '-show_entries', 'stream=codec_type,codec_name,width,height,pix_fmt,nb_frames,color_transfer:format=duration:packet=codec_type,pts_time,size,flags',
     '-of', 'json', path.resolve(file)], { encoding: 'utf8' });
-  if (/moov atom not found|Invalid data found/.test(probe.stderr) && probe.status !== 0) throw new Error(`ไฟล์ไม่ครบ หรือไม่ใช่ไฟล์วิดีโอ: ${file} ให้โหลดหรือส่งออกใหม่`);
-  if (probe.status !== 0) throw new Error(`อ่านไฟล์ไม่ได้: ${file}\n${probe.stderr}`);
+  if (/moov atom not found|Invalid data found/.test(probe.stderr) && probe.status !== 0) throw new Error(`The file is incomplete, or it isn't a video: ${file}. Download or export it again`);
+  if (probe.status !== 0) throw new Error(`Can't read the file: ${file}\n${probe.stderr}`);
   const { streams, format, packets } = JSON.parse(probe.stdout);
   const video = streams.find((s) => s.codec_type === 'video');
-  if (!video) throw new Error(`ไม่มีภาพในไฟล์ ${file}`);
+  if (!video) throw new Error(`There is no picture in ${file}`);
   const duration = Number(format.duration);
   const timed = packets.map((p) => ({ at: Number(p.pts_time), bits: Number(p.size) * 8, key: p.codec_type === 'video' && p.flags.includes('K') }))
     .sort((a, b) => a.at - b.at);
@@ -98,7 +98,7 @@ export const measure = (file, grounds = []) => {
     peakMbps: peak / 1e6,
     keyframeGapSec: Math.max(...keys.slice(1).map((at, i) => at - keys[i])),
     halfPainted: grounds.length ? halfPaintedFrames(file, grounds) : [],
-    // หัวไฟล์บอกจำนวนเฟรมไว้ แต่เนื้อไฟล์มีไม่ถึง: โหลดหรือส่งออกไม่จบ
+    // The header gives a number of frames, but the file holds fewer: a download or an export that didn't finish
     incomplete: packets.filter((p) => p.codec_type === 'video').length < 0.98 * (Number(video.nb_frames) || 0),
     hdr: ['arib-std-b67', 'smpte2084'].includes(video.color_transfer),
   };
@@ -107,40 +107,40 @@ export const measure = (file, grounds = []) => {
 const show = (n) => String(Math.round(n * 10) / 10);
 
 export const playbackProblems = (v) => {
-  if (v.incomplete) return ['ไฟล์ไม่ครบ ภาพมีไม่ถึงความยาวที่บอกไว้ มักเกิดจากโหลดหรือส่งออกไม่จบ ให้โหลดหรือส่งออกใหม่'];
+  if (v.incomplete) return ['The file is incomplete. It holds less video than its header says, usually because a download or an export didn\'t finish. Download or export it again'];
   const found = [];
-  if (v.codec !== 'h264') found.push(`ภาพเข้ารหัสแบบ ${v.codec} ซึ่งมือถือบางเครื่องเปิดไม่ได้ ให้ใช้ --codec=h264`);
-  if (v.pixFmt !== 'yuv420p') found.push(`รูปแบบสี ${v.pixFmt} ซึ่งมือถือบางเครื่องเปิดไม่ได้ ให้ใช้ --pixel-format=yuv420p`);
-  if (Math.min(v.width, v.height) > 1080 || Math.max(v.width, v.height) > 1920) found.push(`ภาพ ${v.width}×${v.height} ใหญ่กว่า 1080×1920`);
-  if (!v.hasAudio) found.push('ไม่มีแทร็กเสียง');
-  if (!v.moovFirst) found.push('ข้อมูลเปิดไฟล์อยู่ท้ายไฟล์ ต้องโหลดครบก่อนจึงเริ่มเล่น');
+  if (v.codec !== 'h264') found.push(`The picture is encoded as ${v.codec}, which some phones can't play. Use --codec=h264`);
+  if (v.pixFmt !== 'yuv420p') found.push(`The pixel format is ${v.pixFmt}, which some phones can't play. Use --pixel-format=yuv420p`);
+  if (Math.min(v.width, v.height) > 1080 || Math.max(v.width, v.height) > 1920) found.push(`The picture is ${v.width}×${v.height}, larger than 1080×1920`);
+  if (!v.hasAudio) found.push('There is no sound track');
+  if (!v.moovFirst) found.push('The index is at the end of the file, so the whole file has to download before it starts to play');
   const average = averageLimit(v.durationSec);
-  if (v.averageMbps > average) found.push(`หนักเฉลี่ย ${show(v.averageMbps)} Mbps เกิน ${show(average)} Mbps จะค้างบนเน็ตมือถือ`);
-  if (v.peakMbps > LIMITS.peakMbps) found.push(`วินาทีที่หนักสุด ${show(v.peakMbps)} Mbps เกิน ${LIMITS.peakMbps} Mbps ที่มือถือรับได้แน่นอน`);
-  if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`คีย์เฟรมห่างกัน ${show(v.keyframeGapSec)} วินาที เกิน ${LIMITS.keyframeGapSec} วินาที เลื่อนหาตำแหน่งจะหน่วง`);
-  if (v.halfPainted.length) found.push(`เฟรม ${v.halfPainted.join(', ')} วาดไม่เสร็จ เห็นพื้นเปล่าแวบหนึ่ง ให้เรนเดอร์ใหม่ (ถ้าใช้ --browser-executable ให้เอาออก)`);
+  if (v.averageMbps > average) found.push(`The average is ${show(v.averageMbps)} Mbps, over ${show(average)} Mbps, so it will stall on a mobile connection`);
+  if (v.peakMbps > LIMITS.peakMbps) found.push(`The heaviest second is ${show(v.peakMbps)} Mbps, over the ${LIMITS.peakMbps} Mbps that phones are sure to handle`);
+  if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`Keyframes are ${show(v.keyframeGapSec)} seconds apart, over ${LIMITS.keyframeGapSec} seconds, so seeking will be slow`);
+  if (v.halfPainted.length) found.push(`${v.halfPainted.length === 1 ? `Frame ${v.halfPainted[0]} wasn't` : `Frames ${v.halfPainted.join(', ')} weren't`} fully painted, and the bare background shows for a moment. Render again (if you used --browser-executable, leave it out)`);
   return found;
 };
 
-/** วิดีโอทุกไฟล์ในโฟลเดอร์ (ก่อนเรนเดอร์ครั้งแรกยังไม่มีโฟลเดอร์ out/) */
+/** Every video in a folder (before the first render there is no out/ folder yet) */
 export const videosIn = (folder) =>
   existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.mp4')).map((name) => path.join(folder, name)) : [];
 
-/** ทำไฟล์ใหม่ที่มือถือเล่นได้แน่นอน วางไว้ข้างไฟล์เดิม */
+/** Makes a new file that phones are sure to play, next to the old one */
 const repair = (file) => {
   const { dir, name } = path.parse(path.resolve(file));
   const target = path.join(dir, `${name}_phone.mp4`);
-  if (existsSync(target)) throw new Error(`มีไฟล์ ${target} อยู่แล้ว ย้ายหรือลบก่อนแล้วรันใหม่`);
+  if (existsSync(target)) throw new Error(`${target} already exists. Move or delete it, then run this again`);
   const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:v:0', '-map', '0:a:0?',
-    // ย่อให้ไม่เกิน 1080p ทั้งแนวตั้งและแนวนอน ด้านต้องเป็นเลขคู่
+    // Shrink to 1080p at most, whether the clip is upright or sideways. Both sides have to be even numbers
     '-vf', "scale='trunc(iw*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2':'trunc(ih*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2',format=yuv420p",
     '-c:v', 'libx264', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-force_key_frames', 'expr:gte(t,n_forced*2)',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', target], { encoding: 'utf8' });
-  if (done.status !== 0) throw new Error(`แปลงไฟล์ไม่สำเร็จ: ${file}\n${done.stderr}`);
+  if (done.status !== 0) throw new Error(`Couldn't convert the file: ${file}\n${done.stderr}`);
   return target;
 };
 
-/** โปรเจกต์ที่เรนเดอร์คลิปนี้ (คลิปอยู่ใน out/ ของโปรเจกต์) คลิปจากที่อื่นคืน null */
+/** The project that rendered this clip (the clip is in its out/ folder). null for a clip from elsewhere */
 const projectOf = (file) => {
   for (let dir = path.dirname(path.resolve(file)); dir !== path.dirname(dir); dir = path.dirname(dir)) {
     const root = path.dirname(dir);
@@ -149,7 +149,7 @@ const projectOf = (file) => {
   return null;
 };
 
-/** สีพื้นหลังสุดของโปรเจกต์ อ่านเป็นข้อความ ไม่รันโค้ดในโฟลเดอร์นั้น */
+/** The bottommost background colors of the project, read as text, so no code in that folder runs */
 const projectGrounds = (root) =>
   [...readFileSync(path.join(root, 'src', 'config', 'theme.ts'), 'utf8').matchAll(/^\s*(?:charcoal|desk): ['"]#([0-9a-f]{6})['"]/gim)]
     .map(([, hex]) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16)));
@@ -161,25 +161,25 @@ if (isMain(import.meta.url)) {
     const named = args.filter((a) => a !== '--fix');
     const out = path.join(ROOT, 'out');
     const files = named.length ? named : videosIn(out);
-    if (!files.length) throw new Error('ยังไม่มีไฟล์ .mp4 ใน out/ ให้รัน npm run render ก่อน หรือใส่ชื่อไฟล์ที่ต้องการตรวจ');
+    if (!files.length) throw new Error('There is no .mp4 in out/ yet. Run npm run render first, or name the file you want to check');
     const inspect = async (file) => {
-      // คลิปที่เรนเดอร์จากโปรเจกต์ของชุดนี้: ต้องมีเสียง และตรวจเฟรมที่วาดไม่เสร็จด้วย
+      // A clip rendered from one of this kit's projects has to have sound, and is also checked for frames that weren't fully painted
       const ours = projectOf(file);
       const grounds = ours ? projectGrounds(ours) : [];
       const v = measure(file, grounds);
       const problems = playbackProblems(ours ? v : { ...v, hasAudio: true });
-      console.log(`${problems.length ? 'ไม่ผ่าน' : 'ผ่าน'}  ${path.relative(process.cwd(), file)}  ${show(v.sizeMB)} MB  เฉลี่ย ${show(v.averageMbps)} Mbps  หนักสุด ${show(v.peakMbps)} Mbps${ours || v.hasAudio ? '' : '  (คลิปนี้ไม่มีเสียง)'}`);
+      console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${path.relative(process.cwd(), file)}  ${show(v.sizeMB)} MB  average ${show(v.averageMbps)} Mbps  peak ${show(v.peakMbps)} Mbps${ours || v.hasAudio ? '' : '  (this clip has no sound)'}`);
       for (const problem of problems) console.log(`        - ${problem}`);
-      if (ours && grounds.length < 2) console.log('        หมายเหตุ: ไม่พบสี charcoal กับ desk ใน src/config/theme.ts จึงไม่ได้ตรวจเฟรมที่วาดไม่เสร็จครบ');
-      if (v.hdr) console.log('        หมายเหตุ: คลิปนี้เป็น HDR สีอาจเพี้ยนบนบางเครื่อง ถ้าอยากให้สีตรงทุกเครื่อง ให้ส่งออกจากต้นทางแบบ SDR');
+      if (ours && grounds.length < 2) console.log('        Note: src/config/theme.ts has no colors named charcoal and desk, so the check for frames that weren\'t fully painted is incomplete');
+      if (v.hdr) console.log('        Note: this clip is HDR, and its colors can look wrong on some devices. To get the same colors everywhere, export the original as SDR');
       return { good: problems.length === 0, fixable: !v.incomplete };
     };
     for (const file of files) {
       const { good, fixable } = await inspect(file);
-      if (fix && good) console.log('        ไฟล์นี้ดีอยู่แล้ว ไม่ต้องแก้');
+      if (fix && good) console.log('        This file is fine. Nothing to fix');
       if (fix && !good && fixable) {
         const fixed = repair(file);
-        console.log(`ทำไฟล์ใหม่แล้ว: ${fixed}`);
+        console.log(`Made a new file: ${fixed}`);
         if (!(await inspect(fixed)).good) process.exitCode = 1;
       } else if (!good) process.exitCode = 1;
     }

@@ -3,10 +3,10 @@ import { withSfx } from '../utils/sound';
 import { computeTimeline } from '../utils/timeline';
 
 /**
- * สตอรีบอร์ดของวิดีโอ: แก้ข้อความ ภาพ ตำแหน่ง และจังหวะที่ไฟล์นี้ไฟล์เดียว
- * ข้อเท็จจริงของร้าน (ชื่อ ย่าน เมนู ราคา จุดเด่น) และที่มา อยู่ใน facts.json
+ * The storyboard of the video. Text, pictures, positions and timing are all edited here, in this one file
+ * The facts about each restaurant (name, area, dish, price, what it's known for) and their sources are in facts.json
  *
- * จังหวะ: 24fps เพลง 96 BPM => 1 จังหวะ = 15 เฟรม, 1 ห้อง = 60 เฟรม รอยตัดทุกจุดตกที่ต้นห้องเพลง
+ * Timing: 24fps, music at 96 BPM => 1 beat = 15 frames, 1 bar = 60 frames. Every cut lands on the start of a bar
  */
 const F = (frames: number) => frames / 24;
 
@@ -22,18 +22,19 @@ export const WRAPPER_CONFIG: WrapperConfig = {
   promptText: 'ทำวิดีโอพาไปกิน\n4 ร้านเด็ดในกรุงเทพฯ\nสไตล์กระดาษตัดแปะ',
   checklist: ['ตัดต่อ 8 ฉาก', 'ภาพซ้อน 5 ชั้น', 'เสียงประกอบ'],
   badgeText: 'คำสั่งงาน',
+  labels: { sketch: 'ภาพร่าง', camera: 'กล้อง', layers: 'ตัดภาพ · ซ้อนชั้น', text: 'ตัวหนังสือ', pictures: 'ภาพตัดแปะ', sound: 'เสียง' },
 };
 
 export const AUDIO: AudioConfig = {
   bedSrc: 'sfx/vintage_film_loop.wav',
   bedVolume: 0.12,
-  musicSrc: 'sfx/music_food.wav', // แต่งให้ตรงรอยตัดของคลิปนี้ (scripts/make_music.py)
+  musicSrc: 'sfx/music_food.wav', // written to fit the cuts of this clip (scripts/make_music.py)
   musicVolume: 0.55,
-  musicCredit: 'สังเคราะห์ด้วย `scripts/make_music.py` ไม่มีเสียงของผู้อื่น',
+  musicCredit: 'synthesized with `scripts/make_music.py`, so nothing in it belongs to anyone else',
 };
 
 const BOARD: SceneConfig[] = [
-  // ------------------------------------------------------------------ 1. เปิดเรื่อง
+  // ------------------------------------------------------------------ 1. Opening
   {
     id: 's01_hook',
     voiceover: 'เปิดวาร์ปสี่ร้านเด็ด อาหารไทยในกรุงเทพฯ',
@@ -42,7 +43,7 @@ const BOARD: SceneConfig[] = [
     heroWord: '4 ร้านเด็ด',
     heroWordSize: 260,
     heroWordYPercent: 26,
-    heroWordDelay: -14, // คำใหญ่อ่านได้ตั้งแต่เฟรมแรก (ใช้เป็นภาพปกได้)
+    heroWordDelay: -14, // readable from the first frame, so it also works as a cover
     subtitleBottom: 'อาหารไทยในกรุงเทพฯ',
     subtitleBottomDelay: 14,
     camera: { scaleFrom: 1.0, scaleTo: 1.07, panXFrom: 14, panXTo: -14, panYFrom: 6, panYTo: -10 },
@@ -73,7 +74,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'WHIP_PAN_LEFT',
   },
 
-  // ------------------------------------------------------------------ 2. ทิพย์สมัย
+  // ------------------------------------------------------------------ 2. Thipsamai
   {
     id: 's02_thipsamai',
     voiceover: 'ร้านแรก ทิพย์สมัย ผัดไทยมันกุ้งห่อไข่',
@@ -112,7 +113,7 @@ const BOARD: SceneConfig[] = [
     wipePropSrc: 'assets/wipe.webp',
   },
 
-  // ------------------------------------------------------------------ 3. ครัวอัปษร
+  // ------------------------------------------------------------------ 3. Krua Apsorn
   {
     id: 's03_krua_apsorn',
     voiceover: 'ร้านสอง ครัวอัปษร ไข่ฟูปู',
@@ -152,7 +153,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'WHIP_PAN_UP',
   },
 
-  // ------------------------------------------------------------------ 4. เจ๊โอว
+  // ------------------------------------------------------------------ 4. Jeh O
   {
     id: 's04_jeh_o',
     voiceover: 'ร้านสาม เจ๊โอว มาม่าโอ้โหหน้ารวม',
@@ -194,7 +195,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'SMASH_CUT',
   },
 
-  // ------------------------------------------------------------------ 5. จังหวะแฟลช
+  // ------------------------------------------------------------------ 5. Flash beat
   {
     id: 's05_flash',
     voiceover: 'หิวยัง?',
@@ -204,7 +205,7 @@ const BOARD: SceneConfig[] = [
     heroWordColor: '#FAF6EE',
     heroWordSize: 384,
     heroWordYPercent: 42,
-    heroWordDelay: -8, // ตัดชนมาแล้วต้องเห็นคำทันที
+    heroWordDelay: -8, // after a smash cut the word has to be there at once
     camera: { scaleFrom: 1.12, scaleTo: 1.0 },
     bgSrc: 'assets/bg_verm.webp',
     fgSrc: 'assets/lift.webp',
@@ -217,7 +218,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'SMASH_CUT',
   },
 
-  // ------------------------------------------------------------------ 6. วัฒนาพานิช
+  // ------------------------------------------------------------------ 6. Wattana Panich
   {
     id: 's06_wattana',
     voiceover: 'ร้านสี่ วัฒนาพานิช เนื้อตุ๋น',
@@ -259,7 +260,7 @@ const BOARD: SceneConfig[] = [
     transitionFrames: 8,
   },
 
-  // ------------------------------------------------------------------ 7. หน้าหนังสือพิมพ์ (มองจากด้านบน)
+  // ------------------------------------------------------------------ 7. Newspaper page (seen from above)
   {
     id: 's07_newspaper',
     voiceover: 'สี่ร้านดัง ต้องไปลอง',
@@ -297,7 +298,7 @@ const BOARD: SceneConfig[] = [
     transitionOut: 'WHIP_PAN_RIGHT',
   },
 
-  // ------------------------------------------------------------------ 8. ชวนคอมเมนต์
+  // ------------------------------------------------------------------ 8. Asking for comments
   {
     id: 's08_cta',
     voiceover: 'ชอบร้านไหนสุด คอมเมนต์บอกกันได้เลย',
@@ -337,5 +338,5 @@ const BOARD: SceneConfig[] = [
   },
 ];
 
-/** สตอรีบอร์ดพร้อมคิวเสียงที่คำนวณจากเหตุการณ์ในแต่ละฉาก */
+/** The storyboard with its sound cues, worked out from what happens in each scene */
 export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from));

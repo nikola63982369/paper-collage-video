@@ -1,34 +1,35 @@
-# ข้อความภาษาไทยบนจอ
+# Thai text on screen
 
-ปัญหาภาษาไทยในวิดีโอมักเงียบ: ไม่มี error แต่สระหายหรือวรรณยุกต์ลอย ต้องดูภาพจริงเสมอ
+Problems with Thai text in a video are usually silent. There's no error, but a vowel is missing or a tone mark floats in the air. Always look at the rendered picture.
 
-## สิ่งที่เทมเพลตจัดการให้แล้ว
+## What the template already takes care of
 
-- ฟอนต์มีครบทั้งไทย อังกฤษ และตัวเลข: Noto Sans Thai (แบบบีบแคบ หนา 900) สำหรับคำใหญ่ และ Trirong ตัวเอียงสำหรับป้ายเล็ก ไฟล์อยู่ในโปรเจกต์ เรนเดอร์ได้โดยไม่ต้องต่อเน็ต
-- คำใหญ่ที่ขยับทีละตัวแยกตามกลุ่มอักษร สระบน สระล่าง และวรรณยุกต์ติดกับพยัญชนะเสมอ
-- คำที่มีสระบนซ้อนวรรณยุกต์ในบรรทัดแรก (เช่น เรื่อง กี่ น้ำ) ระบบเว้นที่จากป้ายด้านบนเพิ่มให้
+- The fonts have Thai, English and digits: Noto Sans Thai (condensed, weight 900) for the big words and Trirong italic for the small labels. The files are part of the project, so rendering needs no internet connection.
+- Big words that move letter by letter are split into letter groups. Vowels above and below the line and tone marks always stay with their consonant.
+- When the first line has a tone mark stacked on an upper vowel (as in เรื่อง, กี่ and น้ำ), the layout leaves more room between the word and the label above it.
 
-## เลือกคำใหญ่
+## Choosing the big word
 
-- 1–2 คำ ไม่เกิน 8–9 ตัวอักษรต่อบรรทัด คำยิ่งสั้นตัวยิ่งใหญ่ `คลิปกระดาษ` ยาวเกือบสุดแล้ว
-- ยาวกว่านั้นแบ่งสองบรรทัดด้วย `\n` ตรงรอยต่อของคำ ห้ามแบ่งกลางคำ แล้วเผื่อที่ให้ตัวเอกเตี้ยลง
-- เลือกคำที่มีความหมายในตัวเอง คนอ่านคำใหญ่อย่างเดียวแล้วต้องพอเดาเรื่องได้
-- `แ` พิมพ์เป็นตัวเดียว ไม่ใช่ `เ` สองตัว และสระอำใช้ `ำ` ตัวเดียว ไม่ใช่ `ํ` กับ `า` ตามองไม่ออก แต่คำใหญ่ขยับทีละตัว พิมพ์แยกแล้วจะหลุดเป็นคนละชิ้น (`npm test` จับให้)
+- Use 1–2 words, with no more than 8–9 characters per line. The shorter the word, the larger the letters. `คลิปกระดาษ` is close to the limit.
+- Split anything longer into two lines with `\n`, between words and never inside one, and make room by using a lower subject.
+- Choose a word that means something by itself. Someone who reads only the big word should be able to guess what the clip is about.
+- Type `แ` as one character, not `เ` twice, and type sara am as the single character `ำ`, not `ํ` and `า`. They look the same, but the big word moves letter by letter, so a vowel typed in two parts comes apart. `npm test` catches this.
 
-## ป้ายเล็กและแถบล่าง
+## Small labels and the bottom label
 
-- ภาษาพูด สั้น จบในบรรทัดเดียว แถบล่างไม่เกินราว 20 ตัวอักษร
-- เว้นวรรคระหว่างวลี ไม่ใช่ทุกคำ หลังไม้ยมก (ๆ) เว้นหนึ่งวรรค
-- ช่วงตัวเลขใช้ `–` เช่น `101–250 บาท`
+- Write the way people talk, short enough for one line. The bottom label holds about 20 characters.
+- Put a space between phrases, not between all the words, and one space after ๆ.
+- Write a range of numbers with `–`, as in `101–250 บาท`.
+- The label for a stand-in picture is `ภาพประกอบ` in a Thai clip and `Illustration` in an English one.
 
-## ถ้าจะเปลี่ยนฟอนต์
+## Changing the font
 
-1. ใช้ฟอนต์ที่มีอักษรไทยจริง ฟอนต์พาดหัวยอดนิยมอย่าง Anton, Bebas Neue, Oswald, Playfair Display, Instrument Serif **ไม่มีภาษาไทย** ระบบจะสลับไปใช้ฟอนต์อื่นเงียบ ๆ ที่มีไทย เช่น Kanit, Prompt, Sarabun, Mitr (สัญญา OFL ใช้ฟรี)
-2. วางไฟล์ `.woff2` ใน `public/fonts/` แก้ `src/config/fonts.ts` กับ `src/config/theme.ts`
-3. เปลี่ยนฟอนต์คำใหญ่ต้องวัดความกว้างใหม่ ไม่อย่างนั้นคำจะล้นจอหรือเล็กเกินไป: ติดตั้ง `pip install fonttools brotli` แล้วรัน `python scripts/measure_font.py public/fonts/ฟอนต์.woff2`
-4. ทำ `npm run sheet` แล้วซูมดู ุ ู ฎ ฏ ญ ฐ และคำที่มีวรรณยุกต์ซ้อน
+1. Use a font that really has Thai letters. Popular headline fonts such as Anton, Bebas Neue, Oswald, Playfair Display and Instrument Serif **have none**, and another font takes over without a warning. Kanit, Prompt, Sarabun and Mitr do have Thai (OFL license, free to use).
+2. Put the `.woff2` file in `public/fonts/` and edit `src/config/fonts.ts` and `src/config/theme.ts`.
+3. A new font for the big word has to be measured, or the words run off the screen or come out too small. Run `pip install fonttools brotli`, then `python scripts/measure_font.py public/fonts/font.woff2`
+4. Run `npm run sheet` and zoom in on ุ ู ฎ ฏ ญ ฐ and on words with stacked tone marks.
 
-## ถ้าทำวิดีโอด้วยเครื่องมืออื่น
+## If you make the video with another tool
 
-- MoviePy: อย่าใช้ `TextClip` กับภาษาไทย ในการทดสอบของเรามันตัดหางสระล่างและหาง g j p q y ทิ้งราว 28% โดยไม่แจ้ง ให้วาดข้อความด้วย Pillow เป็นภาพพื้นใส (เปิด `layout_engine=ImageFont.Layout.RAQM` และเผื่อขอบบนล่าง) แล้วซ้อน
-- อย่าฝังตัวหนังสือไทยในภาพที่เจนด้วย AI มักสะกดผิดและแก้ทีหลังไม่ได้
+- In MoviePy, don't use `TextClip` for Thai. In our tests it cut about 28% off the vowels below the line and the tails of g, j, p, q and y, without a warning. Draw the text with Pillow on a transparent picture (with `layout_engine=ImageFont.Layout.RAQM` and extra space above and below) and lay that over the video.
+- Don't bake Thai lettering into AI-generated pictures. It's often misspelled, and you can't correct it later.

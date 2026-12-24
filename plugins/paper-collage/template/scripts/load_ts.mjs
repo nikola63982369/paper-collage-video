@@ -1,4 +1,4 @@
-// โหลดไฟล์ .ts/.tsx ของโปรเจกต์เข้ามาใช้ใน Node (ใช้ร่วมกันระหว่างชุดทดสอบกับสคริปต์ส่งออก storyboard)
+// Loads the project's .ts / .tsx files into Node (shared by the tests and the script that exports the storyboard)
 import { build } from 'esbuild';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -16,7 +16,7 @@ export const loadTs = async (entry) => {
     platform: 'node',
     packages: 'external',
     jsx: 'automatic',
-    logLevel: 'silent', // ข้อผิดพลาดพร้อมชื่อไฟล์และบรรทัดอยู่ใน error.message แล้ว
+    logLevel: 'silent', // errors with file name and line are already in error.message
   });
   const dir = path.join(ROOT, 'node_modules', '.cache', 'paper-collage');
   await mkdir(dir, { recursive: true });
@@ -25,6 +25,6 @@ export const loadTs = async (entry) => {
   try {
     return await import(pathToFileURL(file).href);
   } finally {
-    await rm(file, { force: true }); // โหลดเข้าหน่วยความจำแล้ว ไม่ปล่อยให้สะสมทุกครั้งที่ทดสอบ
+    await rm(file, { force: true }); // it's in memory now, so files don't pile up with every test run
   }
 };

@@ -1,10 +1,10 @@
 import type { Credit } from '../types';
 
 /**
- * ภาพต้นทางที่ไม่ได้วาดเอง ใส่ทุกใบก่อนเผยแพร่ CREDITS.md และข้อความเครดิตพร้อมวางสร้างจากไฟล์นี้
- * หาภาพที่ใช้ได้พร้อมรายการสำเร็จรูป: npm run photos -- "คำค้นภาษาอังกฤษ"
+ * Source pictures you didn't draw yourself. List every one before you publish. CREDITS.md and the ready-to-paste credits are made from this file.
+ * To find pictures you may use, with their entry ready to paste: npm run photos -- "search words in English"
  *
- *   my_photo: { title: 'ก๋วยเตี๋ยวเรือ', author: 'ชื่อของคุณ', license: 'OWN' },
+ *   my_photo: { title: 'Boat noodles', author: 'Your name', license: 'OWN' },
  *   temple: { title: 'Wat Arun', author: 'Bernard Spragg. NZ', license: 'CC0', page: 'https://www.flickr.com/photos/…' },
  */
 export const CREDITS: Record<string, Credit> = {};

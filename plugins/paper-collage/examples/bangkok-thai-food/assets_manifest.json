@@ -1,14 +1,14 @@
 {
   "howTo": [
-    "ภาพทุกชิ้นมีไฟล์ใช้งานจริงอยู่แล้ว ใช้ไฟล์นี้เมื่ออยากเจนหรือถ่ายภาพใหม่มาแทน",
-    "1) คัดลอก prompt ไปเจนภาพ (ห้ามมีตัวหนังสือในภาพ ตัวหนังสือทั้งหมดวางด้วยโค้ด)",
-    "2) บันทึกภาพตามชื่อใน saveAs",
-    "3) รัน python scripts/remove_bg.py สคริปต์จะลบพื้นหลัง ใส่ขอบกระดาษฉีก แล้ววางแทนไฟล์เดิมในขนาดเดิมให้",
-    "ของจริง (ร้าน สินค้า คน สถานที่) ควรใช้ภาพถ่ายจริง ถ้าใช้ภาพที่เจนหรือภาพอื่นแทน ให้ใส่ standIn ใน pieces.ts และติดป้าย \"ภาพประกอบ\""
+    "Every picture already has a file that works. Use this list when you want to generate or take a new one in its place",
+    "1) Copy the prompt and generate the picture (no lettering in it, because all text is added with code)",
+    "2) Save the picture under the name in saveAs",
+    "3) Run python scripts/remove_bg.py. It removes the background, adds a torn paper edge and replaces the old file at the same size",
+    "Show real things (a shop, a product, a person, a place) with real photos. If you use a generated picture or some other picture instead, set standIn in pieces.ts and add an \"Illustration\" sticker (\"ภาพประกอบ\" in a Thai clip)"
   ],
   "globalStyleTokens": {
     "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, vintage watercolor gouache and archival travel-poster illustration, soft diffused daylight, subtle textured parchment paper grain, muted cohesive palette",
-    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
     "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
     "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
     "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
@@ -30,7 +30,7 @@
         "file": "assets/city.webp",
         "saveAs": "raw_fg/city.png",
         "removeBackground": true,
-        "prompt": "Wide strip of Bangkok rooftops and distant skyline spanning horizontally, trees and orange temple roofs in front, black-and-white halftone with faint colour, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Wide strip of Bangkok rooftops and distant skyline spanning horizontally, trees and orange temple roofs in front, black-and-white halftone with faint color, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Sergei Gussev (CC BY 4.0) https://www.flickr.com/photos/sergeigussev/55249516030/"
         ]
@@ -39,7 +39,7 @@
         "file": "assets/tuk_m.webp",
         "saveAs": "raw_fg/tuk_m.png",
         "removeBackground": true,
-        "prompt": "Blue and yellow Bangkok tuk-tuk parked at a slight three-quarter angle facing left, empty blank yellow number plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Blue and yellow Bangkok tuk-tuk parked at a slight three-quarter angle facing left, empty blank yellow license plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Bernard Spragg. NZ (PDM) https://www.flickr.com/photos/volvob12b/51196642663/"
         ]
@@ -67,7 +67,7 @@
           "file": "assets/plane.webp",
           "saveAs": "raw_fg/plane.png",
           "removeBackground": true,
-          "prompt": "Vintage twin-propeller airliner in flight, side view, silver-grey archival photograph, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "prompt": "Vintage twin-propeller airliner in flight, side view, silver-gray archival photograph, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
           "currentSource": [
             "Bernard Spragg. NZ (CC0) https://www.flickr.com/photos/volvob12b/14055246821/"
           ]
@@ -94,14 +94,14 @@
           "file": "assets/road.webp",
           "saveAs": "raw_fg/road.png",
           "removeBackground": true,
-          "prompt": "Strip of dark asphalt road with white dashes and a red-and-white painted kerb, spanning edge to edge, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "prompt": "Strip of dark asphalt road with white dashes and a red-and-white painted curb, spanning edge to edge, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/tuk_l.webp",
           "saveAs": "raw_fg/tuk_l.png",
           "removeBackground": true,
-          "prompt": "Blue Bangkok tuk-tuk with a yellow frame, front three-quarter view, empty blank yellow number plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "prompt": "Blue Bangkok tuk-tuk with a yellow frame, front three-quarter view, empty blank yellow license plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
           "currentSource": [
             "Bernard Spragg. NZ (PDM) https://www.flickr.com/photos/volvob12b/51196642663/"
           ]
@@ -110,7 +110,7 @@
           "file": "assets/tuk_r.webp",
           "saveAs": "raw_fg/tuk_r.png",
           "removeBackground": true,
-          "prompt": "Green and white Bangkok tuk-tuk, front view, empty blank yellow number plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+          "prompt": "Green and white Bangkok tuk-tuk, front view, empty blank yellow license plate, no driver, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
           "currentSource": [
             "Bernard Spragg. NZ (PDM) https://www.flickr.com/photos/volvob12b/51196642663/"
           ]
@@ -150,7 +150,7 @@
         "file": "assets/cloud_b.webp",
         "saveAs": "raw_fg/cloud_b.png",
         "removeBackground": true,
-        "prompt": "Low flat cream-white cloud bank spanning horizontally, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Low flat cream-white cloud bank spanning horizontally, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "oatsy40 (CC BY 2.0) https://www.flickr.com/photos/oatsy40/8059686519/"
         ]
@@ -159,7 +159,7 @@
         "file": "assets/padthai.webp",
         "saveAs": "raw_fg/padthai.png",
         "removeBackground": true,
-        "prompt": "Pad thai wrapped in a thin golden egg crepe, topped with two large orange river prawns, fresh coriander and red chilli, low three-quarter view, no plate, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Pad thai wrapped in a thin golden egg crepe, topped with two large orange river prawns, fresh cilantro and red chili, low three-quarter view, no plate, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "shankar s. (CC BY 2.0) https://www.flickr.com/photos/shankaronline/31628272387/"
         ]
@@ -179,7 +179,7 @@
           "saveAs": "raw_fg/cloth_red.png",
           "removeBackground": true,
           "prompt": "Red and cream checked Thai cotton cloth laid flat in perspective like a table top, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/banana.webp",
@@ -195,7 +195,7 @@
           "saveAs": "raw_fg/badge.png",
           "removeBackground": true,
           "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/lime.webp",
@@ -210,7 +210,7 @@
           "file": "assets/chilli.webp",
           "saveAs": "raw_fg/chilli.png",
           "removeBackground": true,
-          "prompt": "One fresh red and green chilli lying horizontally, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "prompt": "One fresh red and green chili lying horizontally, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
           "currentSource": [
             "photosteve101 (CC BY 2.0) https://www.flickr.com/photos/42931449@N07/5296898122/"
           ]
@@ -279,7 +279,7 @@
         "file": "assets/cloud_d.webp",
         "saveAs": "raw_fg/cloud_d.png",
         "removeBackground": true,
-        "prompt": "Puffy cream-white cumulus cloud with soft grey underside, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Puffy cream-white cumulus cloud with soft gray underside, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Scott Robinson (CC BY 2.0) https://www.flickr.com/photos/clearlyambiguous/18272960/"
         ]
@@ -288,7 +288,7 @@
         "file": "assets/omelette.webp",
         "saveAs": "raw_fg/omelette.png",
         "removeBackground": true,
-        "prompt": "Fluffy crispy Thai crab omelette, golden brown with lacy edges and visible lumps of crab meat, on an oval white plate, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Fluffy crispy Thai crab omelette, golden brown with lacy edges and visible lumps of crab meat, on an oval white plate, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "@iannnnn (CC BY 2.0) https://www.flickr.com/photos/iannnnn/5508264372/"
         ]
@@ -317,14 +317,14 @@
           "saveAs": "raw_fg/cloth_blue.png",
           "removeBackground": true,
           "prompt": "Blue and cream checked Thai cotton cloth laid flat in perspective like a table top, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/badge.webp",
           "saveAs": "raw_fg/badge.png",
           "removeBackground": true,
           "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/crab.webp",
@@ -340,7 +340,7 @@
           "saveAs": "raw_fg/egg.png",
           "removeBackground": true,
           "prompt": "One brown hen egg, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/orc_b.webp",
@@ -387,7 +387,7 @@
         "file": "assets/night.webp",
         "saveAs": "raw_fg/night.png",
         "removeBackground": true,
-        "prompt": "Wide strip of Bangkok skyline at dusk spanning horizontally, dark towers with small warm lit windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Wide strip of Bangkok skyline at dusk spanning horizontally, dark towers with small warm lit windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Benjamin Gamblin (CC BY 2.0) https://www.flickr.com/photos/benji1801/20264106895/"
         ]
@@ -396,7 +396,7 @@
         "file": "assets/tomyum.webp",
         "saveAs": "raw_fg/tomyum.png",
         "removeBackground": true,
-        "prompt": "Large white bowl of creamy orange tom yum instant noodles with river prawns, minced pork, a soft-boiled egg and spring onion, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Large white bowl of creamy orange tom yum instant noodles with river prawns, minced pork, a soft-boiled egg and green onion, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Yusuke Kawasaki (CC BY 2.0) https://www.flickr.com/photos/u-suke/6962897093/"
         ]
@@ -407,7 +407,7 @@
           "saveAs": "raw_fg/moon.png",
           "removeBackground": true,
           "prompt": "Round cream full moon with faint craters, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/cloud_n.webp",
@@ -423,28 +423,28 @@
           "saveAs": "raw_fg/lights.png",
           "removeBackground": true,
           "prompt": "Strings of warm glowing round light bulbs hanging in shallow curves from edge to edge, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/cloth_night.webp",
           "saveAs": "raw_fg/cloth_night.png",
           "removeBackground": true,
           "prompt": "Maroon and tan checked Thai cotton cloth in evening light, laid flat in perspective like a table top, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/badge.webp",
           "saveAs": "raw_fg/badge.png",
           "removeBackground": true,
           "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/steam_b.webp",
           "saveAs": "raw_fg/steam_b.png",
           "removeBackground": true,
           "prompt": "Curling white paper-cut steam wisp leaning right, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/sticks2.webp",
@@ -491,7 +491,7 @@
         "file": "assets/lift.webp",
         "saveAs": "raw_fg/lift.png",
         "removeBackground": true,
-        "prompt": "Extreme close-up of wooden chopsticks lifting a glossy chunk of braised beef out of a bowl of dark noodle soup with celery leaves, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Extreme close-up of wooden chopsticks lifting a glossy chunk of braised beef out of a bowl of dark noodle soup with celery leaves, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Streets of Food (CC BY 2.0) https://www.flickr.com/photos/150596023@N08/51363819360/"
         ]
@@ -514,7 +514,7 @@
         "file": "assets/cloud_b.webp",
         "saveAs": "raw_fg/cloud_b.png",
         "removeBackground": true,
-        "prompt": "Low flat cream-white cloud bank spanning horizontally, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "Low flat cream-white cloud bank spanning horizontally, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "oatsy40 (CC BY 2.0) https://www.flickr.com/photos/oatsy40/8059686519/"
         ]
@@ -523,7 +523,7 @@
         "file": "assets/beef.webp",
         "saveAs": "raw_fg/beef.png",
         "removeBackground": true,
-        "prompt": "White bowl of Thai braised beef noodle soup in dark herbal broth with sliced beef, beef balls, rice noodles and celery leaves, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
+        "prompt": "White bowl of Thai braised beef noodle soup in dark herbal broth with sliced beef, beef balls, rice noodles and celery leaves, high three-quarter view, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
         "currentSource": [
           "Streets of Food (CC BY 2.0) https://www.flickr.com/photos/150596023@N08/51363027513/"
         ]
@@ -533,8 +533,8 @@
           "file": "assets/viaduct.webp",
           "saveAs": "raw_fg/viaduct.png",
           "removeBackground": true,
-          "prompt": "Long straight grey concrete elevated-rail viaduct beam spanning edge to edge, side view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "prompt": "Long straight gray concrete elevated-rail viaduct beam spanning edge to edge, side view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/train.webp",
@@ -550,21 +550,21 @@
           "saveAs": "raw_fg/cloth_green.png",
           "removeBackground": true,
           "prompt": "Green and cream checked Thai cotton cloth laid flat in perspective like a table top, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/badge.webp",
           "saveAs": "raw_fg/badge.png",
           "removeBackground": true,
           "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/steam_c.webp",
           "saveAs": "raw_fg/steam_c.png",
           "removeBackground": true,
           "prompt": "Short curling white paper-cut steam wisp, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/anise.webp",
@@ -686,7 +686,7 @@
           "file": "assets/chilli2.webp",
           "saveAs": "raw_fg/chilli2.png",
           "removeBackground": true,
-          "prompt": "One long glossy red chilli standing vertically, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "prompt": "One long glossy red chili standing vertically, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
           "currentSource": [
             "photosteve101 (CC BY 2.0) https://www.flickr.com/photos/42931449@N07/5296898122/"
           ]
@@ -748,14 +748,14 @@
           "file": "assets/sun.webp",
           "saveAs": "raw_fg/sun.png",
           "removeBackground": true,
-          "prompt": "Large flat paper disc of a setting sun, vermilion at the top fading to orange, fine halftone dots, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and colour, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "prompt": "Large flat paper disc of a setting sun, vermilion at the top fading to orange, fine halftone dots, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/padthai_s.webp",
           "saveAs": "raw_fg/padthai_s.png",
           "removeBackground": true,
-          "prompt": "Pad thai wrapped in a thin golden egg crepe with prawns and coriander, high three-quarter view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
+          "prompt": "Pad thai wrapped in a thin golden egg crepe with prawns and cilantro, high three-quarter view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
           "currentSource": [
             "shankar s. (CC BY 2.0) https://www.flickr.com/photos/shankaronline/31628272387/"
           ]
@@ -792,7 +792,7 @@
           "saveAs": "raw_fg/badge.png",
           "removeBackground": true,
           "prompt": "Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": "วาดด้วยโค้ด"
+          "currentSource": "drawn with code"
         },
         {
           "file": "assets/hib.webp",

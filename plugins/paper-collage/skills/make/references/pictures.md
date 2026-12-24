@@ -1,139 +1,139 @@
-# ภาพ: เลือก ตัด และให้เครดิต
+# Pictures: choosing, cutting out and crediting
 
-สารบัญ: [ชิ้นในคลัง](#ชิ้นในคลัง) · [ภาพของผู้ใช้](#ภาพของผู้ใช้) · [ภาพถ่ายที่สัญญาให้ใช้ได้](#ภาพถ่ายที่สัญญาให้ใช้ได้) · [ภาพเจน](#ภาพเจน) · [เปลี่ยนภาพเป็นชิ้นกระดาษ](#เปลี่ยนภาพเป็นชิ้นกระดาษ) · [ลงทะเบียนภาพ](#ลงทะเบียนภาพ) · [สิทธิ์และความเหมาะสม](#สิทธิ์และความเหมาะสม)
+Contents: [The library](#the-library), [The user's own pictures](#the-users-own-pictures), [Photos with a free license](#photos-with-a-free-license), [Generated pictures](#generated-pictures), [Turn a picture into a paper piece](#turn-a-picture-into-a-paper-piece), [Register the picture](#register-the-picture), [Rights and good judgment](#rights-and-good-judgment)
 
-## ชิ้นในคลัง
+## The library
 
-วาดด้วยโค้ดทั้งหมด ใช้ได้เลยไม่ต้องให้เครดิต เรียกว่า `assets/<ชื่อ>.webp` เปิดดูหน้าตาจริงทุกชิ้นใน [pieces.jpg](pieces.jpg) ก่อนเลือก
+Every piece is drawn with code and needs no credit. Refer to one as `assets/<name>.webp`. Open [pieces.jpg](pieces.jpg) and see what they look like before you choose.
 
-- **ฉากหลัง** `bg_morning` `bg_day` `bg_sunset` `bg_night` `bg_rays` `bg_red` `bg_kraft`
-- **ชั้นกลางและพื้น** `hills_blue` `hills_green` `sea` `city_day` `city_night` `ground` `cloth_red` `cloth_blue`
-- **ท้องฟ้าและแสง** `cloud_a` `cloud_b` `cloud_c` `cloud_night` `sun` `moon` `lights` `birds` `steam_a` `steam_b`
-- **กระดาษเปล่าไว้วางข้อความ** `badge` `tag` `note` `bubble` `newsprint` `newsphoto` `stamp`
-- **ใบไม้ดอกไม้** `flower_red` `flower_blue` `leaf_big` `fern` `wipe`
-- **ตัวเอกและของประกอบ** `balloon` `camera` `notebook` `clapper` `phone` `scissors` `megaphone` `cup` `pencil` `paper_plane` `heart` `star`
-- **อาหารและกาแฟ** `bowl` `noodle_lift` `dripper` `drip_set` `kettle` `water` `scale` `bloom` `bean`
-- **ร้าน เวลา และที่อยู่** `shop` `noodle_boat` `clock` `calendar` `map_pin`
+- **Backgrounds** `bg_morning` `bg_day` `bg_sunset` `bg_night` `bg_rays` `bg_red` `bg_kraft`
+- **Middle layer and ground** `hills_blue` `hills_green` `sea` `city_day` `city_night` `ground` `cloth_red` `cloth_blue`
+- **Sky and light** `cloud_a` `cloud_b` `cloud_c` `cloud_night` `sun` `moon` `lights` `birds` `steam_a` `steam_b`
+- **Blank paper to put text on** `badge` `tag` `note` `bubble` `newsprint` `newsphoto` `stamp`
+- **Leaves and flowers** `flower_red` `flower_blue` `leaf_big` `fern` `wipe`
+- **Subjects and props** `balloon` `camera` `notebook` `clapper` `phone` `scissors` `megaphone` `cup` `pencil` `paper_plane` `heart` `star`
+- **Food and coffee** `bowl` `noodle_lift` `dripper` `drip_set` `kettle` `water` `scale` `bloom` `bean`
+- **Shops, time and places** `shop` `noodle_boat` `clock` `calendar` `map_pin`
 
-ชิ้นที่มีที่ว่างให้วางข้อความด้วย `texts` หรือ `fgTexts` (ตำแหน่งและขนาดเป็น % ของชิ้น)
+These pieces have room for text, placed with `texts` or `fgTexts` (position and size are % of the piece):
 
-| ชิ้น | `xPercent`, `yPercent` | `size` ที่ใช้ได้ดี |
+| Piece | `xPercent`, `yPercent` | `size` that works well |
 |---|---|---|
-| `badge` | 48, 46 | 46 (ตัวเลขตัวเดียว) |
-| `tag` | 56, 46 | 14 หรือ 9 ถ้าสองบรรทัด |
-| `bubble` | 48, 37 | 18 หรือ 14 ถ้าสองบรรทัด |
-| `note` | 48, 53 | 18 หรือ 13 ถ้าหลายบรรทัด |
-| `clapper` | 50, 62 | 14 หรือ 11 ถ้าสองบรรทัด |
+| `badge` | 48, 46 | 46 (one digit) |
+| `tag` | 56, 46 | 14, or 9 for two lines |
+| `bubble` | 48, 37 | 18, or 14 for two lines |
+| `note` | 48, 53 | 18, or 13 for several lines |
+| `clapper` | 50, 62 | 14, or 11 for two lines |
 | `phone` | 48, 49 | 14 |
-| `shop` (ป้ายหน้าร้าน) | 49, 10 | 10 |
+| `shop` (the sign) | 49, 10 | 10 |
 | `calendar` | 48, 61 | 34 |
-| `scale` (หน้าจอ) | 49, 80 | 9 |
+| `scale` (the display) | 49, 80 | 9 |
 
-`npm test` เตือนเมื่อข้อความล้นที่ว่าง และบอก `size` ที่พอดีให้ ชิ้นที่คุณทำเองไม่มีการเตือน จนกว่าจะใส่ `room` (ที่ว่างของชิ้น) ใน `pieces.ts`
+`npm test` warns you when the text doesn't fit and gives you a `size` that does. Pieces you made yourself get no warning until you add `room` (the free area of the piece) in `pieces.ts`.
 
-ขนาดที่ลองแล้วลงตัว เริ่มจากค่านี้แล้วดูใน `out/sheet.jpg`
+These sizes have been tried and look right. Start from them, then check `out/sheet.jpg`.
 
-- **ตัวเอก** (`fgScale` โดย `fgXPercent` 46–49 และ `fgBottomPercent` 26–31): `balloon` .54 `bloom` .76 `bowl` .87 `calendar` .62 `camera` .78 `clapper` .76 `cup` .8 `drip_set` `dripper` .52 `kettle` .86 `map_pin` .43 `megaphone` .74 `noodle_boat` .92 `notebook` .88 `scale` .84 `scissors` .6 `shop` .58–.78 ส่วน `noodle_lift` ใช้ .95 กับ `fgXPercent: 64, fgBottomPercent: -2` ให้ตะเกียบเข้าจากขอบจอ
-- **ของประกอบ** (`widthPercent`): `badge` 21 `tag` 44–60 `note` 44 `clock` 40–66 `heart` 15–20 `star` 22 `moon` 28–30 `sun` 80–90 เมฆ 40–66 ดอกไม้ 42–46 ใบไม้ 38–42 ไอน้ำ 6–10 `lights` 118
-- **พื้น** (`widthPercent`): ผ้าปูโต๊ะ 130–150 `ground` 176–196 `sea` 170–178 `hills_green` 146–170
+- **Subjects** (`fgScale`, with `fgXPercent` 46–49 and `fgBottomPercent` 26–31): `balloon` .54, `bloom` .76, `bowl` .87, `calendar` .62, `camera` .78, `clapper` .76, `cup` .8, `drip_set` and `dripper` .52, `kettle` .86, `map_pin` .43, `megaphone` .74, `noodle_boat` .92, `notebook` .88, `scale` .84, `scissors` .6, `shop` .58–.78. For `noodle_lift` use .95 with `fgXPercent: 64, fgBottomPercent: -2`, so the chopsticks come in from the edge of the screen.
+- **Props** (`widthPercent`): `badge` 21, `tag` 44–60, `note` 44, `clock` 40–66, `heart` 15–20, `star` 22, `moon` 28–30, `sun` 80–90, clouds 40–66, flowers 42–46, leaves 38–42, steam 6–10, `lights` 118
+- **Ground** (`widthPercent`): tablecloths 130–150, `ground` 176–196, `sea` 170–178, `hills_green` 146–170
 
-`clock` ชี้ 10:10 ถ้าคลิปบอกเวลา แก้ `CLOCK` ใน `scripts/draw_pieces.py` แล้ววาดใหม่ด้วย `python scripts/draw_pieces.py clock` (ลงแพ็กเกจตามย่อหน้าถัดไป)
+`clock` shows 10:10. If the clip mentions a time, change `CLOCK` in `scripts/draw_pieces.py` and redraw the piece with `python scripts/draw_pieces.py clock` (the next paragraph says which packages to install).
 
-อยากได้ชิ้นที่ไม่มี ต้องมี Python และ `pip install numpy pillow opencv-python-headless` แล้วเพิ่มฟังก์ชันใน `scripts/draw_pieces.py` ตามแบบชิ้นที่ใกล้เคียง รัน `python scripts/draw_pieces.py ชื่อชิ้น` และเพิ่มชื่อใน `src/data/drawn.ts` เหมาะกับรูปทรงง่าย ๆ (แก้ว ร่ม บ้าน) ของที่ต้องเหมือนจริงใช้ภาพถ่ายดีกว่า
+For a piece that isn't in the library you need Python and `pip install numpy pillow opencv-python-headless`. Add a function to `scripts/draw_pieces.py`, modeled on the closest piece, run `python scripts/draw_pieces.py piece_name`, and add the name to `src/data/drawn.ts`. This suits simple shapes such as a glass, an umbrella or a house. For something that has to look real, use a photo.
 
-## ภาพของผู้ใช้
+## The user's own pictures
 
-ดีที่สุดสำหรับร้านและสินค้า ให้วางไฟล์ใน `raw_fg/` ตั้งชื่ออังกฤษ แล้วเลือกวิธี
+These are the best choice for shops and products. Put the files in `raw_fg/` with English names, then pick a method:
 
-| อยากได้ | ชื่อไฟล์ | ใช้ในสตอรีบอร์ด |
+| What you want | File name | In the storyboard |
 |---|---|---|
-| ตัดเฉพาะวัตถุ | `coffee.jpg` | `fgSrc: 'assets/coffee.webp'` |
-| รูปทั้งใบแบบโพลารอยด์ ไม่ต้องตัด | `photo_shop.jpg` | `fgSrc` กับ `fgFrame: 'print'` หรือ `props` กับ `frame: 'print'` |
-| ฉากหลังเต็มจอ | `bg_shop.jpg` | `bgSrc: 'assets/bg_shop.webp'` |
+| Only the object, cut out | `coffee.jpg` | `fgSrc: 'assets/coffee.webp'` |
+| The whole photo as a Polaroid, no cutting | `photo_shop.jpg` | `fgSrc` with `fgFrame: 'print'`, or `props` with `frame: 'print'` |
+| A full-screen background | `bg_shop.jpg` | `bgSrc: 'assets/bg_shop.webp'` |
 
-จากนั้นทำตามหัวข้อ [เปลี่ยนภาพเป็นชิ้นกระดาษ](#เปลี่ยนภาพเป็นชิ้นกระดาษ) รูป `.HEIC` จาก iPhone แปลงเป็น JPG ก่อน ส่วน PNG ที่พื้นใสอยู่แล้วใช้ได้เลย สคริปต์จะไม่ตัดซ้ำ
+Then follow [Turn a picture into a paper piece](#turn-a-picture-into-a-paper-piece). Convert `.HEIC` files from an iPhone to JPG first. A PNG that already has a transparent background works as it is, and the script won't cut it again.
 
-**ไม่มี Python**: รูปทั้งใบ (แบบโพลารอยด์) วางเป็น `.jpg` ใน `public/assets/` แล้วอ้างชื่อไฟล์นั้นได้เลย ย่อด้านยาวให้ไม่เกินราว 1,400 px
+**Without Python**, a whole photo (the Polaroid kind) can go into `public/assets/` as a `.jpg`, and you refer to it by that file name. Shrink it so the long side is no more than about 1,400 px.
 
-ถ่ายใหม่ให้ตัดง่าย: วางบนพื้นเรียบสีเดียวที่ต่างจากวัตถุ แสงนุ่ม เห็นวัตถุครบไม่โดนตัดขอบ
+For a photo that's easy to cut out, place the object on a plain surface in one color that differs from the object, use soft light, and keep the whole object in the frame.
 
-## ภาพถ่ายที่สัญญาให้ใช้ได้
+## Photos with a free license
 
 ```
 npm run photos -- "coffee cup"
 npm run photos -- --get 3 coffee
 ```
 
-คำสั่งแรกค้น Openverse กับ Wikimedia Commons เฉพาะ CC BY, CC0 และสาธารณสมบัติ แล้วเก็บภาพตัวอย่างไว้ที่ `out/photos/` **เปิดดูภาพก่อนเลือก** ชื่อภาพมักไม่ตรงกับสิ่งที่อยู่ในภาพ คำสั่งที่สองโหลดภาพเต็มลง `raw_fg/` และพิมพ์บรรทัดเครดิตให้วาง
+The first command searches Openverse and Wikimedia Commons for CC BY, CC0 and public domain pictures only, and saves previews in `out/photos/`. **Look at the previews before you choose**, because titles often don't match what's in the picture. The second command downloads the full picture to `raw_fg/` and prints the credit line to paste.
 
-- เลือกภาพที่วัตถุเห็นครบ คมชัด มุมเดียวกับฉาก และด้านยาวอย่างน้อย 1,000 px
-- เปิดหน้าของภาพที่จะใช้ อ่านที่ผู้ถ่ายเขียนเองด้วย บางคนขอให้ติดต่อก่อนนำไปลงโซเชียล ถ้าเจอแบบนั้นให้เลือกภาพอื่น
-- เว็บจำกัดจำนวนครั้งต่อวัน ค้นด้วยคำที่ตั้งใจ ไม่ยิงรัว
-- สัญญาที่มี **SA, NC หรือ ND ใช้กับคลิปแบบนี้ไม่ได้** (บังคับสัญญาเดียวกัน ห้ามใช้ทำการค้า ห้ามดัดแปลง) ภาพจาก Google หรือโซเชียลที่ไม่บอกสัญญาก็ใช้ไม่ได้
+- Choose a picture where the whole object is visible and sharp, seen from the same angle as the scene, with a long side of at least 1,000 px.
+- Open the page of the picture you want to use and read what the photographer wrote. Some ask you to contact them before you post it on social media. If so, choose another picture.
+- The sites limit how many requests you can make in a day. Think about your search words, and don't fire off one search after another.
+- Licenses with **SA, NC or ND don't work for a clip like this**: they demand the same license, forbid commercial use, or forbid changes. Pictures from Google or social media that don't state a license can't be used either.
 
-## ภาพเจน
+## Generated pictures
 
-`npm run storyboard` เขียนพรอมป์ครบทุกชิ้นลง `assets_manifest.json` (คำบรรยายวัตถุต่อท้ายด้วยสไตล์กลางจาก `src/config/style.ts` ทั้งคลิปจึงเข้าชุดกัน) ให้ผู้ใช้เอาไปเจนด้วยเครื่องมือที่เขามี แล้ววางไฟล์ใน `raw_fg/`
+`npm run storyboard` writes a prompt for every piece to `assets_manifest.json`. Each one describes the object and ends with the shared style from `src/config/style.ts`, so the whole clip matches. The user runs the prompts in a tool of their own and puts the files in `raw_fg/`.
 
-- วัตถุและของประกอบสั่งพื้นขาวล้วน ไม่มีเงา จะตัดด้วย `--white` ได้โดยไม่ต้องลงโมเดล
-- ห้ามมีตัวหนังสือในภาพ ข้อความทุกตัวใส่ในสตอรีบอร์ด
-- อย่าเจนภาพแทนอาหารหรือสินค้าจริงของร้านแล้วทำเหมือนเป็นของจริง ใส่ `standIn` และป้าย "ภาพประกอบ"
+- For objects and props, ask for a plain white background without a shadow. Then `--white` can cut them out, and you don't need the model.
+- Keep lettering out of the picture. All text goes in the storyboard.
+- Don't generate a picture of a shop's food or product and pass it off as the real thing. Add `standIn` and the "Illustration" label.
 
-## เปลี่ยนภาพเป็นชิ้นกระดาษ
+## Turn a picture into a paper piece
 
-ต้องมี Python 3.10 ขึ้นไป (การเรนเดอร์ไม่ใช้)
+You need Python 3.10 or later (rendering doesn't use it).
 
 ```
 pip install -r scripts/requirements.txt
 python scripts/remove_bg.py
 ```
 
-ครั้งแรกโหลดโมเดลราว 1 GB และใช้แรมราว 10 GB เครื่องที่แรมน้อยกว่า 16 GB ให้ใช้ภาพพื้นขาวล้วนกับ `--white` ซึ่งเบากว่ามาก
+The first run downloads a model of about 1 GB, which uses about 10 GB of memory when it works. On a computer with less than 16 GB, use pictures on a plain white background with `--white`, which is much lighter:
 
 ```
 pip install numpy pillow opencv-python-headless
 python scripts/remove_bg.py --white
 ```
 
-สคริปต์ลบพื้นหลัง ใส่ขอบกระดาษฉีกสีขาวกับเงา แล้วบันทึกที่ `public/assets/` ดูผลทุกครั้ง
+The script removes the background, adds a white torn paper edge and a shadow, and saves the result in `public/assets/`. Look at the result every time.
 
-- ถ้าในภาพมีหลายชิ้น ให้ครอปเหลือวัตถุเดียวก่อนตัด ถ้าขอบแหว่งหรือมีเศษพื้นหลังติด ให้เปลี่ยนภาพ
-- ช่องสีขาวที่วัตถุล้อมไว้ทั้งหมด (เช่น รูหูแก้ว) จะยังเป็นสีขาวเมื่อใช้ `--white`
-- ชื่อที่มีอยู่แล้วจะถูกย่อให้พอดีกรอบเดิม ภาพใหม่จึงแทนที่ได้โดยไม่ต้องจัดฉากใหม่ ถ้ารูปทรงต่างจากเดิมมาก ให้ใช้ชื่อใหม่ หรือลบ `public/assets/<ชื่อ>.webp` ก่อน
+- If there are several things in the picture, crop it to one object before you cut it out. If the edge has bites taken out of it, or bits of background cling to it, use another picture.
+- White areas that the object fully encloses, such as the hole in a cup's handle, stay white with `--white`.
+- If the name already exists, the new picture is scaled to fit the old one's frame, so it can take its place without rearranging the scene. If the shape is very different, use a new name, or delete `public/assets/<name>.webp` first.
 
-## ลงทะเบียนภาพ
+## Register the picture
 
-ภาพใหม่ทุกชิ้นเพิ่มใน `src/data/pieces.ts` (สคริปต์พิมพ์บรรทัดเริ่มต้นให้)
+Add every new picture to `src/data/pieces.ts` (the script prints a line to start from):
 
 ```ts
 coffee: { kind: 'fg', prompt: 'White cup of latte with a leaf pattern, high three-quarter view', from: ['coffee'] },
 ```
 
-`from` คือชื่อภาพต้นทางใน `src/data/credits.ts`
+`from` names the source picture in `src/data/credits.ts`:
 
 ```ts
-coffee: { title: 'Latte', author: 'ชื่อผู้ถ่าย', license: 'CC BY 2.0', page: 'https://…' },
-photo_shop: { title: 'หน้าร้าน', author: 'ชื่อร้าน', license: 'OWN' },
+coffee: { title: 'Latte', author: 'Name of the photographer', license: 'CC BY 2.0', page: 'https://…' },
+photo_shop: { title: 'Shop front', author: 'Name of the shop', license: 'OWN' },
 ```
 
-ถ้าไม่ใช่ของจริงที่คลิปพูดถึง เพิ่ม `standIn: 'ใช้ภาพลาเต้ทั่วไปแทนลาเต้ของร้าน'` แล้วฉากนั้นต้องมีสติกเกอร์ "ภาพประกอบ" ใกล้ภาพ (คลิปอังกฤษใช้ "Illustration") ภาพในหน้าหนังสือพิมพ์เขียนไว้ใน `photoCaption` แทนได้ ฉากแฟลชสั้นเกินกว่าจะอ่านป้ายทัน จึงใช้ได้แค่ภาพของจริงหรือชิ้นที่วาด ชิ้นในคลังเป็นภาพวาดชัดเจนอยู่แล้ว ไม่ต้องมีป้าย
+If the picture doesn't show the real thing the clip talks about, add `standIn: 'A generic latte stands in for the one this shop serves'`. That scene then needs an "Illustration" sticker near the picture (a Thai clip uses the word in [thai-text.md](thai-text.md)). For a picture on the newspaper page, `photoCaption` can say it instead. A flash scene is too short for anyone to read a label, so use only pictures of the real thing or drawn pieces there. Library pieces are clearly drawings and need no label.
 
-ภาพถ่ายที่ตั้งชื่อเดียวกับชิ้นในคลังเพื่อแทนที่ ต้องเพิ่มใน `pieces.ts` เหมือนกัน ไม่อย่างนั้น `npm run storyboard` จะหยุดแล้วบอกบรรทัดที่ต้องเพิ่ม
+A photo that takes the name of a library piece has to be added to `pieces.ts` too. Otherwise `npm run storyboard` stops and tells you which line to add.
 
-จากนั้น `npm run storyboard` จะเขียน `CREDITS.md` พร้อมข้อความเครดิตที่วางใต้โพสต์ได้
+After that, `npm run storyboard` writes `CREDITS.md`, with credit text you can paste under the post.
 
-**ได้ภาพจริงมาแทนภาพประกอบทีหลัง** แก้ให้ครบ 6 จุด
+**When a real photo replaces a stand-in later**, go through all six steps:
 
-1. วางไฟล์ใหม่ใน `raw_fg/` แล้วทำเป็นชิ้นกระดาษ
-2. บรรทัดใน `pieces.ts` ใช้ `from` ชี้ภาพใหม่ และลบ `standIn`
-3. เครดิตใน `credits.ts` เป็น `license: 'OWN'` ถ้าเป็นภาพของเจ้าของคลิปเอง
-4. ลบสติกเกอร์ "ภาพประกอบ" ของฉากนั้น และคำบรรยายใต้ภาพในหน้าหนังสือพิมพ์ถ้ามี
-5. ภาพใหม่สูงกว่าเดิมจะบังคำใหญ่ ให้ลด `fgScale`
-6. `npm run storyboard` แล้ว `npm test` แล้วดู `out/sheet.jpg`
+1. Put the new file in `raw_fg/` and turn it into a paper piece.
+2. In `pieces.ts`, point `from` at the new picture and remove `standIn`.
+3. In `credits.ts`, use `license: 'OWN'` if the photo belongs to the clip's owner.
+4. Remove the "Illustration" sticker from that scene, and the caption on the newspaper page if it has one.
+5. A picture taller than the old one covers the big word. Lower `fgScale`.
+6. Run `npm run storyboard`, then `npm test`, then look at `out/sheet.jpg`.
 
-## สิทธิ์และความเหมาะสม
+## Rights and good judgment
 
-- ไม่ใช้ภาพที่เห็นหน้าคนชัด ถ้าไม่ได้รับอนุญาตจากเจ้าตัว รวมถึงคนดัง และไม่ตัดต่อให้คนจริงดูเหมือนทำหรือพูดสิ่งที่ไม่ได้ทำ
-- ไม่ใช้โลโก้แบรนด์อื่น ตัวการ์ตูน งานศิลปะร่วมสมัย และป้ายทะเบียนหรือข้อมูลส่วนตัวที่อ่านออก
-- คลิปที่พูดถึงเมืองไทย: ไม่เอาพระบรมฉายาลักษณ์ พระพุทธรูป หรือสัญลักษณ์ทางการเมืองมาตัดแปะเป็นของตกแต่ง วัดและสถานที่ถ่ายจากไกลใช้ได้
-- เครดิตไม่ใช่ใบอนุญาต ภาพที่เจ้าของไม่ได้อนุญาต ต่อให้ใส่ชื่อก็ยังใช้ไม่ได้
+- Don't use a picture that clearly shows someone's face without that person's permission, celebrities included. Don't edit a picture so that a real person seems to do or say something they didn't.
+- Don't use other brands' logos, cartoon characters, contemporary art, or license plates and personal details that can be read.
+- In clips about Thailand, don't cut out royal portraits, Buddha images or political symbols to use as decoration. Temples and landmarks seen from a distance are fine.
+- A credit isn't permission. If the owner hasn't allowed the use, naming them doesn't change that.

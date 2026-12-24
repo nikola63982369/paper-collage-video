@@ -1,4 +1,4 @@
 {
-  "note": "ข้อเท็จจริงทุกข้อที่คลิปพูดถึง พร้อมที่มา ตัวเลขบนจอที่ไม่มีในไฟล์นี้จะไม่ผ่านการทดสอบ source ใส่ลิงก์ หรือคำว่า ผู้ใช้ให้มา",
+  "note": "Every fact the clip mentions, with its source. A number on screen that isn't in this file fails the test. For source, give a link or the words: provided by the user",
   "facts": []
 }

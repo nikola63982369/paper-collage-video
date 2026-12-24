@@ -1,88 +1,88 @@
-# สตอรีบอร์ด: วางฉากให้อ่านทันและดูมีมิติ
+# Storyboard: scenes with depth that people have time to read
 
-ทุกอย่างของคลิปอยู่ใน `src/data/storyboard.ts` ชื่อฟิลด์ทั้งหมดพร้อมคำอธิบายอยู่ใน `src/types.ts` ฉากในเทมเพลตเป็นแบบอย่างที่ผ่านการตรวจแล้ว คัดลอกฉากที่ใกล้เคียงมาแก้เร็วกว่าเขียนใหม่
+The whole clip is described in `src/data/storyboard.ts`. Every field name is explained in `src/types.ts`. The scenes in the template have passed all the checks, so it's quicker to copy the closest one and change it than to write a new one.
 
-สารบัญ: [เวลา](#เวลา) · [ผังจอ](#ผังจอ) · [ชั้นความลึก](#ชั้นความลึก) · [สูตรฉาก](#สูตรฉาก) · [ข้อความที่ต้องแก้ทุกครั้ง](#ข้อความที่ต้องแก้ทุกครั้ง) · [เมื่อการทดสอบไม่ผ่าน](#เมื่อการทดสอบไม่ผ่าน)
+Contents: [Timing](#timing), [Screen layout](#screen-layout), [Depth](#depth), [Scene recipes](#scene-recipes), [Text to change every time](#text-to-change-every-time), [When a test fails](#when-a-test-fails)
 
-## เวลา
+## Timing
 
-- ใช้ `beats` นับเป็นจังหวะเพลง 1 จังหวะ = 0.625 วินาที รอยตัดจะตกตรงจังหวะให้เอง
-- ฉากปกติ `beats: 4` (2.5 วินาที) ข้อความยาวใช้ 5–6 ฉากแฟลช `beats: 1` กับ `isFlashBeat: true`
-- คลิป 8 ฉาก ฉากละ 4 จังหวะ ได้ราว 20 วินาที
-- คนดูอ่านได้ราว 14 ตัวอักษรต่อวินาที (ไม่นับสระบน สระล่าง วรรณยุกต์) ข้อความทุกชิ้นต้องอยู่นิ่งอย่างน้อย 1.3 วินาที คำใหญ่และแถบล่าง 1.6 วินาที
-- ความยาวที่ยังตัวใหญ่ (ไทยไม่นับสระบน สระล่าง วรรณยุกต์ อังกฤษนับทุกตัว): คำใหญ่บรรทัดละไม่เกิน 7 ตัว แถบล่างไม่เกิน 20 ตัว เกิน 28 ตัวล้นจอ
-- ลำดับที่ชิ้นโผล่ตั้งด้วย `delayFrames` / `fgDelay` / `heroWordDelay` (24 เฟรม = 1 วินาที): คำใหญ่ 5 → ตัวเอก 5–7 → ป้าย 9 → แถบล่าง 13 ติดลบแปลว่าเริ่มขึ้นก่อนฉากจะเริ่ม ฉากเปิดใช้ `heroWordDelay: -14` คำใหญ่จะครบคำตั้งแต่เฟรมแรก เป็นภาพปกได้
+- Count in beats of the music with `beats`. One beat is 0.625 seconds, and the cuts land on the beat by themselves.
+- A normal scene is `beats: 4` (2.5 seconds), or 5–6 when there's more to read. A flash scene is `beats: 1` with `isFlashBeat: true`.
+- Eight scenes of 4 beats each make a clip of about 20 seconds.
+- Viewers read about 14 characters per second. In Thai, vowels above and below the line and tone marks don't count. Every text has to stay still for at least 1.3 seconds, and the big word and the bottom label for 1.6 seconds.
+- The letters stay large up to 7 characters per line in the big word and 20 in the bottom label (counted the same way, and in English every character counts). Beyond 28 the label runs off the screen.
+- `delayFrames`, `fgDelay` and `heroWordDelay` set the order in which pieces appear (24 frames = 1 second): big word 5, subject 5–7, tag or sticker 9, bottom label 13. A negative number starts a piece before the scene does. The opening scene uses `heroWordDelay: -14`, so the whole word is there from the first frame and the frame works as a cover picture.
 
-## ผังจอ
+## Screen layout
 
-จอ 1080×1920 ตำแหน่ง `xPercent` / `yPercent` คือจุดกึ่งกลางของชิ้น (0,0 = มุมซ้ายบน)
+The screen is 1080×1920. `xPercent` / `yPercent` give the center of the piece (0,0 = top left corner).
 
-| ช่วง (y) | ใช้ทำอะไร |
+| Area (y) | What goes there |
 |---|---|
-| 0–12% | ปุ่มบนของแอปทับ ใส่ได้แค่ฟ้า เมฆ ไฟประดับ |
-| 12–38% | ป้ายเล็ก (`subtitleTop`) และคำใหญ่ (`heroWord`) |
-| 38–72% | ตัวเอก บังขอบล่างของคำใหญ่ได้นิดเดียว ให้ดูว่าคำอยู่ข้างหลัง |
-| 72–78% | แถบข้อความล่าง (`subtitleBottom`) |
-| 78–100% | แคปชันของแอปทับ ใส่พื้น ผ้าปูโต๊ะ ดอกไม้ ให้ภาพเต็มแต่ห้ามมีข้อความ |
-| ขวาสุด 11% | ปุ่มไลก์และคอมเมนต์ทับ ห้ามมีข้อความ |
+| 0–12% | Covered by the app's buttons at the top. Only sky, clouds and string lights |
+| 12–38% | The top label (`subtitleTop`) and the big word (`heroWord`) |
+| 38–72% | The subject. It may cover a sliver of the big word's lower edge, so the word looks like it's behind |
+| 72–78% | The bottom label (`subtitleBottom`) |
+| 78–100% | Covered by the app's caption. Ground, a tablecloth or flowers, to fill the picture, but no text |
+| The right-hand 11% | Covered by the like and comment buttons. No text |
 
-`fgBottomPercent` คือระยะจากขอบล่างของจอถึงขอบล่างของตัวเอก ปกติ 28–31 เมื่อมีแถบล่าง `fgScale` คือความกว้างเทียบกับจอ (0.8 = 80%)
+`fgBottomPercent` is the distance from the bottom of the screen to the bottom of the subject, normally 28–31 when there's a bottom label. `fgScale` is its width relative to the screen (0.8 = 80%).
 
-`heroWordYPercent`, `midgroundYPercent` คิดจากความ**กว้าง**จอ (1% = 10.8 px) ไม่ใช่ความสูง คำใหญ่ปกติอยู่ที่ 24–26
+`heroWordYPercent` and `midgroundYPercent` are measured in % of the screen's **width** (1% = 10.8 px), although they set a height. The big word normally sits at 24–26.
 
-สีคำใหญ่ไม่ต้องตั้งเมื่อใช้ฉากหลังในคลัง ระบบเลือกสีที่อ่านออกให้ (ปกติแดง บนพื้นแดงหรือส้มเป็นขาว บนพื้นกลางคืนเป็นเหลือง) ฉากหลังของคุณเองที่เข้มหรือออกแดง ใส่ `wordColor` ใน `pieces.ts` หรือ `heroWordColor` ในฉาก
+With a background from the library you don't have to set the color of the big word. The layout picks one that can be read: normally red, white on red or orange, yellow on a night sky. For a dark or reddish background of your own, set `wordColor` in `pieces.ts` or `heroWordColor` in the scene.
 
-## ชั้นความลึก
+## Depth
 
-ภาพดูมีมิติเพราะแต่ละชั้นขยับไม่เท่ากันตอนกล้องเคลื่อน ฉากที่ดีมีครบ 5 ชั้น
+The picture looks deep because each layer moves by a different amount when the camera moves. A good scene has all five layers:
 
-1. `bgSrc` ท้องฟ้าหรือกระดาษเต็มจอ
-2. `midgroundSrc` ภูเขา เมือง หรือชิ้น `layer: 'back'` เช่น เมฆ
-3. `heroWord` คำใหญ่
-4. ชิ้น `layer: 'mid'` เช่น พื้น ผ้าปูโต๊ะ แล้วทับด้วยตัวเอก `fgSrc`
-5. ชิ้นหน้าสุด (ไม่ใส่ `layer`) เช่น ดอกไม้มุมจอ ป้ายราคา
+1. `bgSrc`: a sky or a sheet of paper that fills the screen
+2. `midgroundSrc`: mountains or a city, or pieces with `layer: 'back'`, such as clouds
+3. `heroWord`: the big word
+4. Pieces with `layer: 'mid'`, such as the ground or a tablecloth, and the subject `fgSrc` on top of them
+5. Pieces right at the front (no `layer`), such as flowers in the corners or a price tag
 
-ชิ้นที่เป็นพื้นหรือท้องฟ้าใส่ `entry: 'NONE'` ให้อยู่ตั้งแต่ต้น ชิ้นที่อยากให้เด้งเข้ามาไม่ต้องใส่ (ค่าเริ่มต้น `SNAP_POP`) มุมล่างซ้ายขวาควรมีใบไม้หรือดอกไม้ล้นขอบจอเล็กน้อย ภาพจะไม่โล่ง
+Give ground and sky pieces `entry: 'NONE'`, so they're there from the start. Pieces that should bounce in need nothing, because `SNAP_POP` is the default. Let leaves or flowers spill a little over the bottom corners, so the picture doesn't look empty.
 
-ฉากหนึ่งมีชิ้นที่เด้งเข้ามา 3–6 ชิ้นกำลังดี มากกว่านั้นตาตามไม่ทัน
+Between 3 and 6 pieces bouncing in is about right for one scene. The eye can't follow more.
 
-## สูตรฉาก
+## Scene recipes
 
-| ฉาก | ส่วนประกอบ | ดูตัวอย่าง |
+| Scene | What it's made of | Example |
 |---|---|---|
-| เปิดเรื่อง | คำใหญ่ `heroWordDelay: -14` ตัวเอกที่บอกเรื่อง ป้ายเล็กชวนอ่าน | `s01_hook` |
-| ข้อที่ N | ป้ายเลข `badge` แบบ `STAMP` คำใหญ่ ตัวเอก แถบล่าง | `s02_story`, `s05_render` |
-| เลือกหรือเทียบภาพ | รูปโพลารอยด์ `frame: 'print'` เอียงคนละทาง | `s03_pictures` |
-| แฟลช | พื้นสีจัด คำเดียว ตัวเอกพุ่งเข้า เพลงหยุดกึก ไม่ใช้ภาพที่ต้องมีป้าย "ภาพประกอบ" | `s04_flash` |
-| ราคา | ป้าย `tag` แบบ `STAMP` วางข้อความด้วย `texts` ตามตำแหน่งใน [pictures.md](pictures.md#ชิ้นในคลัง) | ตัวอย่างร้านอาหาร (ใช้ป้ายของตัวเอง ตำแหน่งต่างกันเล็กน้อย) |
-| สรุป | `isFlatLay: true` กับ `newspaper` หัวข้อสั้น ๆ ไม่เกิน 4 ช่อง ข้อความยาวขึ้น ภาพในหน้าจะหดให้เอง ภาพ (`photoSrc`) ใช้ชิ้นไหนก็ได้ แก้ `photoCaption` ให้ตรงกับภาพ | `s06_news` |
-| ชวนคุย | คำถามบนป้ายเล็ก คำใหญ่บอกให้ทำอะไร หัวใจเด้งตาม | `s07_cta` |
+| Opening | A big word with `heroWordDelay: -14`, a subject that shows the topic, a top label that draws people in | `s01_hook` |
+| Point N | A number `badge` with `STAMP`, a big word, a subject, a bottom label | `s02_story`, `s05_render` |
+| Choosing or comparing pictures | Polaroids with `frame: 'print'`, each tilted a different way | `s03_pictures` |
+| Flash | A strong background color, one word, a subject that rushes in, and the music stops dead. No pictures that need an "Illustration" label | `s04_flash` |
+| Price | A `tag` with `STAMP`, its text placed with `texts` at the position given in [pictures.md](pictures.md#the-library) | The restaurant example (it has its own tag, so the position differs a little) |
+| Summary | `isFlatLay: true` with `newspaper`: short items, no more than 4 columns. When the text gets longer, the picture on the page shrinks to make room. The picture (`photoSrc`) can be any piece, and `photoCaption` has to match it | `s06_news` |
+| Invitation | A question on the top label, a big word that says what to do, and a heart that bounces in after it | `s07_cta` |
 
-ข้อความบนชิ้นกระดาษ (เลขบนป้าย ราคา) ใส่ด้วย `texts` ของชิ้นนั้น ไม่ฝังในภาพ จึงแก้ได้เสมอและภาษาไทยไม่เพี้ยน `size` คิดเป็น % ของความกว้างชิ้น
+Text on a paper piece, such as the number on a badge or a price, goes in that piece's `texts` and never into the picture. That way you can always change it, and Thai text stays correct. `size` is a % of the piece's width.
 
-อย่าให้ฉากติดกันใช้พื้นหลังสีเดียวกัน และอย่าใช้ตัวเอกซ้ำในฉากติดกัน
+Don't give neighboring scenes a background of the same color, and don't use the same subject twice in a row.
 
-## ข้อความที่ต้องแก้ทุกครั้ง
+## Text to change every time
 
-ของเทมเพลตติดไปกับคลิปใหม่ได้ง่าย เช็กให้ครบ: `TITLE`, `voiceover` ทุกฉาก (คลิปไม่มีเสียงพากย์จนกว่าจะใส่ `AUDIO.voiceSrc` แต่บทนี้ไปอยู่ใน `storyboard.json`), ข้อความใน `newspaper`, และ `WRAPPER_CONFIG` ถ้าจะใช้กรอบ BEFORE / AFTER ชื่อผู้ใช้และคอมเมนต์ในกรอบต้องแต่งให้เห็นชัดว่าเป็นตัวอย่าง อย่าอ้างชื่อคนจริง
+Text from the template easily slips into a new clip. Check all of it: `TITLE`, `voiceover` in every scene (the clip has no voice until you set `AUDIO.voiceSrc`, but this narration ends up in `storyboard.json`), the text in `newspaper`, and `WRAPPER_CONFIG` with its `labels` if you use the BEFORE / AFTER frame. The user name and the comment in the frame have to be clearly made up. Don't use a real person's name.
 
-## เมื่อการทดสอบไม่ผ่าน
+## When a test fails
 
-| ข้อความ | แก้ที่ |
+| Message | What to do |
 |---|---|
-| `อยู่ 1.10 วินาที ต้องอย่างน้อย 1.60` | ตัดข้อความให้สั้นลงก่อน ถ้าสั้นไม่ได้แล้วเพิ่ม `beats` หรือลด delay |
-| `ชิดขอบซ้าย` / `ถึง x=` | ลบ `heroWordSize` ให้ระบบคำนวณเอง หรือใช้คำสั้นลง |
-| `ถึง x=… เกิน 968` | แถบข้อความเข้าใต้ปุ่มของแอป ตัดคำให้สั้นลง หรือลบ `subtitleBottomSize` / `subtitleTopSize` ให้ระบบย่อเอง |
-| `อยู่ใต้แคปชันของแอป` / `อยู่ใต้ปุ่ม…` / `หลุดขอบซ้าย` | ย้ายแถบหรือชิ้นนั้นตามที่ข้อความบอก แผ่นตรวจไม่วาดปุ่มของแอปให้เห็น จึงต้องเชื่อข้อความนี้ |
-| `พิมพ์ แ เป็นตัวเดียว` | พิมพ์คำนั้นใหม่ ตามองไม่ออกว่าผิด |
-| `จบกลางจอ` | ใช้ตัวเลขที่ข้อความบอก พื้นกับผ้าปูโต๊ะต้องยาวเลยขอบล่างของจอ ให้ขยายแทนการเลื่อนลง ของที่วางอยู่จะได้ไม่ลอย |
-| `ข้อความในหน้าหนังสือพิมพ์ยาวเกินไป` | ตัดพาดหัวหรือข้อความในช่อง ให้เหลือที่พอเห็นภาพ |
-| `ใหญ่เกินที่ว่าง` / `เลยขอบที่ว่าง` | ข้อความบนป้ายหรือจอล้นชิ้น ใช้ค่าที่ข้อความบอก |
-| `ต้องมีสติกเกอร์ "ภาพประกอบ"` | เพิ่ม `stickers: [{ id: 'demo', text: 'ภาพประกอบ', xPercent: 18, yPercent: 66, size: 32 }]` คลิปอังกฤษใช้ `'Illustration'` |
-| `ไม่ใช่ภาพในคลังแล้ว` | วางบรรทัดที่ข้อความบอกลงใน `src/data/pieces.ts` แล้วใส่ที่มาใน `credits.ts` |
-| ตัวเลขในข้อหา facts | เพิ่มที่มาใน `facts.json` หรือเอาตัวเลขออก |
-| `ดังที่เฟรม … แต่ฉากเพิ่งเห็นที่เฟรม …` | เพิ่ม delay ของชิ้นแรกที่เด้งเข้ามา (ฉากที่เข้าด้วย whip-pan ใช้ 5 ขึ้นไป) |
-| `ยอด … dBFS` | ตั้ง `musicVolume` หรือ `voiceVolume` ตามที่ข้อความบอก หรือเลื่อน delay ของชิ้นที่เสียงลงพร้อมกัน 4–5 เฟรม |
-| `ต้องเป็น WAV 48 kHz` | แปลงไฟล์ด้วยคำสั่งที่ข้อความบอก |
-| `กล้องนิ่ง` | ให้ `scaleFrom` กับ `scaleTo` ต่างกัน เช่น 1.0 → 1.06 หรือเลื่อน หรือหมุนเล็กน้อย |
-| ไฟล์ส่งออกไม่ตรง | รัน `npm run storyboard` |
+| `is on screen for … s and needs at least …` | Shorten the text first. If it can't get any shorter, add `beats` or lower the delay |
+| `too close to the left edge` / `under the app's buttons. Remove heroWordSize` | Remove `heroWordSize` so the layout works out the size, or use a shorter word |
+| `reaches x=…, past …` | The label runs under the app's buttons. Shorten it, or remove `subtitleBottomSize` / `subtitleTopSize` so it shrinks by itself |
+| `is under the app's caption` / `is under the app's buttons` / `runs off the left edge` | Move the label or piece the way the message says. The contact sheet doesn't show the app's buttons, so trust the message |
+| `Thai vowel typed as two characters` | Type the word again. You can't see this mistake by eye |
+| `ends partway down the screen` | Use the numbers in the message. Ground and tablecloths have to reach past the bottom of the screen. Enlarge them and don't move them down, or the things standing on them will float |
+| `the newspaper page has too much text` | Cut the headline or the text in the columns until there's room for the picture |
+| `is too big for the space` / `runs past the edge of the space` | The text doesn't fit on the tag or display. Use the value in the message |
+| `needs an "Illustration" sticker` | Add `stickers: [{ id: 'demo', text: 'Illustration', xPercent: 18, yPercent: 66, size: 32 }]`. In a Thai clip, use the word in [thai-text.md](thai-text.md) |
+| `No longer the library's own pictures` | Paste the line from the message into `src/data/pieces.ts`, then add the source to `credits.ts` |
+| `Add the source to facts.json` | Add the source of that number, or take the number out |
+| `plays at frame …, but the scene only appears at frame …` | Raise the delay of the first piece that bounces in. A scene that enters with a whip pan needs 5 or more |
+| `peaks at … dBFS` | Set `musicVolume` or `voiceVolume` to the value in the message, or shift the delay of pieces that land together by 4–5 frames |
+| `must be a 48 kHz WAV` | Convert the file with the command in the message |
+| `the camera doesn't move` | Give `scaleFrom` and `scaleTo` different values, such as 1.0 → 1.06, or pan or rotate a little |
+| `Out of date` | Run `npm run storyboard` |

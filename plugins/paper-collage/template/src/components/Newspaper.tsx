@@ -8,7 +8,7 @@ import { pieceOf } from '../utils/pieceOf';
 
 const INK = '#231F1E';
 
-/** ขนาดตัวอักษรและความสูงบรรทัด (cqw = % ของความกว้างแผ่น) */
+/** Font sizes and line heights (cqw = % of the sheet's width) */
 interface Role { size: number; line: number; font: FontRole }
 const TYPE = {
   kicker: { size: 3.6, line: 1.5, font: 'ui' },
@@ -19,10 +19,10 @@ const TYPE = {
   body: { size: 3.2, line: 1.45, font: 'ui' },
 } satisfies Record<string, Role>;
 const type = ({ size, line, font }: Role): React.CSSProperties => ({ ...THEME.fonts[font], fontSize: `${size}cqw`, lineHeight: line });
-/** วรรณยุกต์ซ้อนสูงเกินบรรทัด ไม่เผื่อจะชนเส้นใต้หัวเล็ก */
+/** A stacked tone mark is taller than the line. Without extra room it touches the rule under the kicker */
 const liftOf = (headline: string): number => (stacked(headline) ? 2.4 : 0);
 
-/** ความสูงที่เหลือให้ภาพ (cqw) หลังวางข้อความครบ ประมาณจากความกว้างตัวอักษร ใช้เตือนในการทดสอบ */
+/** Height left for the picture (cqw) once all the text is in place, estimated from the letter widths. The tests use it for their warning */
 export const photoRoomOf = ({ kicker, headline, photoCaption, columns }: Pick<NewspaperConfig, 'kicker' | 'headline' | 'photoCaption' | 'columns'>): number => {
   const tall = (text: string | undefined, { size, line, font }: Role, width: number) =>
     (text ?? '').split('\n').reduce((n, row) => n + (row ? Math.ceil((emOf(row, font) * size) / width) : 0), 0) * size * line;
@@ -34,10 +34,10 @@ export const photoRoomOf = ({ kicker, headline, photoCaption, columns }: Pick<Ne
   return 118.4 - used;
 };
 
-/** ภาพถ่ายและฉากหลังขยายเต็มช่อง ส่วนชิ้นตัดแปะ (ถ้วย ร้าน เรือ) ใส่ทั้งชิ้น ไม่ให้ถูกตัดหัวตัดท้าย */
+/** Photos and backgrounds fill the frame. Cut-outs (a cup, a shop, a boat) are shown whole, so nothing gets cropped off */
 export const photoFit = (src: string): 'cover' | 'contain' => (['fg', 'prop', 'wipe'].includes(pieceOf(src)?.kind ?? '') ? 'contain' : 'cover');
 
-/** หน้าหนังสือพิมพ์: แผ่นกระดาษเป็นภาพ ส่วนพาดหัว คอลัมน์ และคำบรรยายภาพเป็นตัวหนังสือจริง (DOM) */
+/** The newspaper page: the sheet is a picture, while the headline, columns and caption are live text */
 export const Newspaper: React.FC<{ config: NewspaperConfig; seed: string }> = ({ config, seed }) => {
   const { fps, pFrame, since } = usePaperTime();
   const e = getEntry('SNAP_POP', since(config.delayFrames ?? 0), fps);
@@ -57,7 +57,7 @@ export const Newspaper: React.FC<{ config: NewspaperConfig; seed: string }> = ({
       }}
     >
       <Img src={resolveSrc(config.sheetSrc)} style={{ display: 'block', width: '100%' }} />
-      {/* 1cqw = 1% ของความกว้างแผ่น จึงย่อขยายทั้งหน้าได้โดยสัดส่วนไม่เพี้ยน ข้อความยาวขึ้น ภาพหดลงเอง ข้อความจึงไม่ล้นกระดาษ */}
+      {/* 1cqw = 1% of the sheet's width, so the page scales without changing its proportions. Longer text makes the picture smaller, so the text never runs off the paper */}
       <div
         style={{
           position: 'absolute',

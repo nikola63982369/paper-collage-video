@@ -1,57 +1,57 @@
 ---
 name: share
-description: 'ทำหน้าเว็บให้กดเล่นและดาวน์โหลดคลิป MP4 ได้จริง แล้วเผยแพร่เป็นลิงก์. Use when someone wants to send a clip as a link, or says the download button on a video page or Claude artifact does nothing.'
-argument-hint: ไฟล์.mp4 [แบบอื่น.mp4]
+description: 'Make a web page where people can play an MP4 clip and actually download it, then publish it as a link. Use when someone wants to send a clip as a link, or says the download button on a video page or Claude artifact does nothing.'
+argument-hint: file.mp4 [other-version.mp4]
 ---
 
-# หน้าเว็บให้กดเล่นและดาวน์โหลดคลิป
+# A web page to play and download a clip
 
-ไฟล์: $ARGUMENTS
+File: $ARGUMENTS
 
-ถ้าไม่ได้บอกไฟล์ ให้ใช้ `out/paper_collage.mp4`
+Talk to the user in their own language. If they didn't name a file, use `out/paper_collage.mp4`.
 
-การเผยแพร่คือส่งคลิปออกไปนอกเครื่อง ก่อนถึงขั้นที่ 2 บอกผู้ใช้ทุกครั้งว่าไฟล์ไหนจะขึ้นไปที่ไหน และใครเปิดได้ แล้วรอให้ตอบตกลง เริ่มจากแบบส่วนตัวเสมอ จะเปิดให้คนอื่นดูเมื่อไร ผู้ใช้เป็นคนเลือก
+Publishing sends the clip off the user's computer. Before step 2, every time, tell them which file goes where and who can open it, and wait for a yes. Always start with a private page. When to open it up to others is the user's decision.
 
-## 1. ตรวจไฟล์ แล้วสร้างหน้า
+## 1. Check the file, then build the page
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "ไฟล์.mp4"
-node "${CLAUDE_PLUGIN_ROOT}/scripts/build_page.mjs" "ไฟล์.mp4" --title "ชื่อคลิป" --credits CREDITS.md --out out/page
+node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "file.mp4"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/build_page.mjs" "file.mp4" --title "Title of the clip" --credits CREDITS.md --out out/page
 ```
 
-ไฟล์ไม่ผ่านการตรวจ ให้แก้ก่อนด้วย `/paper-collage:check` ไม่อย่างนั้นหน้าเว็บเล่นได้ แต่ไฟล์ที่คนกดดาวน์โหลดไปจะเปิดไม่ได้
+If the file fails the check, repair it first with `/paper-collage:check`. Otherwise the clip plays on the page, but the file that people download won't open.
 
-- คลิปเดียวกันหลายแบบ (ไม่เกิน 3) ใส่หลายไฟล์ แล้วตั้งชื่อปุ่มด้วย `--label` ตามลำดับ และหมายเหตุใต้คลิปด้วย `--note` อย่าตั้งชื่อปุ่มว่า "เต็มจอ" คนจะนึกว่ากดแล้วขยายภาพ ใช้คำอย่าง "ไม่มีกรอบ" แทน
-- `--credits` ใส่เมื่อมี `CREDITS.md` ของโปรเจกต์ ภาพ CC BY บังคับให้เครดิต
-- `--cover 2` เลือกวินาทีของภาพปก ไม่ใส่จะใช้วินาทีที่ 1.7 ซึ่งข้อความฉากแรกขึ้นครบแล้ว
-- `--lang en` ข้อความในหน้าเป็นภาษาอังกฤษ ใช้เมื่อคนดูไม่ได้อ่านไทย
-- `--out` เป็นโฟลเดอร์ใหม่ หรือโฟลเดอร์ที่คำสั่งนี้สร้างไว้ ถ้ามีไฟล์อื่นอยู่คำสั่งจะหยุดเอง
-- หน้าจัดไว้สำหรับคลิปแนวตั้ง คลิปแนวนอนเล่นได้แต่จะเล็ก
+- For several versions of the same clip (up to 3), list all the files. Name their buttons with `--label` in the same order, and add a note under each clip with `--note`. Don't call a button "Full screen", because people will expect it to enlarge the picture. "Without frame" is clearer.
+- Add `--credits` when the project has a `CREDITS.md`. CC BY pictures require a credit.
+- `--cover 2` chooses the second that the cover picture is taken from. Without it, that's 1.7 seconds, when all the text of the first scene is up.
+- `--lang th` puts the page's own text in Thai. Use it when the people who open the page read Thai.
+- `--out` is a new folder, or one that this command made before. If other files are in it, the command stops.
+- The page is laid out for vertical clips. Horizontal clips play too, but they're small.
 
-ได้โฟลเดอร์ที่มี `index.html` ภาพปก ไฟล์เบาสำหรับเล่น และไฟล์สำหรับโพสต์ พร้อมรายการไฟล์แบบ JSON ถ้าคลิปใหญ่กว่า 16 MB คำสั่งจะบีบให้ ใช้เวลาราว 1 นาที รันแบบเบื้องหลังได้ และพิมพ์ขนาดก่อนกับหลังไว้
+You get a folder with `index.html`, the cover picture, a light file for playing and a file for posting, and a list of the files as JSON. A clip larger than 16 MB is compressed. That takes about a minute, can run in the background, and the command prints the size before and after.
 
-เปิดภาพปกดูก่อนเผยแพร่ว่าอ่านรู้เรื่อง ถ้ามีเครื่องมือจับภาพหน้าเว็บ เปิดดูทั้งหน้าด้วย
+Open the cover picture before you publish and make sure it can be read. If you have a tool that takes screenshots of web pages, look at the whole page too.
 
-## 2. เผยแพร่
+## 2. Publish
 
-**มีเครื่องมือทำ artifact ของ Claude**
+**If you have a tool for Claude artifacts:**
 
-1. เผยแพร่ทุกไฟล์ในรายการพร้อมกัน ใช้ชื่อตาม `as` อย่าฝังวิดีโอในหน้าเป็น data URI
-2. ประกาศความสามารถ `downloads` ให้หน้านั้น: `{"downloads": {}}` ถ้าไม่ประกาศ ปุ่มดาวน์โหลดจะใช้ไม่ได้
-3. ได้ลิงก์แล้ว สร้างหน้าอีกรอบโดยเพิ่ม `--link "ลิงก์นั้น"` แล้วเผยแพร่ทับ คนที่เปิดในแอปที่บันทึกไฟล์ไม่ได้จะมีปุ่มคัดลอกลิงก์ไปเปิดในเบราว์เซอร์
+1. Publish all the files in the list together, under the names in `as`. Don't embed the video in the page as a data URI.
+2. Declare the `downloads` capability for the page: `{"downloads": {}}`. Without it, the download button doesn't work.
+3. When you have the link, build the page again with `--link "that link"` and publish it over the first one. People who open the page in an app that can't save files then get a button that copies the link, so they can open it in a browser.
 
-**ไม่มี** อัปทั้งโฟลเดอร์ขึ้นที่ฝากเว็บแบบไฟล์นิ่งที่ผู้ใช้มีอยู่ หน้าเดียวกันนี้ใช้ได้ทันที ปุ่มดาวน์โหลดจะทำงานแบบเว็บปกติ จะดูในเครื่องก่อน ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ เช่น `npx serve out/page`
+**If you don't**, upload the whole folder to a static web host the user already has. The same page works there right away, and the download button behaves as it does on any website. To look at it on your own computer first, open it through a web server, such as `npx serve out/page`.
 
-## 3. บอกผู้ใช้
+## 3. Tell the user
 
-ให้ลิงก์ บอกว่าใครเปิดได้ ถ้าไฟล์ถูกบีบ บอกว่าไฟล์ที่คมที่สุดคือต้นฉบับในเครื่อง และบอกวิธีบันทึกบน iPhone: กดดาวน์โหลด → กดยืนยันในหน้าต่าง → เลือก "บันทึกวิดีโอ" ถ้ายังไม่ได้ลองบนโทรศัพท์จริง ให้บอกตรง ๆ
+Give them the link and say who can open it. If the file was compressed, say that the sharpest version is the original on their computer. Explain how to save it on an iPhone: press download, confirm in the window that opens, then choose "Save Video". If you haven't tried it on a real phone, say so.
 
-## ทำไมหน้านี้ถึงเขียนแบบนี้
+## Why the page is written this way
 
-มาจากปัญหาที่เจอจริงตอนส่งคลิปให้คนดู แก้หน้าเว็บเมื่อไร อย่าทำให้ข้อเหล่านี้หาย
+Each of these comes from a problem that people had with a clip they were sent. Keep them all working when you change the page.
 
-- ใน artifact ของ Claude ลิงก์ `<a download>` เปิดแท็บใหม่ และเมนูดาวน์โหลดของตัวเล่นวิดีโอ **ถูกบล็อกทั้งหมด** ทางเดียวคือ `(await claude.use('downloads')).save({ filename, data })`
-- ต้องเรียก `save` ในจังหวะที่คนกด และไฟล์ไม่เกิน 16 MiB จึงได้ไฟล์ในการกดครั้งเดียว ใหญ่กว่านั้นมีหน้าต่างให้ยืนยันก่อน หน้านี้จึงโหลดไฟล์รอไว้และบีบไฟล์ให้พอดี
-- `claude.use()` บางครั้งไม่ตอบ และบางแอปบันทึกไม่ได้เลย จึงต้องบอกสถานะตลอด และมีทางออกให้คัดลอกลิงก์
-- วิดีโอบางครั้งสตรีมไม่ขึ้นโดยไม่มี error หน้านี้จึงเปลี่ยนไปโหลดทั้งไฟล์เองเมื่อเงียบเกิน 8 วินาที
-- ชื่อไฟล์ในหน้าเป็นอังกฤษล้วน บางเครื่องบันทึกชื่อไทยแล้วเพี้ยน
+- Inside a Claude artifact, `<a download>` links, opening a new tab, and the video player's own download menu are **all blocked**. The only way through is `(await claude.use('downloads')).save({ filename, data })`.
+- One press is enough to get the file only if `save` is called at the moment of the press and the file is no larger than 16 MiB. Anything larger opens a window that asks for confirmation first. So the page fetches the file ahead of time, and the file is compressed to fit.
+- `claude.use()` sometimes doesn't answer, and some apps can't save files at all. So the page always says what it's doing, and offers to copy the link as a way out.
+- A video sometimes fails to start streaming without any error. After 8 seconds of silence the page downloads the whole file itself.
+- File names on the page are in English only, because some devices garble Thai names when they save a file.

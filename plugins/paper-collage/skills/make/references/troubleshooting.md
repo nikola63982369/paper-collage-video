@@ -1,36 +1,36 @@
-# เมื่อมีอะไรติดขัด
+# When something goes wrong
 
-อ่านข้อความ error จนจบก่อน ส่วนใหญ่บอกสาเหตุตรง ๆ แก้ที่สาเหตุ อย่าปิดการทดสอบหรือการตรวจไฟล์
+Read the error message to the end first. Most of them say plainly what the cause is. Fix the cause, and don't switch off a test or the file check.
 
-## ติดตั้งและเรนเดอร์
+## Installing and rendering
 
-| อาการ | สาเหตุและทางแก้ |
+| What you see | Cause and fix |
 |---|---|
-| `npm install` ไม่ผ่าน หรือ `Unsupported engine` | Node.js เก่ากว่า 22 ติดตั้งรุ่น LTS จาก https://nodejs.org |
-| เรนเดอร์ครั้งแรกค้างหรือโหลดไม่ได้ | Remotion กำลังโหลดเบราว์เซอร์สำหรับวาดภาพ (ครั้งเดียว) ลอง `npx remotion browser ensure` ถ้าเน็ตบริษัทบล็อก ให้เปิดเว็บตาม https://www.remotion.dev/docs/miscellaneous/chrome-headless-shell |
-| `Failed to launch the browser process` บน Linux หรือ WSL | ขาดไลบรารีของระบบ ติดตั้งตาม https://www.remotion.dev/docs/miscellaneous/linux-dependencies |
-| เครื่องค้าง แรมหมด หรือ `Target closed` | วาดพร้อมกันหลายเฟรมเกินไป `npm run render -- --concurrency=2` ถ้ายังไม่ไหวใช้ 1 |
-| `ไม่ผ่าน … เฟรมที่วาดไม่เสร็จ` | เครื่องทำงานหนักตอนเรนเดอร์ บางเฟรมมีแถบสีพื้น ปิดโปรแกรมอื่น แล้วเรนเดอร์ใหม่ด้วย `--concurrency=2` |
-| ภาพไม่ขึ้น `404` | ชื่อไฟล์ใน `src` ไม่ตรงกับใน `public/` ตัวพิมพ์เล็กใหญ่ต้องตรงกันด้วย |
-| คำสั่งหาไฟล์ไม่เจอทั้งที่ไฟล์มีอยู่ (มักเป็นบน Windows) | ย้ายโปรเจกต์ไปโฟลเดอร์ชื่ออังกฤษ พาธสั้น นอก OneDrive เช่น `C:\clips\my-clip` |
+| `npm install` fails, or `Unsupported engine` | Node.js is older than 22. Install the LTS version from https://nodejs.org |
+| The first render hangs or can't download something | Remotion is downloading the browser it draws with, which happens once. Try `npx remotion browser ensure`. If a company network blocks it, allow the sites listed at https://www.remotion.dev/docs/miscellaneous/chrome-headless-shell |
+| `Failed to launch the browser process` on Linux or WSL | System libraries are missing. Install the ones listed at https://www.remotion.dev/docs/miscellaneous/linux-dependencies |
+| The computer freezes or runs out of memory, or `Target closed` | Too many frames are being drawn at once. Run `npm run render -- --concurrency=2`, and if that's still too much, use 1 |
+| `FAIL … fully painted` | The computer was too busy during the render, and some frames show strips of bare background. Close other programs and render again with `--concurrency=2` |
+| A picture doesn't show, `404` | The file name in `src` doesn't match the one in `public/`. Upper and lower case matter |
+| A command can't find a file that exists (mostly on Windows) | Move the project to a folder with an English name and a short path, outside OneDrive, such as `C:\clips\my-clip` |
 
-## ดูคลิปบนมือถือไม่ได้
+## The clip won't play on a phone
 
-เคยเกิดกับไฟล์จริง: คลิปแรกที่ทำจากสไตล์นี้หนัก 49 MB ช่วงหนักสุด 34 Mbps เปิดบนมือถือไม่ขึ้น เพราะลายกระดาษขยับทุกเฟรมและตัวเข้ารหัสไม่ถูกจำกัดบิตเรต เทมเพลตจึงคุมไว้ใน `remotion.config.ts` อย่าลบ `-maxrate` หรือ `setGopSize`
+This happened with a real file. The first clip made in this style was 49 MB and peaked at 34 Mbps, and phones couldn't open it. The paper texture changes on every frame, and nothing limited the encoder's bitrate. The template now keeps it in check in `remotion.config.ts`, so don't remove `-maxrate` or `setGopSize`.
 
-`npm run render` ตรวจให้เองว่า: H.264 yuv420p, ไม่เกิน 1080×1920, ดัชนีไฟล์อยู่ต้นไฟล์ (กดแล้วเล่นทันที), คีย์เฟรมทุก 2 วินาที, บิตเรตไม่เกินที่มือถือไหว, และมีเสียง
+`npm run render` checks for you that the file is H.264 yuv420p, no larger than 1080×1920, has its index at the start (so it plays as soon as you tap it), has a keyframe every 2 seconds, stays within a bitrate phones can handle, and has sound.
 
-ไฟล์จากโปรแกรมอื่นก็ตรวจและซ่อมได้ด้วย `/paper-collage:check ไฟล์.mp4`
+Files from other programs can be checked and repaired too, with `/paper-collage:check file.mp4`.
 
-ผ่านการตรวจแล้วยังดูไม่ได้ มักเป็นที่ช่องทางส่ง: แอปแชตบางตัวไม่เล่นไฟล์ใหญ่ในห้องแชต ให้ส่งเป็นไฟล์หรือทำหน้าเว็บด้วย `/paper-collage:share`
+If a file passes and still won't play, the way it was sent is usually to blame. Some chat apps don't play large files inside the chat. Send the clip as a file, or make a web page with `/paper-collage:share`.
 
-## Python (ใช้เฉพาะตอนเพิ่มภาพหรือทำเสียงใหม่)
+## Python (only for adding pictures or making new sounds)
 
-| อาการ | ทางแก้ |
+| What you see | Fix |
 |---|---|
-| `python` ไม่พบ | Windows ใช้ `py` macOS และ Linux ใช้ `python3` |
-| `externally-managed-environment` | `python3 -m venv .venv` แล้วใช้ `.venv/bin/python -m pip install …` (Windows: `.venv\Scripts\python`) |
-| `ModuleNotFoundError` | ติดตั้งแพ็กเกจลง Python ตัวเดียวกับที่ใช้รันสคริปต์ |
-| โหลดโมเดลลบพื้นหลังไม่ได้ | ใช้ภาพพื้นขาวกับ `--white` แทน ไม่ต้องใช้โมเดล |
-| ลบพื้นหลังแล้วโปรแกรมหยุดเองหรือเครื่องค้าง (`Killed`) | แรมไม่พอ โมเดลใช้ราว 10 GB ปิดโปรแกรมอื่น หรือใช้ `--white` ชิ้นที่พิมพ์ว่าเสร็จแล้วใช้ได้ |
-| ภาษาไทยในหน้าต่างคำสั่ง Windows เป็น `?` หรืออ่านไม่ออก | แค่การแสดงผล ไฟล์ไม่เสีย รัน `chcp 65001` ก่อน |
+| `python` isn't found | Use `py` on Windows, `python3` on macOS and Linux |
+| `externally-managed-environment` | Run `python3 -m venv .venv`, then `.venv/bin/python -m pip install …` (on Windows, `.venv\Scripts\python`) |
+| `ModuleNotFoundError` | Install the packages into the same Python that runs the script |
+| The model that removes backgrounds won't download | Use pictures on a white background with `--white`, which doesn't need the model |
+| Background removal stops by itself (`Killed`) or the computer freezes | There isn't enough memory. The model uses about 10 GB. Close other programs or use `--white`. The pieces it had reported as done are fine |
+| Thai text looks like `?` or gibberish in a Windows terminal | Only the display is wrong, the file is fine. Run `chcp 65001` first |

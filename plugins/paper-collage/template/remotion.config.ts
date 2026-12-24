@@ -4,11 +4,11 @@ Config.setEntryPoint('./src/index.ts');
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(95);
 Config.setOverwriteOutput(true);
-Config.setColorSpace('bt709'); // สีมาตรฐานวิดีโอ เปิดบนมือถือและแอปโซเชียลแล้วไม่เพี้ยน
+Config.setColorSpace('bt709'); // the standard color space for video, so phones and social apps show the right colors
 
-// คุมความหนักของไฟล์ให้มือถือและเน็ตทั่วไปเล่นได้: ลายกระดาษขยับทุกเฟรม ใช้ --crf=18 อย่างเดียวไฟล์พุ่งถึง 34 Mbps
-// ใส่เฉพาะตัวเข้ารหัส H.264 เพราะ Config.setEncodingMaxRate() ทำให้เรนเดอร์ VP8, VP9 และ AV1 ไม่ได้
-const CAP = ['-maxrate', '8M', '-bufsize', '12M']; // YouTube แนะนำ 8 Mbps สำหรับ 1080p ที่ 24–30 fps
+// Keeps the file light enough for phones and ordinary connections. The paper texture changes on every frame, and with --crf=18 alone the bitrate reached 34 Mbps
+// Only for the H.264 encoder, because Config.setEncodingMaxRate() breaks rendering in VP8, VP9 and AV1
+const CAP = ['-maxrate', '8M', '-bufsize', '12M']; // YouTube recommends 8 Mbps for 1080p at 24–30 fps
 Config.overrideFfmpegCommand(({ args }) =>
   args.includes('libx264') && !args.includes('-maxrate') ? [...args.slice(0, -1), ...CAP, ...args.slice(-1)] : args);
-Config.setGopSize(48); // คีย์เฟรมทุก 2 วินาที เลื่อนหาตำแหน่งได้ทันที
+Config.setGopSize(48); // a keyframe every 2 seconds, so seeking is instant

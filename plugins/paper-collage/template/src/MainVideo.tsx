@@ -17,7 +17,7 @@ export type MainVideoProps = {
 
 const GRAIN = ['assets/grain_0.png', 'assets/grain_1.png', 'assets/grain_2.png'];
 
-/** เนื้อกระดาษกับขอบมืดบาง ๆ ทับทุกฉาก เปลี่ยนลายทีละ 2 เฟรมให้เหมือนถ่ายกระดาษทีละภาพ */
+/** Paper texture and a slightly dark edge over every scene. The pattern changes every 2 frames, as if each sheet had been photographed one by one */
 const PaperFinish: React.FC = () => {
   const frame = useCurrentFrame();
   const tick = paperTick(frame);
@@ -39,7 +39,7 @@ const PaperFinish: React.FC = () => {
   );
 };
 
-/** ตัวหนังทั้งเรื่อง ไม่มีเสียงและไม่มีกรอบ (ContactSheet ใช้ซ้ำเพื่อดูทุกฉากในภาพเดียว) */
+/** The whole film, without sound or frame (ContactSheet reuses it to show every scene in one picture) */
 export const Film: React.FC<{ items: TimelineItem[] }> = ({ items }) => (
   <AbsoluteFill style={{ backgroundColor: THEME.colors.charcoal, overflow: 'hidden' }}>
     {items.map((item) => (

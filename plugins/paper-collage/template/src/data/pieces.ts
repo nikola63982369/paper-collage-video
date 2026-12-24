@@ -2,12 +2,12 @@ import type { Piece } from '../types';
 import { DRAWN } from './drawn';
 
 /**
- * ที่มาของภาพทุกชิ้นในคลิป ใช้สร้าง assets_manifest.json กับ CREDITS.md
- * ชิ้นในคลัง (DRAWN) ใช้ได้เลย เพิ่มภาพของคุณเองต่อท้ายได้ตามตัวอย่างนี้ ชื่อซ้ำกับในคลังได้ ของคุณจะแทนที่ของเดิม
+ * Where every picture in the clip comes from. assets_manifest.json and CREDITS.md are made from this.
+ * Library pieces (DRAWN) are ready to use. Add your own pictures below, like the example. If a name is also in the library, yours replaces it.
  *
  *   my_dish: { kind: 'fg', prompt: 'Bowl of boat noodles, high three-quarter view', from: ['my_photo'] },
  *
- * from คือชื่อภาพต้นทางใน credits.ts ถ้าไม่ใส่จะถือว่าวาดด้วยโค้ด
+ * from = names of the source pictures in credits.ts. Without it, the piece counts as drawn with code
  */
 export const PIECES: Record<string, Piece> = {
   ...DRAWN,

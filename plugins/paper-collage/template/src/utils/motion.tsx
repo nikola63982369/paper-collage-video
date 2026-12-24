@@ -8,7 +8,7 @@ const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const resolveSrc = (src: string): string =>
   /^(https?:|data:)/.test(src) ? src : staticFile(src);
 
-/** แปลงเฟรมเรตให้กระตุกแบบ Stop-Motion 12fps */
+/** Holds frames so the picture moves in steps, like stop motion at 12fps */
 export const posterizeFrame = (
   frame: number,
   fps: number = THEME.timing.fps,
@@ -19,26 +19,26 @@ export const posterizeFrame = (
   return Math.floor(frame / step) * step;
 };
 
-/** เฟรมในฉากที่ภาพขยับจริง: นับ 12fps บนเส้นเวลารวม ทุกฉากกับเกรนกระดาษจึงขยับพร้อมกัน ไม่ว่าฉากจะเริ่มเฟรมคู่หรือคี่ */
+/** The frame in the scene at which the picture really moves: 12fps counted on the overall timeline, so every scene and the paper grain move together, whether the scene starts on an even or an odd frame */
 export const paperFrame = (frame: number, sceneStart: number): number => posterizeFrame(frame + sceneStart) - sceneStart;
 
-/** เฟรมในฉากที่ชิ้นซึ่งตั้ง delay ไว้โผล่จริง (ปัดขึ้นให้ตรงจังหวะที่ภาพขยับ) */
+/** The frame in the scene at which a piece with a delay really appears (rounded up to the next step) */
 export const firstSeen = (delay: number, sceneStart: number): number => {
   const step = Math.max(1, THEME.timing.fps / THEME.timing.posterizeFps);
   return Math.ceil(Math.ceil((delay + sceneStart) / step) * step) - sceneStart;
 };
 
-/** ลำดับภาพกระดาษ (0, 1, 2, …) เป็นจำนวนเต็มเสมอไม่ว่าจะตั้ง posterizeFps เท่าไร */
+/** Number of the paper frame (0, 1, 2, …). Always a whole number, whatever posterizeFps is */
 export const paperTick = (
   frame: number,
   fps: number = THEME.timing.fps,
   targetFps: number = THEME.timing.posterizeFps,
 ): number => Math.floor((frame * Math.min(targetFps, fps)) / fps);
 
-/** เฟรมที่ฉากเริ่มบนเส้นเวลารวม (DepthScene เป็นคนใส่ค่า) */
+/** The frame at which the scene begins on the overall timeline (set by DepthScene) */
 export const SceneStart = createContext(0);
 
-/** เวลาของกระดาษในฉาก: since(delay) = ผ่านมากี่เฟรมหลังชิ้นนั้นโผล่ (ติดลบ = ยังไม่ถึงเวลา) */
+/** Paper time in the scene: since(delay) = how many frames ago that piece appeared (negative = not yet) */
 export const usePaperTime = (smooth = false) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -47,7 +47,7 @@ export const usePaperTime = (smooth = false) => {
   return { fps, pFrame, since: (delay: number) => pFrame - (smooth ? delay : firstSeen(delay, start)) };
 };
 
-/** สั่นแบบกระดาษวางมือ ±2.5px / ±1.2 องศา (Deterministic: เรนเดอร์กี่รอบก็ตรงกัน) */
+/** Trembles like paper placed by hand, ±2.5px / ±1.2 degrees (deterministic: the same in every render) */
 export const getPaperJitter = (
   frame: number,
   fps: number,
@@ -64,9 +64,9 @@ export const getPaperJitter = (
   };
 };
 
-// ---------------------------------------------------------------- ทรานซิชัน
+// ---------------------------------------------------------------- Transitions
 
-/** เส้นโค้งเดียวใช้ทั้งขาออกและขาเข้า สองฉากจึงเลื่อนเป็นแถบเดียวกันเหมือนกล้องแพนจริง */
+/** One curve for the way out and the way in, so the two scenes slide as a single strip, like a real camera pan */
 const whipEase = Easing.bezier(0.76, 0, 0.24, 1);
 const WHIP_BLUR = 36;
 const ZOOM_BLUR = 16;
@@ -78,7 +78,7 @@ export interface TransitionTransform {
   blurX: number;
   blurY: number;
   visible: boolean;
-  /** ตัดส่วนที่ล้นขอบฉาก: ใช้กับฉากที่กำลังแพนเข้ามา ไม่ให้ของในฉากใหม่โผล่ทับฉากเก่าก่อนเวลา */
+  /** Clips whatever spills over the edge of the scene. Used on the scene that is panning in, so its pieces don't show over the old scene too early */
   clip: boolean;
 }
 
@@ -113,7 +113,7 @@ const whip = (p: number, dir: { x: number; y: number }, incoming: boolean): Tran
   };
 };
 
-/** ขาออกของฉาก (frame นับจากต้นฉาก) */
+/** The way out of a scene (frame counts from the start of the scene) */
 export const getTransitionOut = (
   frame: number,
   durationInFrames: number,
@@ -125,13 +125,13 @@ export const getTransitionOut = (
   if (p <= 0) return STILL;
   const dir = DIRECTION[type];
   if (dir) return whip(p, dir, false);
-  // ZOOM_PUSH: พุ่งเข้าหาฉากเดิมจนสุด แล้วสลับฉากตรงกลางทาง
+  // ZOOM_PUSH: dive all the way into the old scene, then swap halfway through
   const half = Math.min(1, p / 0.5);
   const blur = half * ZOOM_BLUR;
   return { ...STILL, scale: 1 + Math.pow(half, 2.2) * 1.8, blurX: blur, blurY: blur, visible: p < 0.5 };
 };
 
-/** ขาเข้าของฉากถัดไป (สัมพันธ์กับ transitionOut ของฉากก่อน) */
+/** The way into the next scene (goes with the transitionOut of the scene before it) */
 export const getTransitionIn = (
   frame: number,
   prevType: TransitionType | null,
@@ -147,13 +147,13 @@ export const getTransitionIn = (
   return { ...STILL, scale: 0.72 + Easing.out(Easing.cubic)(half) * 0.28, blurX: blur, blurY: blur, visible: p >= 0.5 };
 };
 
-/** ฉากหลังต้องขยายชดเชยเท่าไร เพื่อไม่ให้เห็นขอบตอนฉากเข้ามาเล็กกว่าจอ */
+/** How much larger the background has to be so its edge never shows while the scene comes in smaller than the screen */
 export const backdropBleed = (sceneScale: number): number => (sceneScale >= 1 ? 1 : 1.03 / sceneScale);
 
-/** แถบดอกไม้: สูง 2900px ทึบเต็มความกว้างจอตั้งแต่แถว 240 ถึง 2650 */
+/** Strip of flowers: 2900px tall, solid across the full width from row 240 to row 2650 */
 export const WIPE_BAND = { heightPx: 2900, opaqueFrom: 240, opaqueTo: 2650 } as const;
 
-/** ตำแหน่งแถบดอกไม้ที่กวาดจากล่างขึ้นบน: พุ่งเข้า ชะลอตอนบังเต็มจอ แล้วพุ่งออก */
+/** Position of the flower strip as it sweeps from bottom to top: rushes in, slows down while it covers the screen, rushes out */
 export const getWipeBand = (frame: number, transFrames: number) => {
   const p = interpolate(frame, [0, transFrames], [0, 1], CLAMP);
   const coverFrom = -WIPE_BAND.opaqueFrom - 10;
@@ -163,7 +163,7 @@ export const getWipeBand = (frame: number, transFrames: number) => {
   return { topPx, blurY };
 };
 
-// ---------------------------------------------------------------- การเข้าฉากของแต่ละชิ้น
+// ---------------------------------------------------------------- How each piece enters
 
 export interface EntryTransform {
   x: number;
@@ -173,10 +173,10 @@ export interface EntryTransform {
   opacity: number;
 }
 
-/** เฟรมที่ชิ้น "ลงถึงกระดาษ" นับจากเฟรมที่โผล่ ใช้วางเสียงให้ตรงกับภาพ (SNAP_POP เด้งออกมาพร้อมเสียงทันที) */
+/** The frame at which a piece "reaches the paper", counted from its first frame. Keeps sound and picture together (SNAP_POP makes its sound the moment it pops out) */
 export const CONTACT: Partial<Record<EntryAnimation, number>> = { STAMP: 2, SLIDE_UP: 4, SLIDE_LEFT: 4, SLIDE_RIGHT: 4, DROP_DOWN: 2 };
 
-/** ท่าเข้าฉากของชิ้นหนึ่ง since = จำนวนเฟรมหลังโผล่ (จาก usePaperTime จึงเดิน 12fps เหมือนส่วนอื่นของฉาก) */
+/** The pose of a piece as it enters. since = frames since it appeared (from usePaperTime, so it runs at 12fps like the rest of the scene) */
 export const getEntry = (kind: EntryAnimation, since: number, fps: number): EntryTransform => {
   const rest: EntryTransform = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
   if (kind === 'NONE') return rest;
@@ -201,17 +201,17 @@ export const getEntry = (kind: EntryAnimation, since: number, fps: number): Entr
   }
 };
 
-/** .webp ที่อบขอบกับเงามาแล้วไม่ต้องใส่ฟิลเตอร์ซ้ำ ส่วน .png ดิบของผู้ใช้ใส่ขอบกระดาษฉีกให้สด ๆ */
+/** A .webp with its edge and shadow baked in needs no filter. A raw .png of the user's gets a torn paper edge on the fly */
 export const edgeFilter = (src: string, tornBorder: boolean | undefined): string | undefined => {
   if (src.endsWith('.webp')) return undefined;
   return tornBorder === false ? 'url(#paper-shadow-only)' : 'url(#torn-paper-sticker)';
 };
 
-/** Global SVG Filters (วางครั้งเดียวใน MainVideo.tsx) */
+/** Global SVG filters (placed once, in MainVideo.tsx) */
 export const GlobalPaperSvgDefs: React.FC = () => (
   <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }}>
     <defs>
-      {/* ขอบกระดาษฉีกสีขาว + เงาตกกระทบ สำหรับ PNG Cutout ที่ยังไม่ได้อบขอบ */}
+      {/* White torn paper edge + drop shadow, for cut-out PNGs without a baked edge */}
       <filter id="torn-paper-sticker" x="-18%" y="-18%" width="136%" height="136%">
         <feMorphology in="SourceAlpha" result="DILATED" operator="dilate" radius="8" />
         <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="7" result="NOISE" />
@@ -228,7 +228,7 @@ export const GlobalPaperSvgDefs: React.FC = () => (
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      {/* เงาตกกระทบแบบไม่มีขอบขาว */}
+      {/* Drop shadow without the white edge */}
       <filter id="paper-shadow-only" x="-15%" y="-15%" width="130%" height="130%">
         <feDropShadow dx="8" dy="16" stdDeviation="12" floodColor="#1E140E" floodOpacity="0.32" />
       </filter>
@@ -236,7 +236,7 @@ export const GlobalPaperSvgDefs: React.FC = () => (
   </svg>
 );
 
-/** Directional Blur แยก ID ของแต่ละฉาก (กัน ID ชนกันตอนทรานซิชันซ้อนกัน) */
+/** Directional blur with its own ID per scene, so IDs don't collide while two scenes overlap */
 export const DirectionalBlurDef: React.FC<{ id: string; blurX: number; blurY: number }> = ({ id, blurX, blurY }) => (
   <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }}>
     <defs>

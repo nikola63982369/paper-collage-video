@@ -8,8 +8,8 @@ interface PaperPieceProps {
   seed: string;
   src: string;
   xPercent: number;
-  yPercent?: number; // จุดกึ่งกลางแนวตั้ง
-  bottomPercent?: number; // หรือยึดจากขอบล่าง (วัตถุหลัก)
+  yPercent?: number; // vertical center
+  bottomPercent?: number; // or measured from the bottom edge (the subject)
   widthPercent: number;
   rotateDeg?: number;
   flipX?: boolean;
@@ -23,10 +23,10 @@ interface PaperPieceProps {
   tornBorder?: boolean;
   frame?: PieceFrame;
   texts?: PieceText[];
-  smooth?: boolean; // flash beat ไม่ลดเฟรม
+  smooth?: boolean; // flash beat: every frame, no holding
 }
 
-/** ภาพพิมพ์ขอบขาว: ขอบล่างหนากว่าเล็กน้อยเหมือนรูปล้างจากร้าน */
+/** Print with a white border. The bottom border is a little wider, like a print from a photo shop */
 const PRINT: React.CSSProperties = {
   boxSizing: 'border-box',
   padding: '3.4cqw 3.4cqw 5cqw',
@@ -34,7 +34,7 @@ const PRINT: React.CSSProperties = {
   boxShadow: '3px 5px 6px rgba(30,20,14,0.30), 9px 17px 26px rgba(30,20,14,0.30)',
 };
 
-/** ชิ้นกระดาษตัดแปะหนึ่งชิ้น: เข้าฉาก สั่นแบบวางมือ ลอยเบา ๆ และมีข้อความ DOM ติดไปกับชิ้นได้ */
+/** One cut-out paper piece: it enters, trembles as if placed by hand, floats slightly, and can carry live text with it */
 export const PaperPiece: React.FC<PaperPieceProps> = ({
   seed,
   src,

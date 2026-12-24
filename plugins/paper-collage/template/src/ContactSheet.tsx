@@ -14,11 +14,11 @@ export const SHEET_SIZE = {
   height: Math.ceil(SCENES.length / COLUMNS) * (CELL.picture + CELL.label + CELL.gap) + CELL.gap,
 };
 
-/** จังหวะที่ทุกชิ้นของฉากลงครบแล้วและทรานซิชันขาออกยังไม่เริ่ม */
+/** The moment when every piece of the scene has landed and the transition out hasn't started */
 const calmFrame = ({ from, durationInFrames, scene }: TimelineItem): number =>
   from + durationInFrames - transitionFramesOf(scene) - 3;
 
-/** ทุกฉากในภาพเดียว ใช้ตรวจด้วยตาก่อนเรนเดอร์จริง: npm run sheet แล้วเปิด out/sheet.jpg */
+/** Every scene in one picture, for checking by eye before the real render: npm run sheet, then open out/sheet.jpg */
 export const ContactSheet: React.FC = () => {
   const { items } = computeTimeline(SCENES);
   return (
@@ -37,7 +37,7 @@ export const ContactSheet: React.FC = () => {
             }}
           >
             <div style={{ height: CELL.label, fontSize: 25, lineHeight: `${CELL.label}px`, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-              {item.scene.id} · เฟรม {at}
+              {item.scene.id} · frame {at}
             </div>
             <div style={{ position: 'relative', width: CELL.width, height: CELL.picture, overflow: 'hidden' }}>
               <div

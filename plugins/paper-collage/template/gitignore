@@ -5,6 +5,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
-# ภาพดิบพื้นขาวของคุณเอง (วางไว้ที่นี่ก่อนรัน scripts/remove_bg.py)
+# Your own source pictures (put them here before you run scripts/remove_bg.py)
 raw_fg/*
 !raw_fg/.gitkeep

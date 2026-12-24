@@ -1,6 +1,6 @@
-"""ใส่ขอบกระดาษฉีกสีขาวกับเงาให้ภาพพื้นโปร่ง แบบเดียวกับทุกชิ้นในคลิป
+"""Adds the white torn paper edge and the shadow to a cut-out picture, the same as on every piece in the clip
 
-อบขอบไว้ในไฟล์ภาพครั้งเดียว ตอนเรนเดอร์จึงไม่ต้องคำนวณฟิลเตอร์ใหม่ทุกเฟรม
+The edge is baked into the picture file once, so the render doesn't have to work out a filter for every frame
 """
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from PIL import Image, ImageOps
 
 PAPER = np.array([250, 246, 238], dtype=np.float32)
 SHADE = np.array([30, 20, 14], dtype=np.float32)
-BORDER = 8  # ความกว้างขอบ (px) เมื่อภาพแสดงที่ขนาดจริงบนจอ 1080
-MARGIN = 72  # ที่ว่างรอบชิ้นงานสำหรับขอบและเงา
-WIPE_SIZE, WIPE_SOLID = (1240, 2900), (240, 2650)  # ต้องตรงกับ WIPE_BAND ใน src/utils/motion.tsx
+BORDER = 8  # width of the edge (px) when the picture is shown at its real size on a 1080 screen
+MARGIN = 72  # space around the piece for the edge and the shadow
+WIPE_SIZE, WIPE_SOLID = (1240, 2900), (240, 2650)  # keep equal to WIPE_BAND in src/utils/motion.tsx
 PINE = (31, 59, 44, 255)
 
 
 def noise(h: int, w: int, wave: float, seed: int) -> np.ndarray:
-    """คลื่นสุ่มนุ่ม ๆ ช่วงประมาณ -1 ถึง 1"""
+    """Soft random waves, roughly from -1 to 1"""
     grid = np.random.default_rng(seed).standard_normal((int(h / wave) + 4, int(w / wave) + 4)).astype(np.float32)
     big = cv2.resize(grid, None, fx=wave, fy=wave, interpolation=cv2.INTER_CUBIC)
     at = int(wave)
@@ -29,13 +29,13 @@ def _distance(mask: np.ndarray) -> np.ndarray:
 
 
 def torn_sticker(rgba: np.ndarray, border: float = BORDER, close: float = 12, seed: int = 1) -> np.ndarray:
-    """คืนภาพ RGBA ขนาดเดิมที่มีขอบขาวฉีกและเงาตกทางขวาล่าง (ต้องเผื่อที่ว่างรอบวัตถุไว้ราว 70px)"""
+    """Returns an RGBA picture of the same size with a white torn edge and a shadow to the lower right (needs about 70px of free space around the object)"""
     source = rgba.astype(np.float32)
     colour, alpha = source[..., :3], source[..., 3] / 255
     h, w = alpha.shape
     outside = _distance(alpha <= 0.5)
 
-    # ปิดซอกเล็ก ๆ ก่อนขยายขอบ เหมือนมือฉีกกระดาษที่ไม่ตามรายละเอียดทุกหยัก
+    # Closes small gaps before the edge is widened, the way a hand tearing paper doesn't follow every notch
     grown = outside < border + close
     body = _distance(grown) > close
     edge = np.where(body, -_distance(body), _distance(~body))
@@ -43,7 +43,7 @@ def torn_sticker(rgba: np.ndarray, border: float = BORDER, close: float = 12, se
     paper_alpha = np.clip(0.5 - (edge + rough * border), 0, 1)
 
     fibre = 1 - 0.035 * np.abs(noise(h, w, 3, seed + 5) + noise(h, w, 1.5, seed + 6)) / 2
-    contact = np.exp(-np.maximum(outside, 0) / 1.8) * (1 - alpha)  # เงาบางตรงรอยต่อภาพกับกระดาษ
+    contact = np.exp(-np.maximum(outside, 0) / 1.8) * (1 - alpha)  # a thin shadow where the picture meets the paper
     paper = PAPER * (fibre * (1 - 0.20 * contact))[..., None]
     out_rgb = paper * (1 - alpha[..., None]) + colour * alpha[..., None]
     out_a = np.maximum(paper_alpha, alpha)
@@ -59,20 +59,20 @@ def torn_sticker(rgba: np.ndarray, border: float = BORDER, close: float = 12, se
 
 
 def _solid_box(image: Image.Image) -> tuple[int, int, int, int]:
-    """กรอบของส่วนทึบ ไม่นับเงา"""
+    """The box around the solid part, without the shadow"""
     box = Image.fromarray(((np.asarray(image)[..., 3] > 200) * 255).astype(np.uint8)).getbbox()
     if box is None:
-        raise ValueError("ภาพนี้โปร่งใสทั้งภาพ ลบพื้นหลังแล้วไม่เหลือวัตถุ")
+        raise ValueError("This picture is completely transparent. Nothing was left after the background was removed")
     return box
 
 
 def _scaled(image: Image.Image, size: tuple[int, int]) -> Image.Image:
-    """ย่อขยายแบบคูณ alpha ก่อน กันขอบขาวติดมา"""
+    """Resizes with premultiplied alpha, so no white fringe comes along"""
     return image.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
 def fit_into(cut: Image.Image, old: Image.Image, border: float = BORDER) -> Image.Image:
-    """วางวัตถุใหม่ลงในกรอบของชิ้นเดิม: ขนาดผืนภาพเท่าเดิม กึ่งกลางเดิม ฐานเดิม ตำแหน่งในฉากจึงไม่ต้องแก้"""
+    """Puts a new object into the box of the old piece: same canvas, same center, same base, so its position in the scenes stays right"""
     subject = cut.convert("RGBA").crop(_solid_box(cut.convert("RGBA")))
     x0, y0, x1, y1 = _solid_box(old.convert("RGBA"))
     room_w, room_h = x1 - x0 - 2 * border, y1 - y0 - 2 * border
@@ -84,7 +84,7 @@ def fit_into(cut: Image.Image, old: Image.Image, border: float = BORDER) -> Imag
 
 
 def on_new_canvas(cut: Image.Image, longest: int = 900) -> Image.Image:
-    """ชิ้นใหม่ที่ยังไม่มีในคลิป: ย่อให้พอดีแล้วเผื่อที่ว่างรอบ ๆ ไว้ใส่ขอบกับเงา"""
+    """A piece that is new to the clip: shrinks it to fit, and leaves space around it for the edge and the shadow"""
     subject = cut.convert("RGBA").crop(_solid_box(cut.convert("RGBA")))
     k = min(1.0, longest / max(subject.size))
     subject = _scaled(subject, (max(1, round(subject.width * k)), max(1, round(subject.height * k))))
@@ -94,7 +94,7 @@ def on_new_canvas(cut: Image.Image, longest: int = 900) -> Image.Image:
 
 
 def wipe_band(plants: Image.Image, seed: int = 1) -> Image.Image:
-    """แถบดอกไม้ปาดฉาก: กระดาษเขียวทึบรองหลังให้บังจอเต็ม 100% แล้วปูดอกไม้ซ้ำทับจนเต็มแถบ"""
+    """The strip of flowers for the wipe: solid green paper behind, so it covers 100% of the screen, with flowers repeated on top until the strip is full"""
     (w, h), (top, bottom) = WIPE_SIZE, WIPE_SOLID
     subject = plants.convert("RGBA").crop(_solid_box(plants.convert("RGBA")))
     subject = _scaled(subject, (round(w * 1.06), round(subject.height * w * 1.06 / subject.width)))

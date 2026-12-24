@@ -1,12 +1,12 @@
 import type { Piece } from '../types';
 
 /**
- * คลังชิ้นกระดาษพร้อมใช้: วาดด้วย scripts/draw_pieces.py ทั้งหมด ไม่มีภาพของคนอื่น ใช้ได้โดยไม่ต้องให้เครดิต
- * ไฟล์อยู่ที่ public/assets/<ชื่อ>.webp ดูหน้าตาทุกชิ้นได้ที่ skills/make/references/pieces.jpg ของปลั๊กอิน
- * คำบรรยายภาษาอังกฤษใช้เป็นพรอมป์ได้เลยเมื่ออยากเจนภาพแบบเดียวกันมาแทน
+ * The library of ready-made paper pieces, all drawn by scripts/draw_pieces.py. Nothing here belongs to anyone else, so no credit is needed.
+ * The files are public/assets/<name>.webp. To see them all, open skills/make/references/pieces.jpg in the plugin.
+ * The descriptions work as prompts if you want to generate a similar picture to replace one
  */
 export const DRAWN = {
-  // ---------------------------------------------------------------- ฉากหลังเต็มจอ
+  // ---------------------------------------------------------------- Full-screen backgrounds
   bg_morning: { kind: 'bg', prompt: 'Soft blue morning sky fading to warm cream near the horizon, thin gouache clouds' },
   bg_day: { kind: 'bg', prompt: 'Bright cerulean midday sky with small cream gouache clouds' },
   bg_sunset: { kind: 'bg', wordColor: '#FAF6EE', prompt: 'Vermilion to golden-amber sunset sky with a few peach clouds' },
@@ -15,17 +15,17 @@ export const DRAWN = {
   bg_red: { kind: 'bg', wordColor: '#FAF6EE', prompt: 'Flat vermilion red poster paper with darker halftone dots toward the edges' },
   bg_kraft: { kind: 'bg', prompt: 'Creased brown kraft paper table surface seen from directly above, warm lamp light' },
 
-  // ---------------------------------------------------------------- ชั้นกลาง
+  // ---------------------------------------------------------------- Middle layer
   hills_blue: { kind: 'fg', solid: [0.296, 0.93], prompt: 'Three layers of hazy blue mountain ridges torn from paper' },
   hills_green: { kind: 'fg', solid: [0.226, 0.93], prompt: 'Three layers of rolling green hills torn from paper, a few small pine trees' },
   sea: { kind: 'fg', solid: [0.083, 0.922], prompt: 'Four layers of teal paper waves with white torn crests' },
-  city_day: { kind: 'fg', solid: [0.254, 0.929], prompt: 'Row of simple colourful cut-paper city buildings with small windows, pale towers behind' },
+  city_day: { kind: 'fg', solid: [0.254, 0.929], prompt: 'Row of simple colorful cut-paper city buildings with small windows, pale towers behind' },
   city_night: { kind: 'fg', solid: [0.252, 0.931], prompt: 'Row of dark indigo cut-paper city buildings with glowing yellow windows' },
-  ground: { kind: 'fg', solid: [0.068, 0.908], prompt: 'Horizontal strips of green grass, tan pavement and grey road with a dashed line, torn paper' },
-  cloth_red: { kind: 'fg', solid: [0.034, 1], prompt: 'Red and white gingham table cloth filling the lower part, frayed top edge' },
-  cloth_blue: { kind: 'fg', solid: [0.037, 1], prompt: 'Blue and white gingham table cloth filling the lower part, frayed top edge' },
+  ground: { kind: 'fg', solid: [0.068, 0.908], prompt: 'Horizontal strips of green grass, tan sidewalk and gray road with a dashed line, torn paper' },
+  cloth_red: { kind: 'fg', solid: [0.034, 1], prompt: 'Red and white gingham tablecloth filling the lower part, frayed top edge' },
+  cloth_blue: { kind: 'fg', solid: [0.037, 1], prompt: 'Blue and white gingham tablecloth filling the lower part, frayed top edge' },
 
-  // ---------------------------------------------------------------- ท้องฟ้าและแสง
+  // ---------------------------------------------------------------- Sky and light
   cloud_a: { kind: 'prop', prompt: 'Puffy layered white paper cloud with a flat base' },
   cloud_b: { kind: 'prop', prompt: 'Long low white paper cloud with a flat base' },
   cloud_c: { kind: 'prop', prompt: 'Small puffy white paper cloud with a flat base' },
@@ -37,7 +37,7 @@ export const DRAWN = {
   steam_a: { kind: 'prop', prompt: 'Tall thin curl of cream paper steam' },
   steam_b: { kind: 'prop', prompt: 'Short thin curl of cream paper steam' },
 
-  // ---------------------------------------------------------------- กระดาษเปล่าไว้วางข้อความ
+  // ---------------------------------------------------------------- Blank paper to put text on
   badge: { kind: 'prop', room: [48, 46, 50, 46], prompt: 'Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle' },
   tag: { kind: 'prop', room: [56, 46, 78, 64], prompt: 'Blank aged cream paper price tag with a brass eyelet on the left' },
   note: { kind: 'prop', room: [48, 53, 80, 70], prompt: 'Blank pale yellow lined note paper held by a strip of masking tape' },
@@ -46,14 +46,14 @@ export const DRAWN = {
   newsphoto: { kind: 'photo', prompt: 'Black-and-white halftone newspaper picture of a hot air balloon over layered hills' },
   stamp: { kind: 'prop', prompt: 'Vintage postage stamp with perforated edges, a balloon over hills in brick-red ink, no lettering' },
 
-  // ---------------------------------------------------------------- ใบไม้และดอกไม้
-  flower_red: { kind: 'prop', prompt: 'Red and coral layered paper flower with a yellow centre and three green leaves' },
-  flower_blue: { kind: 'prop', prompt: 'Slate and pale blue layered paper flower with a yellow centre and two green leaves' },
+  // ---------------------------------------------------------------- Leaves and flowers
+  flower_red: { kind: 'prop', prompt: 'Red and coral layered paper flower with a yellow center and three green leaves' },
+  flower_blue: { kind: 'prop', prompt: 'Slate and pale blue layered paper flower with a yellow center and two green leaves' },
   leaf_big: { kind: 'prop', prompt: 'One large lobed green paper leaf with pale veins' },
   fern: { kind: 'prop', prompt: 'Green paper fern frond with paired leaflets' },
-  wipe: { kind: 'wipe', prompt: 'Dense band of colourful layered paper flowers and dark green leaves filling the frame edge to edge' },
+  wipe: { kind: 'wipe', prompt: 'Dense band of colorful layered paper flowers and dark green leaves filling the frame edge to edge' },
 
-  // ---------------------------------------------------------------- ตัวเอกและของประกอบ
+  // ---------------------------------------------------------------- Subjects and props
   balloon: { kind: 'fg', prompt: 'Red and cream striped hot air balloon with a gold band and a wicker basket' },
   camera: { kind: 'fg', prompt: 'Vintage teal and cream film camera, front view, large round lens' },
   notebook: { kind: 'fg', prompt: 'Open spiral notebook with blank lined pages and a red cover' },
@@ -67,7 +67,7 @@ export const DRAWN = {
   heart: { kind: 'prop', prompt: 'Red paper heart with a small highlight and halftone shading' },
   star: { kind: 'prop', prompt: 'Golden five-pointed paper star with halftone shading' },
 
-  // ---------------------------------------------------------------- อาหารและกาแฟ
+  // ---------------------------------------------------------------- Food and coffee
   bowl: { kind: 'fg', prompt: 'White bowl with blue rings holding noodle soup, half a boiled egg and green herbs, chopsticks resting on the rim, side view' },
   noodle_lift: { kind: 'fg', prompt: 'Two chopsticks lifting a bundle of rice noodles' },
   dripper: { kind: 'fg', prompt: 'Teal ceramic cone coffee dripper with a paper filter inside, side view' },
@@ -78,14 +78,14 @@ export const DRAWN = {
   bean: { kind: 'prop', prompt: 'Single roasted coffee bean' },
   water: { kind: 'prop', prompt: 'Thin falling stream of water cut from blue paper' },
 
-  // ---------------------------------------------------------------- ร้าน เวลา และที่อยู่
+  // ---------------------------------------------------------------- Shops, time and places
   shop: { kind: 'fg', room: [49, 10, 67, 11.6], prompt: 'Small shop front with a red and cream striped awning, a red door, jars in the window and a blank sign board on top' },
   noodle_boat: { kind: 'fg', prompt: 'Small wooden Thai noodle boat with a red and white awning, a soup pot and stacked bowls, side view' },
   clock: { kind: 'fg', prompt: 'Round red wall clock showing ten past ten, tick marks only' },
   calendar: { kind: 'fg', room: [48, 61, 84, 56], prompt: 'Blank tear-off calendar page with a red header' },
-  map_pin: { kind: 'fg', prompt: 'Red map location pin with a cream centre' },
+  map_pin: { kind: 'fg', prompt: 'Red map location pin with a cream center' },
 
-  // ---------------------------------------------------------------- กรอบ BEFORE / AFTER
+  // ---------------------------------------------------------------- BEFORE / AFTER frame
   wrapper_backdrop: { kind: 'bg', prompt: 'Strongly blurred dark night city with soft round bokeh from hanging light bulbs' },
   before_sketch: { kind: 'photo', prompt: 'Rough graphite pencil storyboard sketch of the first scene on white paper' },
 } satisfies Record<string, Piece>;

@@ -1,14 +1,14 @@
-"""เปลี่ยนภาพถ่ายหรือภาพที่เจนมาให้เป็นชิ้นกระดาษตัดแปะ
+"""Turns photos or generated pictures into cut-out paper pieces
 
-1. วางภาพใน raw_fg/ ตั้งชื่อเป็นภาษาอังกฤษ
-     ชื่อใหม่ เช่น coffee.jpg         ได้ชิ้นใหม่ public/assets/coffee.webp
-     ชื่อเดิมใน public/assets        วางแทนของเดิมในขนาดเดิม (ของเดิมสำรองไว้ที่ raw_fg/_old/)
-     ขึ้นต้น bg_                     ฉากหลังเต็มจอ ครอปให้พอดี ไม่ลบพื้นหลัง
-     ขึ้นต้น photo_                  รูปถ่ายทั้งใบ ใช้กับ frame: 'print' ไม่ลบพื้นหลัง
-     ภาพที่พื้นใสอยู่แล้ว (PNG)          ใช้ได้เลย ไม่ตัดซ้ำ
+1. Put the pictures in raw_fg/ and give them English names
+     a new name, such as coffee.jpg   makes a new piece, public/assets/coffee.webp
+     a name from public/assets        replaces that piece at the same size (the old one is kept in raw_fg/_old/)
+     starts with bg_                  full-screen background: cropped to fit, background not removed
+     starts with photo_               a whole photo, for frame: 'print': background not removed
+     already transparent (PNG)        used as it is, not cut again
 2. pip install -r scripts/requirements.txt
-3. python scripts/remove_bg.py             ลบพื้นหลังด้วยโมเดล birefnet-general (ครั้งแรกโหลดโมเดลราว 1 GB)
-   python scripts/remove_bg.py --white     ภาพพื้นขาวล้วน ไม่ต้องใช้โมเดล (ลง numpy pillow opencv-python-headless ก็พอ)
+3. python scripts/remove_bg.py             removes the background with the model birefnet-general (downloads about 1 GB the first time)
+   python scripts/remove_bg.py --white     for pictures on plain white, without the model (numpy pillow opencv-python-headless are enough)
 """
 from __future__ import annotations
 
@@ -27,12 +27,12 @@ from paper_edge import fit_into, on_new_canvas, torn_sticker, wipe_band
 ROOT = Path(__file__).resolve().parents[1]
 PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
 UNREADABLE = {".heic", ".heif", ".avif", ".tif", ".tiff", ".bmp", ".gif", ".psd"}
-FRAME = (1188, 2112)  # ฉากหลังใหญ่กว่าจอ 10% เผื่อกล้องเคลื่อน
-WHOLE = ("bg_", "photo_")  # ชื่อที่ไม่ต้องลบพื้นหลัง
+FRAME = (1188, 2112)  # backgrounds are 10% larger than the screen, to leave room for the camera
+WHOLE = ("bg_", "photo_")  # names whose background stays
 
 
 def cut_white(picture: Image.Image) -> Image.Image:
-    """ลบพื้นขาวล้วนที่ต่อถึงขอบภาพ สีขาวที่อยู่ในตัววัตถุ (จาน แก้ว) ยังอยู่"""
+    """Removes plain white that reaches the edge of the picture. White inside the object (a plate, a cup) stays"""
     import cv2
 
     rgb = np.asarray(picture.convert("RGB"), dtype=np.float32)
@@ -40,13 +40,13 @@ def cut_white(picture: Image.Image) -> Image.Image:
     rim = np.concatenate([rgb[:m].reshape(-1, 3), rgb[-m:].reshape(-1, 3), rgb[:, :m].reshape(-1, 3), rgb[:, -m:].reshape(-1, 3)])
     ground = np.median(rim, axis=0)
     if ground.min() < 228 or (np.abs(rim - ground).max(axis=1) < 20).mean() < 0.9:
-        raise ValueError("พื้นหลังไม่ขาวล้วน ใช้ภาพพื้นขาวไม่มีเงา หรือรันแบบไม่ใส่ --white เพื่อใช้โมเดลลบพื้นหลัง")
+        raise ValueError("The background isn't plain white. Use a picture on white without a shadow, or leave out --white to use the background-removal model")
 
     distance = np.abs(cv2.GaussianBlur(rgb, (0, 0), 0.8) - ground).max(axis=2)
     _, labels = cv2.connectedComponents((distance < 14).astype(np.uint8), connectivity=4)
     outside = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
     empty = np.isin(labels, outside[outside > 0])
-    # ขอบนุ่ม: ใกล้พื้นหลังไม่เกิน 2 พิกเซล ยิ่งสีใกล้พื้นขาวยิ่งโปร่ง
+    # Soft edge: within 2 pixels of the background, the closer a color is to white the more transparent it gets
     near = cv2.dilate(empty.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     alpha = np.where(near, np.clip((np.abs(rgb - ground).max(axis=2) - 6) / 60, 0, 1), 1.0)
     alpha[empty] = 0
@@ -54,7 +54,7 @@ def cut_white(picture: Image.Image) -> Image.Image:
 
 
 def already_cut(picture: Image.Image) -> Image.Image | None:
-    """ภาพที่ตัดพื้นหลังมาแล้ว: พื้นใสอย่างน้อย 5% ของภาพ (ภาพหน้าจอมุมมนใสแค่นิดเดียว จึงไม่นับ)"""
+    """A picture that is already cut out: at least 5% of it is transparent (a screenshot with rounded corners has only a little, so it doesn't count)"""
     clear = picture.convert("RGBA")
     return clear if (np.asarray(clear)[..., 3] == 0).mean() >= 0.05 else None
 
@@ -66,7 +66,7 @@ def process(
     needs_cutting: dict[str, bool],
     cut: Callable[[Image.Image], Image.Image],
 ) -> Path:
-    """แปลงภาพหนึ่งไฟล์แล้วเขียนลง assets คืนที่อยู่ไฟล์ใหม่"""
+    """Converts one picture and writes it to assets. Returns the path of the new file"""
     name = source.stem
     target = assets / f"{name}.webp"
     picture = ImageOps.exif_transpose(Image.open(source))
@@ -94,7 +94,7 @@ def process(
 
 
 def manifest_kinds(path: Path) -> dict[str, bool]:
-    """ชื่อภาพ -> ต้องลบพื้นหลังไหม"""
+    """Picture name -> does its background have to go?"""
     data = json.loads(path.read_text(encoding="utf-8"))
     kinds: dict[str, bool] = {}
     for scene in data["scenes"]:
@@ -107,7 +107,7 @@ def manifest_kinds(path: Path) -> dict[str, bool]:
 
 
 def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
-    """โหลดโมเดลเมื่อถึงภาพแรกที่ต้องลบพื้นหลังจริง ๆ"""
+    """Loads the model only when the first picture really needs it"""
     session = None
 
     def cut(picture: Image.Image) -> Image.Image:
@@ -115,7 +115,7 @@ def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
         try:
             from rembg import new_session, remove
         except ImportError:
-            raise SystemExit("ยังไม่มีตัวลบพื้นหลัง รัน pip install -r scripts/requirements.txt หรือใช้ --white กับภาพพื้นขาว") from None
+            raise SystemExit("The background-removal model isn't installed. Run pip install -r scripts/requirements.txt, or use --white with pictures on white") from None
 
         session = session or new_session("birefnet-general")
         return remove(picture, session=session, post_process_mask=True)
@@ -125,7 +125,7 @@ def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8", errors="replace")  # Windows รุ่นเก่าพิมพ์ไทยไม่ได้แล้วโปรแกรมล้ม
+        stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing a Thai file name would stop the program
     if [a for a in sys.argv[1:] if a != "--white"]:
         print(__doc__)
         return 1
@@ -134,13 +134,13 @@ def main() -> int:
     pictures = sorted(p for p in raw.iterdir() if p.suffix.lower() in PICTURES)
     unreadable = sorted(p.name for p in raw.iterdir() if p.suffix.lower() in UNREADABLE)
     for name in unreadable:
-        print(f"{name}: ข้าม เปิดไฟล์ชนิดนี้ไม่ได้ แปลงเป็น JPG หรือ PNG ก่อน")
+        print(f"{name}: skipped, this kind of file can't be opened. Convert it to JPG or PNG first")
     if not pictures:
-        print("ยังไม่มีภาพใน raw_fg/ วางไฟล์ .png .jpg หรือ .webp แล้วรันใหม่")
+        print("There are no pictures in raw_fg/ yet. Put .png, .jpg or .webp files there and run this again")
         return 1
     kinds = manifest_kinds(listing) if listing.exists() else {}
     cut = cut_white if "--white" in sys.argv else rembg_cutter()
-    drawn = json.loads((ROOT / "scripts" / "drawn.json").read_text(encoding="utf-8"))  # ชิ้นในคลังที่วาดด้วยโค้ด
+    drawn = json.loads((ROOT / "scripts" / "drawn.json").read_text(encoding="utf-8"))  # library pieces drawn with code
     failed, fresh = len(unreadable), False
     for picture in pictures:
         needs_source = picture.stem in drawn or not (assets / f"{picture.stem}.webp").exists()
@@ -148,15 +148,15 @@ def main() -> int:
             target = process(picture, assets, raw / "_old", kinds, cut)
         except (ValueError, OSError) as error:
             failed += 1
-            print(f"{picture.name}: ข้าม {error}")
+            print(f"{picture.name}: skipped. {error}")
             continue
         print(f"{picture.name} -> {target.relative_to(ROOT)}")
-        if needs_source:  # บอกทันทีทีละชิ้น ถ้าโมเดลใช้แรมจนโปรแกรมถูกปิดกลางทาง ชิ้นที่เสร็จแล้วยังรู้ว่าต้องเพิ่มอะไร
+        if needs_source:  # says it right after each piece. If the model uses so much memory that the program gets killed, you still know what to add for the finished ones
             fresh, name = True, picture.stem
             kind = "bg" if name.startswith("bg_") else "photo" if name.startswith("photo_") else "fg"
-            print(f"  '{name}': {{ kind: '{kind}', prompt: 'บรรยายภาพเป็นภาษาอังกฤษ', from: ['{name}'] }},", flush=True)
+            print(f"  '{name}': {{ kind: '{kind}', prompt: 'describe the picture in English', from: ['{name}'] }},", flush=True)
     if fresh:
-        print("\nเพิ่มบรรทัดที่เยื้องไว้ใน src/data/pieces.ts แล้วใส่เจ้าของภาพใน src/data/credits.ts")
+        print("\nAdd the indented lines to src/data/pieces.ts, then add the owner of each picture to src/data/credits.ts")
     return 1 if failed else 0
 
 

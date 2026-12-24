@@ -13,13 +13,13 @@ import { TransitionWrapper } from './TransitionWrapper';
 
 interface DepthSceneProps {
   scene: SceneConfig;
-  /** เฟรมที่ฉากเริ่มบนเส้นเวลารวม */
+  /** The frame at which the scene begins on the overall timeline */
   from: number;
   prevTransition: TransitionType | null;
   prevTransitionFrames: number;
 }
 
-/** ตัวคูณการเลื่อนของกล้องในแต่ละชั้น: ยิ่งไกลยิ่งขยับน้อย */
+/** How much of the camera move each layer follows. The farther away, the less it moves */
 export const DEPTH = { background: 0.35, midground: 0.65, word: WORD_DEPTH, subject: 1 } as const;
 export const PROP_DEPTH: Record<PropLayer, number> = { back: 0.75, mid: 0.94, front: 1.25 };
 
@@ -31,7 +31,7 @@ export const DepthScene: React.FC<DepthSceneProps> = ({ from, ...rest }) => (
 
 const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTransition, prevTransitionFrames }) => {
   const { durationInFrames } = useVideoConfig();
-  const { pFrame } = usePaperTime(scene.isFlashBeat); // ในฉากเดินที่ 12fps ให้ความรู้สึก Stop-Motion
+  const { pFrame } = usePaperTime(scene.isFlashBeat); // a scene runs at 12fps, for the stop-motion feel
   const along = (a: number, b: number) =>
     interpolate(pFrame, [0, durationInFrames], [a, b], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
@@ -41,7 +41,7 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
   const camY = along(camera.panYFrom ?? 0, camera.panYTo ?? 0);
   const camRot = along(camera.rotateFrom ?? 0, camera.rotateTo ?? 0);
 
-  /** มุมมองของกล้องที่ชั้นความลึก depth (ฉากมองจากด้านบน ทุกอย่างวางบนโต๊ะเดียวกันจึงขยับเกือบเท่ากัน) */
+  /** What the camera does at a given depth (in a scene seen from above everything lies on the same table, so it all moves almost equally) */
   const layer = (depth: number, extra = 1): React.CSSProperties => {
     const k = scene.isFlatLay ? 1 - (1 - depth) * 0.2 : depth;
     const rot = scene.isFlatLay ? camRot : camRot * k;
@@ -89,12 +89,12 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
     >
       {(sceneScale) => (
         <>
-          {/* LAYER 0: ฉากหลัง (เผื่อขอบไว้ให้กล้องขยับและให้เบลอของ whip-pan มีภาพต่อ) */}
+          {/* LAYER 0: background (with spare edges for the camera move and for the blur of a whip pan) */}
           <AbsoluteFill style={layer(DEPTH.background, 1.2 * backdropBleed(sceneScale))}>
             <Img src={resolveSrc(scene.bgSrc)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </AbsoluteFill>
 
-          {/* LAYER 1: เมฆ แนวเมือง แลนด์มาร์ก */}
+          {/* LAYER 1: clouds, skylines, landmarks */}
           {scene.midgroundSrc && (
             <AbsoluteFill style={layer(DEPTH.midground)}>
               <Img
@@ -113,14 +113,14 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
           )}
           {renderProps('back')}
 
-          {/* LAYER 2: คำใหญ่ ซ่อนหลังวัตถุหลัก */}
+          {/* LAYER 2: big word, hidden behind the subject */}
           {(scene.heroWord || scene.subtitleTop) && (
             <AbsoluteFill style={layer(DEPTH.word)}>
               <HeroWord scene={scene} />
             </AbsoluteFill>
           )}
 
-          {/* LAYER 3: วัตถุหลัก ทับขอบล่างของคำใหญ่ */}
+          {/* LAYER 3: subject, over the lower edge of the big word */}
           {renderProps('mid')}
           {scene.fgSrc && (
             <AbsoluteFill style={layer(DEPTH.subject)}>
@@ -147,7 +147,7 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
             </AbsoluteFill>
           )}
 
-          {/* LAYER 4: ของตกแต่งด้านหน้า ป้ายราคา และข้อความรอง */}
+          {/* LAYER 4: decoration at the front, price tags and secondary text */}
           {renderProps('front')}
           {scene.stickers?.map((s) => (
             <AbsoluteFill key={s.id} style={layer(1.05)}>
