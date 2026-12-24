@@ -19,16 +19,16 @@ node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "file.mp4"
 node "${CLAUDE_PLUGIN_ROOT}/scripts/build_page.mjs" "file.mp4" --title "Title of the clip" --credits CREDITS.md --out out/page
 ```
 
-If the file fails the check, repair it first with `/paper-collage:check`. Otherwise the clip plays on the page, but the file that people download won't open.
+If the file fails the check, repair it first with `/paper-collage:check`. The page builder converts formats that some phones can't open, but other problems can stay in the file that people download.
 
 - For several versions of the same clip (up to 3), list all the files. Name their buttons with `--label` in the same order, and add a note under each clip with `--note`. Don't call a button "Full screen", because people will expect it to enlarge the picture. "Without frame" is clearer.
-- Add `--credits` when the project has a `CREDITS.md`. CC BY pictures require a credit.
+- Add `--credits` when the project has a `CREDITS.md`. CC BY pictures require a credit, and so does most free music.
 - `--cover 2` takes the cover picture from 2 seconds into the clip. The default is 1.7 seconds, when all the text of the first scene is up.
 - `--lang th` puts the page's own text in Thai. Use it when the people who open the page read Thai.
 - `--out` is a new folder, or one that this command made before. If other files are in it, the command stops.
 - The page is laid out for vertical clips. Horizontal clips play too, but they're small.
 
-You get a folder with `index.html`, the cover picture, a light file for playing and a file for posting, and a list of the files as JSON. A clip larger than 16 MB is compressed, unless it's so long that it would look blocky. That takes about a minute and can run in the background. The command prints the size before and after.
+You get a folder with `index.html`, the cover picture, a light file for playing and a file for posting, and a list of the files as JSON. A clip in a format that some phones can't open, such as HEVC, is converted, and a clip larger than 16 MB is compressed, unless it's so long that it would look blocky. That takes about a minute and can run in the background. The command prints what it changed and why, and for a compressed clip the size before and after.
 
 Open the cover picture before you publish and make sure it can be read. If you have a tool that takes screenshots of web pages, look at the whole page too.
 
@@ -44,7 +44,7 @@ Open the cover picture before you publish and make sure it can be read. If you h
 
 ## 3. Tell the user
 
-Give them the link and say who can open it. If the file was compressed, say that the sharpest version is the original on their computer. Explain how to save it on an iPhone: press download, confirm in the window that opens, then choose "Save Video". If you haven't tried it on a real phone, say so.
+Give them the link and say who can open it. If the file was converted or compressed, say that the sharpest version is the original on their computer. Explain how to save it on an iPhone: press download, confirm in the window that opens, then choose "Save Video". If you haven't tried it on a real phone, say so.
 
 ## Why the page is written this way
 

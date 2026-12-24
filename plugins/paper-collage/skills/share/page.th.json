@@ -41,8 +41,10 @@
     "save": "ดาวน์โหลดวิดีโอ ({size} MB)",
     "about": "หน้าเล่นคลิป: {title} กดเล่นได้ทันที และกดดาวน์โหลดไฟล์ MP4 ไปโพสต์ได้ A video player page.",
     "tabs": "แบบของคลิป",
-    "credits": "เครดิตภาพ",
-    "by": "โดย"
+    "credits": "เครดิต",
+    "by": "โดย",
+    "music": "เพลง",
+    "sounds": "เสียงประกอบ"
   },
   "credits": {
     "Source pictures from ": "ภาพต้นทางจาก ",

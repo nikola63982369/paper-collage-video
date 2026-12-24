@@ -1,11 +1,11 @@
 // storyboard.json, assets_manifest.json and CREDITS.md: complete, and always in step with the code
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { buildFiles, replacedPieces, staleFiles } from '../scripts/export_storyboard.mjs';
+import { buildFiles, kitSounds, replacedPieces, staleFiles } from '../scripts/export_storyboard.mjs';
 import { ROOT, loadTs } from '../scripts/load_ts.mjs';
 
 const { TITLE, SCENES, WRAPPER_CONFIG } = await loadTs('src/data/storyboard.ts');
@@ -90,7 +90,8 @@ const checkPaste = (md, credits, thaiClip) => {
   const short = block(md, 'Short version');
   const full = block(md, 'Full version');
   const caption = thaiCaption(md);
-  if (cc.length === 0) return assert.equal(short ?? full ?? caption, undefined, 'no picture needs a credit, so there is nothing to paste');
+  // The music may still need one, and then there is one text to paste, or two for a Thai clip
+  if (cc.length === 0) return assert.equal(short ?? full, undefined, 'no picture needs a credit, so there is no text about pictures');
   assert.equal(Boolean(caption), thaiClip, 'only a clip with Thai text gets a Thai caption');
   const captions = [short, caption].filter(Boolean);
   for (const c of cc) {
@@ -117,7 +118,7 @@ test('credits are right for every kind of license, and name no site that was not
   const camera = { scaleFrom: 1, scaleTo: 1.05 };
   const scene = (id, more) => ({ id, voiceover: '', camera, bgSrc: 'assets/bg_day.webp', beats: 4, transitionOut: 'SMASH_CUT', sfx: [], ...more });
   const project = (credits, scenes, facts = []) => ({
-    TITLE: 'ทดสอบ', AUDIO: { bedSrc: 'sfx/a.wav', bedVolume: 1, musicSrc: 'sfx/b.wav', musicVolume: 1 }, WRAPPER_CONFIG: { mode: 'NONE' }, SCENES: scenes, CREDITS: credits, FACTS: facts,
+    TITLE: 'ทดสอบ', AUDIO: { bedSrc: 'sfx/a.wav', bedVolume: 1, musicSrc: 'sfx/b.wav', musicVolume: 1 }, WRAPPER_CONFIG: { mode: 'NONE' }, SCENES: scenes, CREDITS: credits, FACTS: facts, KIT_SOUNDS: new Set(['sfx/a.wav', 'sfx/b.wav']),
     PIECES: { ...DRAWN, ...Object.fromEntries(Object.keys(credits).map((k) => [`p_${k}`, { kind: 'fg', prompt: 'a thing', from: [k] }])) },
   });
   const credits = {
@@ -141,6 +142,7 @@ test('credits are right for every kind of license, and name no site that was not
   assert.doesNotMatch(md, /undefined|null|\]\(\)/);
   assert.match(md, /Open since 1957 \(\[source\]\(https:\/\/example\.com\/1\), checked 2026-12-23\)/);
   assert.match(md, /10% off \(provided by the user/);
+  assert.match(md, /\n\nOnly you know the terms for "Promo picture" by Brand\. If the owner, or the service that made it, asks for a credit, add that to your post\.\n/);
 
   // A clip made only of library pieces has nothing to paste, and the flower wipe that was chosen for it has to be counted
   const plain = await buildFiles(project({}, [scene('s1', { transitionOut: 'BOTANICAL_WIPE' }), scene('s2', {})]));
@@ -154,7 +156,7 @@ test('credits are right for every kind of license, and name no site that was not
 
 test('CREDITS.md is in English, and a clip with Thai text also gets a Thai caption', async () => {
   const project = (heroWord) => ({
-    TITLE: 'Pour-over coffee', AUDIO: { bedVolume: 1, musicVolume: 1 }, WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [{ claim: '7 cups', source: 'https://example.com/1', checked: '2026-12-23' }],
+    TITLE: 'Pour-over coffee', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [{ claim: '7 cups', source: 'https://example.com/1', checked: '2026-12-23' }],
     SCENES: [{ id: 's1', voiceover: 'Boil the water', heroWord, camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', fgSrc: 'assets/my_cup.webp', beats: 4, transitionOut: 'SMASH_CUT' }],
     CREDITS: { cup: { title: 'Cup', author: 'Ann', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/a/1' } },
     PIECES: { ...DRAWN, my_cup: { kind: 'fg', prompt: 'a cup', from: ['cup'], standIn: 'a cup from another shop' } },
@@ -185,20 +187,105 @@ test('CREDITS.md is in English, and a clip with Thai text also gets a Thai capti
   assert.match(thai, /shows the label "ภาพประกอบ" \(Thai for "illustration"\)/);
 });
 
-test('a photo that replaced a library piece without saying where it comes from is caught before the credits call it drawn with code', (t) => {
+test('music from somewhere else: its credit is in every text to paste, and a clip that has none yet is stopped', async () => {
+  const song = '"Morning" by Cleo (https://cleo.example), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/';
+  const creditsOf = async ({ audio, sfx = [], heroWord = 'Brew', photo = false }) => (await buildFiles({
+    TITLE: 'Coffee', AUDIO: { bedVolume: 1, musicVolume: 1, ...audio }, KIT_SOUNDS: new Set(['sfx/music_bed.wav', 'sfx/paper_pop.wav']), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [],
+    SCENES: [{ id: 's1', voiceover: '', heroWord, camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', ...(photo && { fgSrc: 'assets/my_cup.webp' }), beats: 4, transitionOut: 'SMASH_CUT', sfx: sfx.map((src) => ({ src, atFrame: 1, volume: 0.5 })) }],
+    CREDITS: { cup: { title: 'Cup', author: 'Ann', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/a/1' } },
+    PIECES: { ...DRAWN, my_cup: { kind: 'fg', prompt: 'a cup', from: ['cup'] } },
+  }))['CREDITS.md'];
+  const toPaste = (md) => [...md.matchAll(/```text\n([^]*?)\n```/g)].map(([, text]) => text);
+
+  // Nobody said whose music it is. The credits must not claim that it belongs to no one
+  await assert.rejects(creditsOf({ audio: { musicSrc: 'sfx/my_song.wav' } }), /sfx\/my_song\.wav didn't come with this kit[^]*src\/data\/storyboard\.ts[^]*musicCredit: /);
+  await assert.rejects(creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: ' ' } }), /musicCredit: /);
+
+  const alone = await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: song } });
+  assert.deepEqual(toPaste(alone), [`Music: ${song}`]);
+  assert.doesNotMatch(alone, /You can post it as it is|synthesized/);
+  assert.ok(alone.includes(`\n- Music: ${song}\n`));
+  // The message about a missing credit says to write it here when the music is your own, so what the file says has to be true for that too
+  assert.match(await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: 'I made it myself' } }), /\nThe music didn't come with this kit\. Paste this [^\n]*unless it's your own work/);
+  const inThai = await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: song }, heroWord: 'ชงกาแฟ' });
+  assert.deepEqual(toPaste(inThai), [`Music: ${song}`, `เพลง: ${song}`]);
+  checkPaste(inThai, {}, true); // npm test runs this check on every clip
+
+  const withPhoto = await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: song }, heroWord: 'ชงกาแฟ', photo: true });
+  assert.ok(block(withPhoto, 'Short version').includes(`\nMusic: ${song}`));
+  assert.ok(thaiCaption(withPhoto).includes(`\nเพลง: ${song}`));
+  assert.ok(block(withPhoto, 'Full version').endsWith(`\n\nMusic: ${song}`));
+
+  // The kit's own music asks for nothing, even when the credit of an earlier song is still there
+  for (const musicCredit of [undefined, song]) {
+    const md = await creditsOf({ audio: { musicSrc: 'sfx/music_bed.wav', musicCredit, soundCredit: musicCredit }, sfx: ['sfx/paper_pop.wav'] });
+    assert.deepEqual(toPaste(md), []);
+    assert.match(md, /You can post it as it is/);
+    assert.match(md, /\n- Music: synthesized with code, so nothing in it belongs to anyone else\n- Sound effects: synthesized/);
+    assert.doesNotMatch(md, /Cleo/);
+  }
+  // The background sound and the effects follow the same rule
+  const rain = '"Rain" by Dee, CC BY 4.0 https://rain.example';
+  const sfx = ['sfx/paper_pop.wav', 'sfx/door.wav', 'sfx/door.wav'];
+  await assert.rejects(creditsOf({ audio: { bedSrc: 'sfx/rain.wav' }, sfx }), /sfx\/rain\.wav, sfx\/door\.wav didn't come with this kit[^]*soundCredit: /);
+  const mixed = await creditsOf({ audio: { bedSrc: 'sfx/rain.wav', soundCredit: rain }, sfx, heroWord: 'ชงกาแฟ' });
+  assert.deepEqual(toPaste(mixed), [`Sounds: ${rain}`, `เสียงประกอบ: ${rain}`]);
+  assert.match(mixed, /\n- Sound effects: synthesized[^\n]*\n- Other sounds \(`sfx\/rain\.wav`, `sfx\/door\.wav`\): "Rain" by Dee/);
+  assert.doesNotMatch(await creditsOf({ audio: { soundCredit: rain }, sfx: ['sfx/door.wav'] }), /synthesized/);
+  const all = await creditsOf({ audio: { bedSrc: 'sfx/rain.wav', soundCredit: rain, musicSrc: 'sfx/my_song.wav', musicCredit: song }, heroWord: 'ชงกาแฟ', photo: true });
+  assert.ok(block(all, 'Short version').endsWith(`\nMusic: ${song}\nSounds: ${rain}`));
+  assert.ok(block(all, 'Full version').endsWith(`\n\nMusic: ${song}\nSounds: ${rain}`));
+  assert.ok(thaiCaption(all).endsWith(`\nเพลง: ${song}\nเสียงประกอบ: ${rain}`));
+  // Nobody but the user knows the terms for a voiceover: some text-to-speech services ask for a credit
+  const voice = await creditsOf({ audio: { voiceSrc: 'sfx/voice.wav' } });
+  assert.match(voice, /\n\nOnly you know the terms for the voiceover \(`sfx\/voice\.wav`\)\. If the owner, or the service that made it, asks for a credit, add that to your post\.\n/);
+  assert.doesNotMatch(voice, /You can post it as it is/);
+});
+
+test('a picture that the credits would miss stops the export', async () => {
+  const project = (...pictures) => buildFiles({
+    TITLE: 'Boats', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [],
+    SCENES: pictures.map((fgSrc, i) => ({ id: `s${i}`, voiceover: '', camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', fgSrc, beats: 4, transitionOut: 'SMASH_CUT' })),
+    CREDITS: { boat: { title: 'Boat', author: 'Ann', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/a/1' } },
+    PIECES: { ...DRAWN, boat: { kind: 'fg', prompt: 'a boat', from: ['boat'] } },
+  });
+  // Only pictures in public/assets/ are looked up, also when the name is that of a library piece
+  for (const src of ['photos/boat.webp', 'boat.webp', './assets/star.webp', '/assets/star.webp', 'https://pictures.example/star.webp'])
+    await assert.rejects(project(src), (error) => error.message.includes(`"${src}" isn't in public/assets/`) && /assets\/(boat|star)\.webp$/.test(error.message), src);
+  // pieces.ts has room for one source per name, so one of the two owners would be left out
+  await assert.rejects(project('assets/boat.jpg', 'assets/boat.webp'), /assets\/boat\.jpg and assets\/boat\.webp[^]*one[^]*name/);
+  assert.match((await project('assets/boat.webp', 'assets/boat.webp'))['CREDITS.md'], /"Boat" by Ann/);
+});
+
+test('a sound counts as the kit\'s own only while its file is the one the kit made', (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sounds-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const print = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+  for (const f of ['scripts', 'public/sfx']) mkdirSync(path.join(dir, f), { recursive: true });
+  writeFileSync(path.join(dir, 'scripts', 'sounds.json'), JSON.stringify({ paper_pop: print('ours'), music_bed: print('ours'), thud_soft: print('ours') }));
+  for (const [name, text] of [['paper_pop', 'ours'], ['music_bed', 'a hit song under the old name'], ['my_song', 'ours']]) writeFileSync(path.join(dir, 'public', 'sfx', `${name}.wav`), text);
+  assert.deepEqual([...kitSounds(dir)], ['sfx/paper_pop.wav', 'sfx/thud_soft.wav'], 'music_bed was replaced, thud_soft is missing but nobody else took its name, and my_song is not on the list');
+});
+
+test('a photo that goes by the name of a library piece without saying where it comes from is caught before the credits call it drawn with code', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'pieces-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const print = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
   for (const [name, text] of [['cup', 'photo'], ['star', 'drawn'], ['moon', 'drawn again'], ['sun', 'photo']]) writeFileSync(path.join(dir, `${name}.webp`), text);
   const made = { cup: print('drawn'), star: print('drawn'), moon: print('drawn'), sun: print('drawn') };
   const mine = { ...DRAWN, sun: { kind: 'prop', prompt: 'Real sun', from: ['sun'] }, moon: { kind: 'prop', prompt: 'My own drawing' } };
-  const names = ['cup', 'star', 'moon', 'sun', 'not_in_library'];
-  assert.deepEqual(replacedPieces(names, mine, DRAWN, { made, assets: dir }), ['cup'], 'star is still the original, and moon and sun say where they come from');
+  const check = (...pictures) => replacedPieces(pictures, mine, DRAWN, { made, assets: dir });
+  assert.deepEqual(check(...['cup', 'star', 'moon', 'sun', 'not_in_library'].map((name) => `assets/${name}.webp`)), ['cup'], 'star is still the original, and moon and sun say where they come from');
+  // The library's file is still there, but the scene shows another one with the same name
+  for (const src of ['assets/star.jpg', 'assets/photos/star.webp', 'assets/before_sketch.png']) assert.deepEqual(check(src), [stem(src)], src);
+  assert.deepEqual(check('assets/star.webp', 'assets/star.jpg', 'assets/star.png', 'assets/sun.jpg'), ['star'], 'named once, and sun has its source');
 });
 
 test('no unused pictures of our own are left in the project (library pieces may stay)', () => {
   const used = new Set(allPictures.map(stem));
-  const extra = readdirSync(path.join(ROOT, 'public', 'assets')).map(stem).filter((n) => !used.has(n) && !(n in DRAWN) && !/^grain_\d$/.test(n));
+  const needed = (n) => used.has(n) || n in DRAWN || /^grain_\d$/.test(n);
+  // Only pictures count, because computers put files of their own there too (.DS_Store, Thumbs.db)
+  const extra = readdirSync(path.join(ROOT, 'public', 'assets')).filter((file) => /\.(webp|png|jpe?g|avif|gif|svg)$/i.test(file) && !needed(stem(file)));
   assert.deepEqual(extra, [], 'delete this file, or use it in the storyboard');
   const credited = new Set([...used].flatMap((n) => PIECES[n]?.from ?? []));
   assert.deepEqual(Object.keys(CREDITS).filter((k) => !credited.has(k)), [], 'delete the credits of pictures that are not used');

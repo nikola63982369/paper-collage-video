@@ -21,7 +21,7 @@ Rendering and file checks happen on your computer. When you use the plugin in Cl
 - `npm install` and the first render download the programs they need.
 - `npm run dev` asks npm whether there's a newer version of Remotion, and asks Remotion's site (bugs.remotion.dev) about known bugs in the version you have.
 - Setting up photo cut-outs downloads Python packages and a model of about 1 GB.
-- A photo search sends your search words to Openverse and Wikimedia Commons, then downloads the photo you pick from the site that hosts it.
+- A photo search sends your search words to Openverse and Wikimedia Commons. It downloads small previews of the results, and then the photo you pick, from the sites that host them.
 - `share` puts a clip online as a link only after you say yes. The page it makes loads a font from Google Fonts when someone opens it.
 
 ## Licenses

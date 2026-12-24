@@ -14,9 +14,13 @@ from pathlib import Path
 
 import numpy as np
 
+from fingerprints import fingerprint, listed, remember
+
 SR = 48_000
 FPS = 24
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "public" / "sfx"
+SFX = Path(__file__).resolve().parents[1] / "public" / "sfx"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else SFX
+MADE = Path(__file__).with_name("sounds.json")  # fingerprints of the files made with code, so the credits can tell them from music that belongs to someone
 
 
 def seconds(n: float) -> int:
@@ -39,11 +43,17 @@ def save(name: str, audio: np.ndarray, peak: float) -> None:
         audio = np.stack([audio, audio], axis=1)
     audio = audio / np.abs(audio).max() * peak
     data = np.clip(np.round(audio * 32767), -32768, 32767).astype("<i2")
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as f:
+    file = OUT / f"{name}.wav"
+    if OUT == SFX and file.exists() and fingerprint(file) != listed(MADE).get(name):
+        print(f"{name + '.wav':24s} left alone, because this script didn't make the file that is there now. To get the kit's own sound back, delete it and run this again")
+        return
+    with wave.open(str(file), "wb") as f:
         f.setnchannels(2)
         f.setsampwidth(2)
         f.setframerate(SR)
         f.writeframes(data.tobytes())
+    if OUT == SFX:
+        remember(MADE, file)
     print(f"{name + '.wav':24s} {len(data) / SR:5.2f}s")
 
 

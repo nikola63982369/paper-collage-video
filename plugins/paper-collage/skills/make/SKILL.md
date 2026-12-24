@@ -52,7 +52,7 @@ Read [references/pictures.md](references/pictures.md), then choose in this order
 
 1. **The user's own pictures** show the real thing and raise no rights questions. For a shop or a product, ask for them first.
 2. **Paper pieces from the library.** All 63 pieces are ready to use, and their names are in `src/data/drawn.ts`: backgrounds, everyday objects, food, coffee and shop fronts. Other topics usually need photos, or new pieces drawn with code (which takes Python).
-3. **Photos with a license that allows it.** `npm run photos -- "search words in English"`
+3. **Photos with a license that allows it.** `npm run photos "search words in English"`
 4. **Generated pictures.** Use the prompts in `assets_manifest.json` if the user has a tool of their own.
 
 A photo or generated picture that doesn't show the real thing the clip talks about needs an "Illustration" label ([references/thai-text.md](references/thai-text.md) has the Thai word). Every photo needs a credit in `src/data/credits.ts`.
@@ -96,7 +96,7 @@ Tell the user, briefly:
 - the name of this clip's folder. To change the clip later, they open Claude Code in that folder.
 - what you chose for them that they may want to change, and which scenes use stand-in pictures.
 - which facts to check before posting, prices above all.
-- the credit text from `CREDITS.md`, if the clip uses other people's pictures: the short version for a caption, the full version for YouTube or a web page. For a clip in Thai the file has a Thai caption as well.
+- the credit text from `CREDITS.md`, if the clip uses other people's pictures, music or sounds: the short version for a caption, the full version for YouTube or a web page. For a clip in Thai the file has a Thai caption as well.
 - that `/paper-collage:share` makes a web page where people can play and download the clip.
 
 When they ask for changes later, change only that part, run steps 5 and 6 again, and say what changed. If you removed or reordered scenes, check that the scenes now next to each other don't share a background, a subject or a transition. When real photos arrive to replace stand-ins, follow the list at the end of "Register the picture" in [references/pictures.md](references/pictures.md).

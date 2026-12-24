@@ -57,7 +57,7 @@ test('one clip: no tabs, the text gives its real length, and the files are ready
   assert.match(html, /<title>กาแฟ &lt;เช้า&gt; &amp; &quot;บ่าย&quot;<\/title>/);
   assert.match(html, /Tap the clip to play\. 3 seconds, with sound</);
   assert.match(html, /Download video \(\d+ MB\)/);
-  assert.doesNotMatch(html, /class="tabs"|Picture credits/);
+  assert.doesNotMatch(html, /class="tabs"|<details>/);
   const [c, ...more] = clipsIn(html);
   assert.equal(more.length, 0);
   assert.match(c.post, /^[\w.-]+\.mp4$/, 'file names on the page have to be plain English letters');
@@ -83,7 +83,7 @@ test('two versions: tabs, names, notes, credits and the link, all as ordered', (
   assert.equal(b.note, 'The comment in the frame is made up');
   assert.match(b.start, /4 seconds$/, 'a clip without sound must not claim to have it');
   assert.match(html, /<p id="link">https:\/\/claude\.ai\/artifact\/abc<\/p>/);
-  assert.match(html, /<summary>Picture credits<\/summary>\n<p>Source pictures from Flickr and Openverse \(background removed, recolored, paper edge added\)<\/p>/);
+  assert.match(html, /<summary>Credits<\/summary>\n<p>Source pictures from Flickr and Openverse \(background removed, recolored, paper edge added\)<\/p>/);
   assert.match(html, /<li><a href="https:\/\/www\.flickr\.com\/photos\/a\/1\/">Cat &lt;b&gt;<\/a> by Ann<\/li>/);
   assert.match(html, /<li><a href="https:\/\/www\.flickr\.com\/photos\/b\/2\/">Down by the sea<\/a> by Bob<\/li>/);
   assert.equal(html.match(/<li>/g).length, 2);
@@ -104,6 +104,60 @@ test('a heavy clip: the download stays within 16 MiB, the file that plays is lig
   // Whoever runs this has to learn that the file on the page is compressed and isn't the original, and what the program is busy with
   assert.match(out.stdout, new RegExp(`heavy\\.mp4 .*${Math.round(statSync(at(c.post)).size / 1e6)} MB, and the original is ${Math.round(statSync(heavy).size / 1e6)} MB`));
   assert.match(out.stdout, /Compressing[^]*Making a lighter file/);
+});
+
+test('a clip in a format that some phones can\'t open is converted, and that goes for the download too', (t) => {
+  const dir = temp(t);
+  clip(dir, 'sound.mp4', { extra: ['-c:a', 'libmp3lame'] });
+  clip(dir, 'picture.mp4', { extra: ['-c:v', 'libx265', '-x265-params', 'log-level=error', '-preset', 'ultrafast'] });
+  // A recording from a browser or OBS: ordinary picture and sound in another type of file, which doesn't say how long it is
+  const recording = ffmpeg('ffmpeg', ['-v', 'error', '-i', clip(dir, 'whole.mp4'), '-c', 'copy', '-f', 'matroska', 'pipe:1']);
+  writeFileSync(path.join(dir, 'recording.mp4'), recording.stdout);
+  for (const [name, codec] of [['sound', 'mp3'], ['picture', 'hevc'], ['recording', 'matroska']]) {
+    const out = run(dir, `${name}.mp4`, '--title', 'x', '--out', name);
+    assert.equal(out.status, 0, out.stderr);
+    const [c] = clipsIn(page(path.join(dir, name)));
+    for (const f of [c.play, c.post]) assert.deepEqual(playbackProblems(measure(path.join(dir, name, f))), [], f);
+    assert.match(out.stdout, new RegExp(`\\n${name}\\.mp4 .*converted.*original:\\n .*${codec}`), 'whoever runs this has to learn that the download isn\'t the original');
+    assert.doesNotMatch(out.stdout, /Use --/, 'the file is converted already, and this command has no such option');
+  }
+});
+
+test('a clip larger than 1080p is made smaller wherever the page makes a new file of it', (t) => {
+  const dir = temp(t);
+  clip(dir, 'large.mp4', { size: '1440:2560:flags=neighbor', noise: true, extra: ['-b:v', '60M', '-maxrate', '60M', '-bufsize', '30M', '-preset', 'ultrafast'] });
+  const out = run(dir, 'large.mp4', '--title', 'x', '--out', 'site');
+  assert.equal(out.status, 0, out.stderr);
+  const [c] = clipsIn(page(path.join(dir, 'site')));
+  for (const f of [c.play, c.post]) {
+    const v = measure(path.join(dir, 'site', f));
+    assert.deepEqual([v.width, v.height], [1080, 1920], f);
+    assert.deepEqual(playbackProblems(v), [], f);
+  }
+});
+
+test('clips with the same name each keep their own file, also on computers where Clip and clip are one name', (t) => {
+  const dir = temp(t);
+  for (const folder of ['x', 'y']) mkdirSync(path.join(dir, folder));
+  const files = [clip(dir, 'a.mp4'), clip(dir, 'a-3.mp4', { seconds: 4 }), clip(path.join(dir, 'x'), 'A.mp4', { seconds: 5 })];
+  const out = run(dir, ...files, '--title', 'x', '--out', 'site');
+  assert.equal(out.status, 0, out.stderr);
+  const clips = clipsIn(page(path.join(dir, 'site')));
+  assert.equal(new Set(clips.map((c) => c.post.toLowerCase())).size, 3, clips.map((c) => c.post).join(' '));
+  assert.deepEqual(clips.map((c) => Math.round(measure(path.join(dir, 'site', c.post)).durationSec)), [3, 4, 5]);
+});
+
+test('files that the computer puts in a folder by itself don\'t stop the page from being built again, and don\'t go online with it', (t) => {
+  const dir = temp(t);
+  clip(dir, 'a.mp4');
+  mkdirSync(path.join(dir, 'site'));
+  for (const title of ['x', 'y']) {
+    writeFileSync(path.join(dir, 'site', '.DS_Store'), title);
+    const out = run(dir, 'a.mp4', '--title', title, '--out', 'site');
+    assert.equal(out.status, 0, out.stderr);
+    assert.doesNotMatch(out.stdout, /DS_Store/);
+    assert.equal(readFileSync(path.join(dir, 'site', '.DS_Store'), 'utf8'), title, 'it belongs to the computer, so it stays');
+  }
 });
 
 test('a cover without a given time shows the first scene with all its text, in the colors of the clip', (t) => {
@@ -196,7 +250,7 @@ test('--lang th: every text of the page is in Thai, and the credits read like Th
   assert.match(clipsIn(html)[1].start, /ยาว 3 วินาที$/);
   assert.match(html, /ดาวน์โหลดวิดีโอ \(\d+ MB\)/);
   assert.match(html, /aria-label="แบบของคลิป"[^]*>แบบที่ 1<[^]*>แบบที่ 2</);
-  assert.match(html, /<summary>เครดิตภาพ<\/summary>\n<p>ภาพต้นทางจาก Flickr และ Openverse \(ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว\)<\/p>/);
+  assert.match(html, /<summary>เครดิต<\/summary>\n<p>ภาพต้นทางจาก Flickr และ Openverse \(ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว\)<\/p>/);
   assert.match(html, />Down by the sea<\/a> โดย Ann<\/li>/);
   assert.match(html, /aria-label="คลิป กาแฟเช้า"/);
   // Each English text of the page has one of these little words and its code has none, so a match is a text nobody translated
@@ -221,5 +275,31 @@ test('credits that can\'t be read stop the page instead of leaving the photograp
   // A clip that owes nobody a credit has no list, and that is fine
   writeFileSync(path.join(dir, 'CREDITS.md'), '# Credits for pictures, fonts and sound\n\nNo picture in this clip requires a credit.\n');
   assert.equal(run(dir, 'a.mp4', '--title', 'x', '--credits', 'CREDITS.md', '--out', 'site').status, 0);
-  assert.doesNotMatch(page(path.join(dir, 'site')), /Picture credits/);
+  assert.doesNotMatch(page(path.join(dir, 'site')), /<details>/);
+});
+
+test('the owners of the music and the sounds are named on the page too, with or without pictures that need a credit', (t) => {
+  const dir = temp(t);
+  clip(dir, 'a.mp4');
+  const song = '"Night & day" by Cleo (https://cleo.example/a?b=1&c=2), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/';
+  const shown = '&quot;Night &amp; day&quot; by Cleo (<a href="https://cleo.example/a?b=1&amp;c=2">https://cleo.example/a?b=1&amp;c=2</a>), CC BY 4.0 <a href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a>';
+  const build = (...more) => {
+    const out = run(dir, 'a.mp4', '--title', 'x', '--credits', 'CREDITS.md', '--out', 'site', ...more);
+    assert.equal(out.status, 0, out.stderr);
+    return page(path.join(dir, 'site')).match(/<details>[^]*<\/details>/)?.[0];
+  };
+  credits(dir, '• "Cat" by Ann https://www.flickr.com/photos/a/1/', '', `Music: ${song}`);
+  assert.ok(build().endsWith(`Cat</a> by Ann</li>\n</ul>\n<p>Music: ${shown}</p>\n</details>`), 'the list of pictures ends before the music');
+  // The text ends at the line with three backticks, and not at backticks in the title of a picture
+  credits(dir, '• "My ```code``` cup" by Bob https://www.flickr.com/photos/b/2/', '• "Cat" by Ann https://www.flickr.com/photos/a/1/');
+  assert.match(build(), /My ```code``` cup<\/a> by Bob<\/li>\n<li>.*Cat<\/a> by Ann<\/li>/);
+  // Music is all that needs a credit. The file then has one text to paste, the way the template writes it
+  const onlySound = (...lines) => writeFileSync(path.join(dir, 'CREDITS.md'), `# Credits for pictures, fonts and sound\n\n## Text to paste\n\nThe music didn\'t come with this kit.\n\n\`\`\`text\n${lines.join('\n')}\n\`\`\`\n\nIn Thai:\n\n\`\`\`text\nเพลง: ${song}\n\`\`\`\n`);
+  onlySound(`Music: ${song}`);
+  assert.equal(build(), `<details>\n<summary>Credits</summary>\n<p>Music: ${shown}</p>\n</details>`);
+  assert.equal(build('--lang', 'th'), `<details>\n<summary>เครดิต</summary>\n<p>เพลง: ${shown}</p>\n</details>`);
+  // A credit of several lines, with an "and" that is part of a name, and an address that ends in a bracket
+  onlySound('Music: "Tamacun"', 'by Rodrigo and Gabriela (https://songs.example/Tamacun_(live))', 'Sounds: "Rain" by Dee, https://rain.example/a_(b)_c.');
+  const link = (url) => `<a href="${url}">${url}</a>`;
+  assert.equal(build('--lang', 'th'), `<details>\n<summary>เครดิต</summary>\n<p>เพลง: &quot;Tamacun&quot;</p>\n<p>by Rodrigo and Gabriela (${link('https://songs.example/Tamacun_(live)')})</p>\n<p>เสียงประกอบ: &quot;Rain&quot; by Dee, ${link('https://rain.example/a_(b)_c')}.</p>\n</details>`);
 });

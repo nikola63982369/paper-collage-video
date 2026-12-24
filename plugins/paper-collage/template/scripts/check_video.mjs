@@ -38,17 +38,23 @@ const moovComesFirst = (file) => {
   }
 };
 
-const CELLS = 18 * 32; // shrinks the picture to 18×32 cells, each one 60×60 pixels of a 1080×1920 picture
+const [COLUMNS, ROWS] = [18, 32];
+const CELLS = COLUMNS * ROWS;
+
+/** Every frame of the clip, shrunk to 18×32 cells. In a 1080×1920 picture, each cell stands for 60×60 pixels */
+const shrink = (file) => {
+  const read = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file),
+    '-vf', `scale=${COLUMNS}:${ROWS}:flags=area`, '-pix_fmt', 'rgb24', '-c:v', 'rawvideo', '-f', 'image2pipe', 'pipe:1']);
+  if (read.status !== 0) throw new Error(`Can't read the picture: ${file}\n${read.stderr}`);
+  return read.stdout;
+};
 
 // The browser can be captured before it has finished painting (seen when full Chrome rendered in several tabs). Such a frame shows the bare background behind all the layers
 // A frame counts as damaged when the bare background shows on more than 5% of the screen and is gone within 4 frames. A scene that is meant to be dark lasts longer
-const halfPaintedFrames = (file, grounds) => {
-  const read = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file),
-    '-vf', 'scale=18:32:flags=area', '-pix_fmt', 'rgb24', '-c:v', 'rawvideo', '-f', 'image2pipe', 'pipe:1']);
-  if (read.status !== 0) throw new Error(`Can't read the picture: ${file}\n${read.stderr}`);
-  const count = read.stdout.length / (CELLS * 3);
+const halfPaintedFrames = (cells, grounds) => {
+  const count = cells.length / (CELLS * 3);
   const showsThrough = (frame, ground) => {
-    const distance = (at, cell) => Math.max(...ground.map((c, k) => Math.abs(read.stdout[(at * CELLS + cell) * 3 + k] - c)));
+    const distance = (at, cell) => Math.max(...ground.map((c, k) => Math.abs(cells[(at * CELLS + cell) * 3 + k] - c)));
     const paintedSoon = (cell, step) => [1, 2, 3, 4].some((k) => {
       const near = frame + k * step;
       return near < 0 || near >= count || distance(near, cell) > 24;
@@ -62,20 +68,59 @@ const halfPaintedFrames = (file, grounds) => {
   return Array.from({ length: count }, (_, frame) => frame).filter((frame) => grounds.some((ground) => showsThrough(frame, ground)));
 };
 
+// On a busy computer, a strip of a frame can also be left over from the frame that the same browser tab drew before (seen in about 1 of 1,000 frames)
+// Such a strip looks just like an earlier frame, and nothing like the frame before it or after it. Real movement doesn't do that
+const leftoverFrames = (cells) => {
+  const count = cells.length / (CELLS * 3);
+  const row = COLUMNS * 3;
+  /** How much two frames differ in each strip of 4 rows, from the top down (0–255 on average) */
+  const strips = (a, b) => {
+    const rows = Array.from({ length: ROWS }, (_, r) => {
+      let sum = 0;
+      for (let i = 0; i < row; i++) sum += Math.abs(cells[a * CELLS * 3 + r * row + i] - cells[b * CELLS * 3 + r * row + i]);
+      return sum / row;
+    });
+    return Array.from({ length: ROWS - 3 }, (_, r) => (rows[r] + rows[r + 1] + rows[r + 2] + rows[r + 3]) / 4);
+  };
+  return Array.from({ length: count }, (_, frame) => frame).filter((frame) => {
+    if (frame < 2) return false;
+    const before = strips(frame, frame - 1);
+    const after = frame + 1 < count ? strips(frame, frame + 1) : before;
+    const odd = before.map((d, r) => Math.min(d, after[r]));
+    if (Math.max(...odd) < 16) return false; // hardly anyone would see it
+    // Up to 16 frames back, because a computer with many cores draws many frames side by side
+    for (let old = frame - 2; old >= Math.max(0, frame - 16); old--) {
+      // Measured: at least 27 times in a damaged frame, and at most 4.4 times in thousands of good ones
+      if (strips(frame, old).some((d, r) => odd[r] >= 16 && odd[r] >= 10 * (d + 1))) return true;
+    }
+    return false;
+  });
+};
+
 /** grounds = the bottommost background colors of the project's clips, each as [red, green, blue], for finding frames that weren't fully painted (leave out for clips from elsewhere) */
 export const measure = (file, grounds = []) => {
   if (!existsSync(file)) throw new Error(`File not found: ${file}`);
   const probe = ffmpeg('ffprobe', ['-v', 'error',
-    '-show_entries', 'stream=codec_type,codec_name,width,height,pix_fmt,nb_frames,color_transfer:format=duration:packet=codec_type,pts_time,size,flags',
+    '-show_entries', 'stream=index,codec_type,codec_name,width,height,pix_fmt,duration,nb_frames,time_base,color_transfer:stream_disposition=attached_pic:format=format_name,duration:packet=stream_index,pts_time,dts_time,duration_time,size,flags',
     '-of', 'json', path.resolve(file)], { encoding: 'utf8' });
   if (/moov atom not found|Invalid data found/.test(probe.stderr) && probe.status !== 0) throw new Error(`The file is incomplete, or it isn't a video: ${file}. Download or export it again`);
   if (probe.status !== 0) throw new Error(`Can't read the file: ${file}\n${probe.stderr}`);
   const { streams, format, packets } = JSON.parse(probe.stdout);
-  const video = streams.find((s) => s.codec_type === 'video');
-  if (!video) throw new Error(`There is no picture in ${file}`);
-  const duration = Number(format.duration);
-  const timed = packets.map((p) => ({ at: Number(p.pts_time), bits: Number(p.size) * 8, key: p.codec_type === 'video' && p.flags.includes('K') }))
+  const isCover = (s) => s.disposition?.attached_pic === 1; // a still picture that players show as the file's icon
+  const video = streams.find((s) => s.codec_type === 'video' && !isCover(s));
+  const sound = streams.find((s) => s.codec_type === 'audio');
+  if (!video) throw new Error(`There is no video in ${file}`);
+  const covers = streams.filter(isCover).map((s) => s.index);
+  const timed = packets.filter((p) => !covers.includes(p.stream_index))
+    // An AVI with H.264 in it only says when each picture is decoded, which is nearly the same
+    .map((p) => ({ at: Number(p.pts_time ?? p.dts_time), length: Number(p.duration_time) || 0, bits: Number(p.size) * 8, picture: p.stream_index === video.index, key: p.flags.includes('K') }))
     .sort((a, b) => a.at - b.at);
+  const endOf = (list) => list.reduce((end, p) => Math.max(end, p.at + p.length), 0);
+  const duration = Number(format.duration) || endOf(timed); // recordings made in a browser don't say how long they are
+  const pictures = timed.filter((p) => p.picture);
+  // How long the picture has to be. For a cut-off AVI, ffprobe gives a length that it guessed from what is left, but still the number of frames from the header
+  const [top, bottom] = video.time_base.split('/');
+  const promised = format.format_name === 'avi' ? (Number(video.nb_frames) * top) / bottom : Number(video.duration);
 
   let peak = 0;
   let inWindow = 0;
@@ -84,41 +129,61 @@ export const measure = (file, grounds = []) => {
     while (timed[last].at - timed[first].at >= 1) inWindow -= timed[first++].bits;
     peak = Math.max(peak, inWindow);
   }
-  const keys = [...timed.filter((p) => p.key).map((p) => p.at), duration];
+  const cells = grounds.length ? shrink(file) : null;
+  // The longest time from a keyframe to the last picture before the next one, because a player has to decode everything in between. While a picture stands still, there is nothing to decode
+  let gap = 0;
+  let key = pictures[0]?.at;
+  for (const p of pictures) {
+    if (p.key) key = p.at;
+    gap = Math.max(gap, p.at - key);
+  }
   return {
+    container: format.format_name,
     codec: video.codec_name,
     pixFmt: video.pix_fmt,
     width: video.width,
     height: video.height,
-    hasAudio: streams.some((s) => s.codec_type === 'audio'),
+    hasAudio: Boolean(sound),
+    soundCodec: sound?.codec_name,
     moovFirst: moovComesFirst(file),
     sizeMB: statSync(file).size / 1e6,
     durationSec: duration,
     averageMbps: (statSync(file).size * 8) / duration / 1e6,
     peakMbps: peak / 1e6,
-    keyframeGapSec: Math.max(...keys.slice(1).map((at, i) => at - keys[i])),
-    halfPainted: grounds.length ? halfPaintedFrames(file, grounds) : [],
-    // The header gives a number of frames, but the file holds fewer: a download or an export that didn't finish
-    incomplete: packets.filter((p) => p.codec_type === 'video').length < 0.98 * (Number(video.nb_frames) || 0),
+    keyframeGapSec: gap,
+    halfPainted: cells ? halfPaintedFrames(cells, grounds) : [],
+    leftover: cells ? leftoverFrames(cells) : [],
+    // The picture ends before the time that the header gives: a download or an export that didn't finish
+    incomplete: endOf(pictures) < 0.98 * (promised || 0),
     hdr: ['arib-std-b67', 'smpte2084'].includes(video.color_transfer),
   };
 };
 
 const show = (n) => String(Math.round(n * 10) / 10);
 
+const isMp4 = (v) => v.container.split(',').includes('mp4');
+
+/** What can keep a phone from opening the file at all */
+export const formatProblems = (v) => [
+  !isMp4(v) && `The file type is ${v.container}, which some phones can't open. It has to be an MP4`,
+  v.codec !== 'h264' && `The picture is encoded as ${v.codec}, which some phones can't play. Use --codec=h264`,
+  // yuvj420p is the same format with the full range of brightness, the way many phone cameras save it
+  !/^yuvj?420p$/.test(v.pixFmt) && `The pixel format is ${v.pixFmt}, which some phones can't play. Use --pixel-format=yuv420p`,
+  v.soundCodec && v.soundCodec !== 'aac' && `The sound is encoded as ${v.soundCodec}, which some phones can't play. Use --audio-codec=aac`,
+].filter(Boolean);
+
 export const playbackProblems = (v) => {
   if (v.incomplete) return ['The file is incomplete. It holds less video than its header says, usually because a download or an export didn\'t finish. Download or export it again'];
-  const found = [];
-  if (v.codec !== 'h264') found.push(`The picture is encoded as ${v.codec}, which some phones can't play. Use --codec=h264`);
-  if (v.pixFmt !== 'yuv420p') found.push(`The pixel format is ${v.pixFmt}, which some phones can't play. Use --pixel-format=yuv420p`);
+  const found = formatProblems(v);
   if (Math.min(v.width, v.height) > 1080 || Math.max(v.width, v.height) > 1920) found.push(`The picture is ${v.width}×${v.height}, larger than 1080×1920`);
   if (!v.hasAudio) found.push('There is no sound track');
-  if (!v.moovFirst) found.push('The index is at the end of the file, so the whole file has to download before it starts to play');
+  if (isMp4(v) && !v.moovFirst) found.push('The index is at the end of the file, so the whole file has to download before it starts to play');
   const average = averageLimit(v.durationSec);
   if (v.averageMbps > average) found.push(`The average is ${show(v.averageMbps)} Mbps, over the limit of ${show(average)} Mbps, so it will stall on a mobile connection`);
   if (v.peakMbps > LIMITS.peakMbps) found.push(`The heaviest second is ${show(v.peakMbps)} Mbps, over the ${LIMITS.peakMbps} Mbps that phones are sure to handle`);
   if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`Keyframes are ${show(v.keyframeGapSec)} seconds apart, over the limit of ${LIMITS.keyframeGapSec} seconds, so seeking will be slow`);
   if (v.halfPainted.length) found.push(`${v.halfPainted.length === 1 ? `Frame ${v.halfPainted[0]} wasn't` : `Frames ${v.halfPainted.join(', ')} weren't`} fully painted, and the bare background shows for a moment. Render again (if you used --browser-executable, leave it out)`);
+  if (v.leftover.length) found.push(`${v.leftover.length === 1 ? `Frame ${v.leftover[0]} still shows` : `Frames ${v.leftover.join(', ')} still show`} a part of an earlier frame, because the computer was too busy. Close other programs and render again with --concurrency=1`);
   return found;
 };
 
@@ -126,14 +191,16 @@ export const playbackProblems = (v) => {
 export const videosIn = (folder) =>
   existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.mp4')).map((name) => path.join(folder, name)) : [];
 
+/** ffmpeg filter that shrinks a clip to 1080p at most, whether it's vertical or horizontal. Both sides have to be even numbers */
+export const FIT = "scale='trunc(iw*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2':'trunc(ih*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2',format=yuv420p";
+
 /** Makes a new file that phones are sure to play, next to the old one */
 const repair = (file) => {
   const { dir, name } = path.parse(path.resolve(file));
   const target = path.join(dir, `${name}_phone.mp4`);
   if (existsSync(target)) throw new Error(`${target} already exists. Move or delete it, then run this again`);
-  const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:v:0', '-map', '0:a:0?',
-    // Shrink to 1080p at most, whether the clip is vertical or horizontal. Both sides have to be even numbers
-    '-vf', "scale='trunc(iw*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2':'trunc(ih*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2',format=yuv420p",
+  // V = a real video, and not a cover picture
+  const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:V:0', '-map', '0:a:0?', '-vf', FIT,
     '-c:v', 'libx264', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-force_key_frames', 'expr:gte(t,n_forced*2)',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', target], { encoding: 'utf8' });
   if (done.status !== 0) throw new Error(`Couldn't convert the file: ${file}\n${done.stderr}`);

@@ -99,7 +99,7 @@ test('the stamp sound can still be heard on a phone speaker, which has almost no
 
 test('background sound and music that loop have no jump where they join', () => {
   const loops = [AUDIO.bedSrc, AUDIO.musicSrc].filter(Boolean).filter((src) => wav(src).seconds < totalFrames / 24);
-  for (const src of new Set([...loops, AUDIO.bedSrc])) {
+  for (const src of new Set([...loops, AUDIO.bedSrc].filter(Boolean))) {
     const { mono, rate } = wav(src);
     // Compares the step at the seam with the steps in the 0.1 seconds around it. If the sound carries on, it is no bigger than the ones nearby
     const n = Math.round(rate * 0.1);
@@ -171,11 +171,30 @@ test('music or a voice at full level is caught, and at the suggested level nothi
 
 test('the voiceover plays at voiceVolume (left out = full level)', () => {
   const volumeOf = (more) => {
-    const { children } = SoundTrack({ items: [], audio: { ...AUDIO, voiceSrc: 'https://example.com/voice.wav', ...more } }).props;
+    const { children } = SoundTrack({ items: [], audio: { ...AUDIO, voiceVolume: undefined, voiceSrc: 'https://example.com/voice.wav', ...more } }).props;
     return children.flat().find((c) => c?.props?.src?.endsWith('voice.wav')).props.volume;
   };
   assert.equal(volumeOf({ voiceVolume: 0.6 }), 0.6);
   assert.equal(volumeOf({}) ?? 1, 1);
+});
+
+/** A voiceover that is still talking when the clip ends (null = it fits). Silence at the end of the recording doesn't count, even with the soft hiss of a phone's microphone (3% of the loudest moment) */
+const cutOff = ({ raw }, clipSec) => {
+  const quiet = 0.03 * raw.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  let last = raw.length - 1;
+  while (last >= 0 && Math.abs(raw[last]) <= quiet) last--;
+  const spokenSec = (last + 1) / 2 / 48000;
+  return spokenSec <= clipSec ? null : `The voiceover talks for ${spokenSec.toFixed(1)} s and the clip lasts ${clipSec.toFixed(1)} s, so its end is cut off. Give scenes more beats, or shorten the recording`;
+};
+
+test('the voiceover has finished before the clip ends', () => {
+  if (AUDIO.voiceSrc) assert.equal(cutOff(wav(AUDIO.voiceSrc), totalFrames / 24), null);
+});
+
+test('the check for a voiceover that is cut off compares the speech, and not the silence after it, with the length of the clip', () => {
+  const recording = { raw: Int16Array.from({ length: 48000 * 2 * 5 }, (_, i) => (i < 48000 * 2 * 3 ? 9000 : 200) * Math.sin((i >> 1) / 20)) };
+  assert.equal(cutOff(recording, 3), null);
+  assert.match(cutOff(recording, 2.5), /talks for 3\.0 s and the clip lasts 2\.5 s/);
 });
 
 test('with a voiceover, sound effects drop to half and don\'t drown the speech', () => {

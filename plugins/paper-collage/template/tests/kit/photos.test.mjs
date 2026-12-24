@@ -9,6 +9,13 @@ import { pathToFileURL } from 'node:url';
 import { creditLine, fromCommons, fromOpenverse, get, getJson, safeName } from '../../scripts/find_photos.mjs';
 import { ROOT } from '../../scripts/root.mjs';
 
+/** Stands in for the internet during one test (the test runner's own mock can't replace fetch in the first versions of Node 22) */
+const web = (t, answer) => {
+  const real = globalThis.fetch;
+  t.after(() => { globalThis.fetch = real; });
+  globalThis.fetch = answer;
+};
+
 test('Openverse: keeps only CC BY, CC0 and public domain pictures that name the photographer and the source page', () => {
   const photo = (more) => ({ title: 'Boat', creator: 'Ann', license: 'by', license_version: '2.0', foreign_landing_url: 'https://www.flickr.com/photos/a/1', url: 'https://live.example/1.jpg', thumbnail: 'https://api.example/1/thumb', width: 1600, height: 1200, ...more });
   const got = fromOpenverse({ results: [
@@ -73,6 +80,23 @@ test('after a download it reminds people to read what the photographer wrote, be
   assert.match(out.stdout, /cup: \{ title: 'Cup', author: 'Ann'/);
 });
 
+test('a picture can be chosen without typing dashes, which older versions of npm lose on Windows', (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+  mkdirSync(path.join(dir, 'out', 'photos'), { recursive: true });
+  writeFileSync(path.join(dir, 'out', 'photos', 'results.json'), JSON.stringify([{ title: 'Cup', author: 'Ann', license: 'CC0', page: 'https://photos.example/1', file: 'https://photos.example/1.jpg' }]));
+  writeFileSync(path.join(dir, 'web.mjs'), "globalThis.fetch = async (url) => /openverse|wikimedia/.test(url) ? new Response('{}') : new Response('picture');");
+  const run = (...args) => spawnSync(process.execPath, ['--import', pathToFileURL(path.join(dir, 'web.mjs')).href, path.join(dir, 'scripts', 'find_photos.mjs'), ...args], { encoding: 'utf8' });
+  const out = run('get', '1', 'cup');
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /cup: \{ title: 'Cup'/);
+  assert.deepEqual(readdirSync(path.join(dir, 'raw_fg')), ['cup.jpg']);
+  // Without a name for the piece it explains the command, and doesn't search for "get 1"
+  for (const args of [['get', '1'], ['--get', '1'], []]) assert.match(run(...args).stderr, /Usage: npm run photos "search words in English" .*npm run photos get <number> <piece_name>/, args.join(' '));
+  assert.match(run('get', 'well', 'card').stdout, /No picture you can use was found for "get well card"/);
+});
+
 test('a new search deletes only the results of the last one, and leaves the user\'s own files in that folder alone', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -114,19 +138,13 @@ test('a piece name has to be English that works as a file name and a variable na
 test('when a site limits requests, a short wait is followed by another try, and a long one is reported with its time and doesn\'t hang', async (t) => {
   const answers = [];
   const asked = [];
-  t.mock.method(globalThis, 'fetch', async (url, how) => { asked.push(how.headers['User-Agent']); return answers.shift(); });
+  web(t, async (url, how) => { asked.push(how.headers['User-Agent']); return answers.shift(); });
   const busy = (seconds) => new Response('busy', { status: 429, headers: { 'retry-after': String(seconds) } });
 
   answers.push(busy(0), new Response('ok'));
   assert.equal(await (await get('https://photos.example/a')).text(), 'ok');
   assert.equal(asked.length, 2);
   assert.match(asked[0], /^[\w-]+\/[\d.]+$/, 'no name, email address or link goes out with a request unless the user set one');
-  t.after(() => delete process.env.PHOTOS_CONTACT);
-  process.env.PHOTOS_CONTACT = 'https://me.example';
-  answers.push(new Response('ok'));
-  await get('https://photos.example/a');
-  assert.match(asked[2], /\(https:\/\/me\.example\)$/);
-
   answers.push(busy(30598));
   await assert.rejects(get('https://photos.example/a'), /photos\.example.*limits how often.*9 hours/);
   answers.push(busy(0), busy(1500));
@@ -138,9 +156,49 @@ test('when a site limits requests, a short wait is followed by another try, and 
   assert.equal(answers.length, 0);
 });
 
+test('the contact in PHOTOS_CONTACT goes to Wikimedia, which asks for one, and to no other site', async (t) => {
+  t.after(() => delete process.env.PHOTOS_CONTACT);
+  process.env.PHOTOS_CONTACT = 'https://me.example';
+  const asked = [];
+  web(t, async (url, how) => { asked.push(how.headers['User-Agent']); return new Response('ok'); });
+  for (const site of ['commons.wikimedia.org', 'upload.wikimedia.org', 'api.openverse.org', 'live.staticflickr.com', 'wikimedia.org.example', 'notwikimedia.org']) await get(`https://${site}/a`);
+  assert.deepEqual(asked.map((agent) => agent.includes('me.example')), [true, true, false, false, false, false]);
+});
+
+test('previews and pictures are only fetched from sites on the internet, over https, and never from a device on the user\'s own network', async (t) => {
+  const own = ['http://192.168.1.1/reboot', 'https://127.0.0.1/x', 'https://2130706433/x', 'https://[::1]/x', 'https://localhost/x', 'https://router/x', 'https://nas.local/x', 'https://printer.lan./x', 'file:///etc/passwd'];
+  const photo = (more) => ({ title: 'Boat', creator: 'Ann', license: 'by', license_version: '2.0', foreign_landing_url: 'https://www.flickr.com/photos/a/1', url: 'https://live.example/1.jpg', width: 1600, height: 1200, ...more });
+  assert.deepEqual(fromOpenverse({ results: own.map((url) => photo({ url })) }), []);
+  assert.deepEqual(fromOpenverse({ results: own.map((thumbnail) => photo({ thumbnail })) }).map((p) => p.thumb), own.map(() => null), 'the picture itself can still be used');
+  assert.equal(fromOpenverse({ results: [photo({ url: 'http://museum.example/1.jpg' })] })[0].file, 'https://museum.example/1.jpg');
+
+  const asked = [];
+  const moved = {
+    'https://photos.example/moved': '/new.jpg',
+    'https://photos.example/round': 'https://photos.example/round',
+    'https://photos.example/trap': 'http://192.168.1.1/reboot',
+    'https://photos.example/thai': Buffer.from('/รูป.jpg').toString('latin1'), // some sites write Thai letters as they are, and fetch hands over their bytes one by one
+  };
+  const pictures = { 'https://photos.example/new.jpg': 'picture', 'https://photos.example/%E0%B8%A3%E0%B8%B9%E0%B8%9B.jpg': 'Thai picture' };
+  web(t, async (url, how) => {
+    asked.push(String(url));
+    if (!moved[url]) return new Response(pictures[url] ?? 'the page of a router');
+    // Like the real fetch, which goes to the new address by itself, whatever it is, unless it's told not to
+    return how.redirect === 'manual' ? new Response(null, { status: 302, headers: { location: moved[url] } }) : globalThis.fetch(new URL(moved[url], url).href, how);
+  });
+  for (const url of own) await assert.rejects(get(url), /isn't a web address that this program downloads from/, url);
+  assert.deepEqual(asked, []);
+  await assert.rejects(get('https://photos.example/trap'), /192\.168\.1\.1/);
+  assert.deepEqual(asked.splice(0), ['https://photos.example/trap']);
+  assert.equal(await (await get('https://photos.example/moved')).text(), 'picture', 'a picture that has moved is still found');
+  assert.equal(await (await get('https://photos.example/thai')).text(), 'Thai picture');
+  await assert.rejects(get('https://photos.example/round'), /photos\.example/);
+  assert.ok(asked.length < 12, 'a link that leads to itself doesn\'t go on forever');
+});
+
 test('Commons answers 200 but says its search is busy: tries again, and doesn\'t claim that there are no pictures', async (t) => {
   const answers = [];
-  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(answers.shift())));
+  web(t, async () => new Response(JSON.stringify(answers.shift())));
   const busy = { error: { code: 'cirrussearch-too-busy-error', info: 'Search is currently too busy. Please try again later.' } };
   answers.push(busy, { query: { pages: {} } });
   assert.deepEqual(await getJson('https://photos.example/a', 0), { query: { pages: {} } });

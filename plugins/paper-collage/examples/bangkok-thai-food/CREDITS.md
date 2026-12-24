@@ -146,6 +146,6 @@ The clip shows the label "ภาพประกอบ" (Thai for "illustration")
 
 ## Sound and drawn pieces
 
-- Music: synthesized with `scripts/make_music.py`, so nothing in it belongs to anyone else
+- Music: synthesized with code, so nothing in it belongs to anyone else
 - Sound effects: synthesized with `scripts/make_sfx.py`, so nothing in them belongs to anyone else
 - Pieces drawn with code: cloth_red, cloth_blue, sun, moon, lights, steam_b, badge, viaduct, road, steam_c, cloth_night, cloth_green, egg, and the paper texture over the whole clip

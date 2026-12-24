@@ -1,7 +1,7 @@
 {
   "name": "paper-collage",
   "displayName": "Paper Collage Video",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Type a topic and get a finished vertical 9:16 paper-collage video as an MP4, with Thai or English text. Also finds out why a video won't play on phones, and builds a web page for sharing a clip.",
   "author": {
     "name": "nikola63982369",

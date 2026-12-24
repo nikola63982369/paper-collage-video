@@ -41,7 +41,7 @@ export interface PieceText {
 
 export interface PropConfig {
   id: string;
-  src: string; // path inside public/, for example "assets/lime.webp"
+  src: string; // a picture in public/assets/, for example "assets/lime.webp"
   xPercent: number; // center of the piece, relative to the screen
   yPercent: number;
   widthPercent: number;
@@ -171,7 +171,8 @@ export interface AudioConfig {
   voiceVolume?: number; // 0–1, normally 1 (npm test gives a value that works if the mix is too loud)
   musicSrc?: string; // loops by itself when the clip is longer than the music
   musicVolume: number;
-  musicCredit?: string; // title and owner, for music that didn't come with this kit. It goes into CREDITS.md
+  musicCredit?: string; // title, owner, license and link of music that didn't come with this kit. It goes into CREDITS.md and the texts to paste under the clip
+  soundCredit?: string; // the same for a bedSrc or sfx that didn't come with this kit
   muteOnFlash?: boolean; // the music stops dead in an isFlashBeat scene
 }
 

@@ -2,6 +2,7 @@
  "badge": "b262b4d683278a20",
  "balloon": "fd55b523e191b317",
  "bean": "b58a517b60c14d1d",
+ "before_sketch": "c6a473a5a9be3cf9",
  "bg_day": "3464c7771dffefaf",
  "bg_kraft": "645de9ea0f52d8bd",
  "bg_morning": "2d6911032f06fca3",
@@ -61,5 +62,6 @@
  "sun": "9900cea46d49a59c",
  "tag": "b5142400d7d285f9",
  "water": "7650c4d0ba0bdeb3",
- "wipe": "b9d1828d7147afd1"
+ "wipe": "b9d1828d7147afd1",
+ "wrapper_backdrop": "f0b60c2a863c929c"
 }

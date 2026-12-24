@@ -30,7 +30,7 @@ Talk to the user in their own language. If they didn't name a file, look for the
 
    If it says the file is incomplete, the download or export never finished and the file can't be repaired. Ask the user to download or export it again.
 
-   A clip that comes from one of this kit's projects is better rendered again with `npm run render`, because then the picture isn't compressed twice. This matters most when some frames weren't fully painted: a repair can't bring back a damaged picture.
+   A clip that comes from one of this kit's projects is better rendered again with `npm run render`, because then the picture isn't compressed twice. This matters most when some frames weren't fully painted or show a part of an earlier frame: a repair can't bring back a damaged picture.
 
 Report briefly: which file it was, whether it passed and why, where the new file is, and the size before and after.
 

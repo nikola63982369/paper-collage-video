@@ -74,7 +74,7 @@ test('the last scene fills the screen until the end, even if the scene that is n
   // There is no next scene to show. If it flew out, the clip would end on an empty background
   for (const transitionOut of ['WHIP_PAN_RIGHT', 'ZOOM_PUSH', 'BOTANICAL_WIPE']) {
     const cut = computeTimeline(SCENES.slice(0, 3).map((scene) => ({ ...scene, transitionOut }))).items;
-    assert.deepEqual(cut.map((it) => it.scene.transitionOut), [transitionOut, transitionOut, 'SMASH_CUT']);
+    assert.deepEqual(cut.map((it) => it.scene.transitionOut), [...cut.slice(1).map(() => transitionOut), 'SMASH_CUT']);
   }
 });
 
@@ -253,14 +253,56 @@ test('all the text of the newspaper page fits on the paper and leaves room for t
   }
 });
 
-/** Height as a multiple of the width, read from the header of a WebP file */
-const ratioOf = (src) => {
-  const b = readFileSync(path.join(ROOT, 'public', src)).subarray(0, 32);
-  const kind = b.toString('latin1', 12, 16);
-  if (kind === 'VP8X') return (b.readUIntLE(27, 3) + 1) / (b.readUIntLE(24, 3) + 1);
-  if (kind === 'VP8L') return (((b.readUInt32LE(21) >> 14) & 0x3fff) + 1) / ((b.readUInt32LE(21) & 0x3fff) + 1);
-  return (b.readUInt16LE(28) & 0x3fff) / (b.readUInt16LE(26) & 0x3fff);
+/** Is this photo stored on its side? Phones do that, and note it in the Exif data, so the browser turns the photo upright */
+const onItsSide = (tiff) => {
+  const little = tiff.toString('latin1', 0, 2) === 'II';
+  const [u16, u32] = little ? ['readUInt16LE', 'readUInt32LE'] : ['readUInt16BE', 'readUInt32BE'];
+  try {
+    const list = tiff[u32](4);
+    for (let i = 0; i < tiff[u16](list); i++) if (tiff[u16](list + 2 + i * 12) === 0x0112) return tiff[u16](list + 10 + i * 12) > 4;
+  } catch { /* a damaged note counts as none, as it does in the browser */ }
+  return false;
 };
+/** Width and height, read from the header of a WebP, PNG or JPG file */
+const sizeOf = (b, name) => {
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (kind === 'VP8L') return [(b.readUInt32LE(21) & 0x3fff) + 1, ((b.readUInt32LE(21) >> 14) & 0x3fff) + 1];
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind === 'IHDR') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  let turned = false;
+  for (let at = 2; b[0] === 0xff && b[1] === 0xd8 && at + 9 < b.length && b[at] === 0xff; at += b[at + 1] === 0xff ? 1 : 2 + b.readUInt16BE(at + 2)) {
+    const marker = b[at + 1];
+    if (marker === 0xe1 && b.toString('latin1', at + 4, at + 8) === 'Exif') turned = onItsSide(b.subarray(at + 10));
+    if (marker < 0xc0 || marker > 0xcf || [0xc4, 0xc8, 0xcc].includes(marker)) continue;
+    const size = [b.readUInt16BE(at + 7), b.readUInt16BE(at + 5)];
+    return turned ? size.reverse() : size;
+  }
+  throw new Error(`Can't tell the size of ${name}. Convert it to WebP, PNG or JPG`);
+};
+/** Height as a multiple of the width */
+const ratioOf = (src) => {
+  const [width, height] = sizeOf(readFileSync(path.join(ROOT, 'public', src)), src);
+  return height / width;
+};
+test('the size of a picture is read right from every kind of file the clip can show', () => {
+  const [u16, u32] = [(n) => [n >> 8, n & 255], (n) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255]];
+  const text = (s) => [...Buffer.from(s, 'latin1')];
+  assert.deepEqual(sizeOf(Buffer.from([0x89, ...text('PNG\r\n\x1a\n'), ...u32(13), ...text('IHDR'), ...u32(1200), ...u32(800), 8, 6, 0, 0, 0])), [1200, 800]);
+  // JPG: a table, a note from the phone about which way is up, then the size
+  const jpg = (upright, order = 'MM') => {
+    const [n16, n32] = order === 'MM' ? [u16, u32] : [(n) => u16(n).reverse(), (n) => u32(n).reverse()];
+    const note = [...text('Exif\0\0'), ...text(order), ...n16(42), ...n32(8), ...n16(2), ...n16(0x010f), ...n16(2), ...n32(1), ...n32(0), ...n16(0x0112), ...n16(3), ...n32(1), ...n16(upright), 0, 0, ...n32(0)];
+    return Buffer.from([0xff, 0xd8, 0xff, 0xc4, ...u16(4), 0, 0, 0xff, 0xff, 0xe1, ...u16(note.length + 2), ...note, 0xff, 0xc2, ...u16(17), 8, ...u16(3000), ...u16(4000), 3, ...Array(9).fill(0), 0xff, 0xd9]);
+  };
+  assert.deepEqual(sizeOf(jpg(1)), [4000, 3000]);
+  for (const order of ['MM', 'II']) assert.deepEqual(sizeOf(jpg(6, order)), [3000, 4000], 'stored on its side, shown upright');
+  const damaged = jpg(6);
+  damaged.writeUInt32BE(0x7fffffff, damaged.indexOf('MM') + 4); // the note says that its list lies far behind the end of the file
+  assert.deepEqual(sizeOf(damaged), [4000, 3000], 'the browser shows it as it is stored');
+  assert.throws(() => sizeOf(Buffer.from('GIF89a, which is not a photo at all'), 'assets/x.gif'), /assets\/x\.gif.*WebP, PNG or JPG/);
+});
+
 /** Text that doesn't fit the free area of its paper piece. Returns a message with values that work (null = it fits) */
 const spills = ({ text, xPercent, yPercent, size, font }, [x, y, w, h], ratio) => {
   const lines = text.split('\n');

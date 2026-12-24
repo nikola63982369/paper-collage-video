@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+import warnings
 import zlib
 from pathlib import Path
 from typing import Callable
@@ -28,7 +29,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
 UNREADABLE = {".heic", ".heif", ".avif", ".tif", ".tiff", ".bmp", ".gif", ".psd"}
 FRAME = (1188, 2112)  # backgrounds are 10% larger than the screen, to leave room for the camera
-WHOLE = ("bg_", "photo_")  # names whose background stays
+BACKDROPS = ("bg_", "wrapper_backdrop")
+WHOLE = (*BACKDROPS, "photo_", "newsphoto", "before_sketch")  # names whose background stays
+
+
+def open_upright(source: Path) -> Image.Image:
+    picture = ImageOps.exif_transpose(Image.open(source))
+    if picture.mode.startswith("I"):  # a grey scan with 16 bits. Pillow would turn it all white, so it's brought down to 8 bits here
+        picture = Image.fromarray((np.asarray(picture, dtype=np.float32) / 257).round().clip(0, 255).astype(np.uint8))
+    return picture
 
 
 def cut_white(picture: Image.Image) -> Image.Image:
@@ -59,6 +68,16 @@ def already_cut(picture: Image.Image) -> Image.Image | None:
     return clear if (np.asarray(clear)[..., 3] == 0).mean() >= 0.05 else None
 
 
+def write_whole(target: Path, write: Callable[[Path], object]) -> None:
+    """Writes the file under another name first, and gives it its name once it's complete. If the disk is full, the old file is still there"""
+    part = target.with_name(f"{target.name}.part")
+    try:
+        write(part)
+        part.replace(target)
+    finally:
+        part.unlink(missing_ok=True)
+
+
 def process(
     source: Path,
     assets: Path,
@@ -69,10 +88,11 @@ def process(
     """Converts one picture and writes it to assets. Returns the path of the new file"""
     name = source.stem
     target = assets / f"{name}.webp"
-    picture = ImageOps.exif_transpose(Image.open(source))
+    picture = open_upright(source)
     old = Image.open(target) if target.exists() else None
 
     if needs_cutting.get(name, not name.startswith(WHOLE)):
+        picture.thumbnail((4096, 4096), Image.LANCZOS)  # ordinary phone photos stay as they are. Cutting out one with 108 million pixels would take more than 6 GB of memory
         cutout = already_cut(picture) or cut(picture.convert("RGB"))
         if name == "wipe":
             placed = wipe_band(cutout)
@@ -88,8 +108,8 @@ def process(
         old.close()
         backup.mkdir(parents=True, exist_ok=True)
         if not (backup / target.name).exists():
-            shutil.copy2(target, backup / target.name)
-    result.save(target, quality=90, method=5)
+            write_whole(backup / target.name, lambda part: shutil.copy2(target, part))
+    write_whole(target, lambda part: result.save(part, "WEBP", quality=90, method=5))
     return target
 
 
@@ -126,6 +146,7 @@ def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing a Thai file name would stop the program
+    warnings.simplefilter("ignore", Image.DecompressionBombWarning)  # an ordinary phone photo can have 108 million pixels. Pillow would call it a possible attack
     if [a for a in sys.argv[1:] if a != "--white"]:
         print(__doc__)
         return 1
@@ -138,22 +159,35 @@ def main() -> int:
     if not pictures:
         print("There are no pictures in raw_fg/ yet. Put .png, .jpg or .webp files there and run this again")
         return 1
+    # coffee.jpg and coffee.png would both become coffee.webp, and the second would silently replace the first (Windows and macOS don't tell Coffee from coffee either)
+    same: dict[str, list[Path]] = {}
+    for picture in pictures:
+        same.setdefault(picture.stem.casefold(), []).append(picture)
+    twins = [group for group in same.values() if len(group) > 1]
+    for group in twins:
+        print(f"{' and '.join(p.name for p in group)}: skipped, because they would all become {group[0].stem}.webp. Move the ones you don't want out of raw_fg/, or give each a name of its own")
+    pictures = [p for p in pictures if len(same[p.stem.casefold()]) == 1]
     kinds = manifest_kinds(listing) if listing.exists() else {}
     cut = cut_white if "--white" in sys.argv else rembg_cutter()
     drawn = json.loads((ROOT / "scripts" / "drawn.json").read_text(encoding="utf-8"))  # library pieces drawn with code
-    failed, fresh = len(unreadable), False
+    failed, fresh = len(unreadable) + sum(len(group) for group in twins), False
     for picture in pictures:
         needs_source = picture.stem in drawn or not (assets / f"{picture.stem}.webp").exists()
         try:
             target = process(picture, assets, raw / "_old", kinds, cut)
-        except (ValueError, OSError) as error:
+        except (Image.DecompressionBombError, MemoryError) as error:
             failed += 1
-            print(f"{picture.name}: skipped. {error}")
+            why = "There isn't enough memory for it" if isinstance(error, MemoryError) else f"It has more than {2 * Image.MAX_IMAGE_PIXELS // 1_000_000} million pixels, too many to open"
+            print(f"{picture.name}: skipped. {why}. Make it smaller (4,000 pixels on the long side is plenty) and run this again")
+            continue
+        except Exception as error:  # whatever is wrong with one picture, the rest still get done
+            failed += 1
+            print(f"{picture.name}: skipped. {str(error) or type(error).__name__}")
             continue
         print(f"{picture.name} -> {target.relative_to(ROOT)}")
         if needs_source:  # says it right after each piece. If the model uses so much memory that the program gets killed, you still know what to add for the finished ones
-            fresh, name = True, picture.stem
-            kind = "bg" if name.startswith("bg_") else "photo" if name.startswith("photo_") else "fg"
+            fresh, name = True, picture.stem.replace("\\", "\\\\").replace("'", "\\'")
+            kind = "bg" if name.startswith(BACKDROPS) else "photo" if name.startswith(WHOLE) else "fg"
             print(f"  '{name}': {{ kind: '{kind}', prompt: 'describe the picture in English', from: ['{name}'] }},", flush=True)
     if fresh:
         print("\nAdd the indented lines to src/data/pieces.ts, then add the owner of each picture to src/data/credits.ts")

@@ -2,21 +2,25 @@
 
 Usage: python -m unittest discover -s tests -p "test_*.py"
 """
+import io
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from paper_edge import fit_into, torn_sticker, wipe_band  # noqa: E402
-from remove_bg import ROOT, cut_white, manifest_kinds, process  # noqa: E402
+from remove_bg import ROOT, cut_white, main, manifest_kinds, process  # noqa: E402
 
 
 def disc(size=400, radius=100, colour=(40, 120, 200)):
@@ -95,6 +99,12 @@ class ManifestKinds(unittest.TestCase):
             self.assertIs(kinds.get(name), entry["removeBackground"], name)
             if name.startswith("bg_") or name in ("before_sketch", "wrapper_backdrop"):
                 self.assertIs(kinds[name], False, name)
+
+
+def png_that_claims(width, height):
+    """A tiny PNG file whose header gives any size you like"""
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"")) + chunk(b"IEND", b"")
 
 
 def on_white(size=400, noise=0.0, ground=(254, 253, 252)):
@@ -181,6 +191,48 @@ class Process(unittest.TestCase):
         middle = out[out.shape[0] // 2, out.shape[1] // 2]
         self.assertLessEqual(np.abs(middle[:3].astype(int) - [200, 40, 40]).max(), 8)
 
+    def test_grey_scan_with_16_bits_looks_like_the_same_scan_with_8(self):
+        shades = np.tile(np.linspace(0, 255, 400), (400, 1)).round().astype(np.uint8)
+        eight = pixels(self.run_one("photo_a", Image.fromarray(shades))).astype(int)
+        sixteen = pixels(self.run_one("photo_b", Image.fromarray(shades.astype(np.uint16) * 257))).astype(int)
+        self.assertLessEqual(np.abs(eight - sixteen).max(), 1)
+
+    def test_phone_photo_that_is_stored_on_its_side_comes_out_upright(self):
+        note = Image.Exif()
+        note[0x0112] = 6  # Orientation: turn it a quarter to the right
+        Image.new("RGB", (400, 200), (10, 200, 90)).save(self.raw / "photo_side.jpg", exif=note)
+        out = process(self.raw / "photo_side.jpg", self.assets, self.old, self.kinds, lambda im: im)
+        self.assertEqual(pixels(out).shape, (1400, 700, 3))
+
+    def test_full_disk_leaves_no_half_written_picture_behind(self):
+        Image.fromarray(torn_sticker(disc(500, 150))).save(self.assets / "dish.webp")
+        before = (self.assets / "dish.webp").read_bytes()
+        Image.new("RGB", (900, 900), "white").save(self.raw / "dish.png")
+
+        def full(source, target, *more, **options):
+            Path(target).write_bytes(b"RIFF")
+            raise OSError(28, "No space left on device")
+
+        for step in ("shutil.copy2", "PIL.Image.Image.save"):
+            with mock.patch(step, full), self.assertRaises(OSError):
+                process(self.raw / "dish.png", self.assets, self.old, self.kinds, lambda im: Image.fromarray(disc()))
+            for piece in (*self.assets.iterdir(), *self.old.iterdir()):
+                self.assertEqual(piece.read_bytes(), before, f"{piece.name} after {step}")
+
+    def test_very_large_photo_is_brought_down_before_it_is_cut_out(self):
+        # At full size, cutting out a phone photo of 108 million pixels took more than 6 GB of memory
+        for size, expected in (((8192, 400), (4096, 200)), ((4080, 306), (4080, 306))):
+            Image.new("RGB", size, "white").save(self.raw / "train.png")
+            sizes = []
+            process(self.raw / "train.png", self.assets, self.old, self.kinds, lambda im: sizes.append(im.size) or Image.fromarray(disc()))
+            self.assertEqual(sizes, [expected])
+
+    def test_background_made_from_a_wide_panorama_stays_sharp(self):
+        tiles = np.random.default_rng(1).integers(0, 255, (264, 750), dtype=np.uint8)
+        panorama = Image.fromarray(tiles).resize((6000, 2112), Image.NEAREST).convert("RGB")
+        out = pixels(self.run_one("bg_pano", panorama)).astype(int)
+        self.assertLess(np.abs(out - np.asarray(ImageOps.fit(panorama, (1188, 2112)))).mean(), 8)
+
     def test_screenshot_with_rounded_corners_still_gets_cut(self):
         size = 400
         shot = np.full((size, size, 4), 255, np.uint8)
@@ -226,6 +278,57 @@ class Command(unittest.TestCase):
         done = self.run_script("remove_bg.py", "--white")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("'cup': { kind: 'fg'", done.stdout.decode("utf-8"))
+
+    def test_whole_picture_of_the_library_is_replaced_by_a_whole_picture(self):
+        for name in ("newsphoto", "before_sketch"):
+            shutil.copy(ROOT / "public" / "assets" / f"{name}.webp", self.root / "public" / "assets" / f"{name}.webp")
+            on_white().save(self.root / "raw_fg" / f"{name}.jpg", quality=95)
+        text = self.run_script("remove_bg.py", "--white").stdout.decode("utf-8")
+        for name in ("newsphoto", "before_sketch"):
+            with Image.open(ROOT / "public" / "assets" / f"{name}.webp") as before, Image.open(self.root / "public" / "assets" / f"{name}.webp") as after:
+                self.assertEqual((after.mode, after.size), ("RGB", before.size), f"{name} was cut out")
+            self.assertIn(f"'{name}': {{ kind: 'photo'", text, "with any other kind, the next run would cut it out")
+
+    def test_two_pictures_with_the_same_name_are_not_piled_onto_each_other(self):
+        for name in ("coffee.jpg", "Coffee.png", "tea.jpg"):  # Windows and macOS treat coffee and Coffee as one name
+            on_white().save(self.root / "raw_fg" / name)
+        done = self.run_script("remove_bg.py", "--white")
+        text = done.stdout.decode("utf-8")
+        self.assertEqual(done.returncode, 1)
+        self.assertRegex(text, r"(Coffee\.png and coffee\.jpg|coffee\.jpg and Coffee\.png): skipped.*raw_fg", "each system has its own order for capitals")
+        self.assertEqual([p.name for p in (self.root / "public" / "assets").iterdir()], ["tea.webp"], "the other picture is still done")
+
+    def test_picture_with_too_many_pixels_is_skipped_and_the_rest_still_gets_done(self):
+        (self.root / "raw_fg" / "a_huge.png").write_bytes(png_that_claims(20000, 10000))
+        (self.root / "raw_fg" / "big.png").write_bytes(png_that_claims(12000, 9000))  # the size of a 108-megapixel phone photo, which is fine
+        on_white().save(self.root / "raw_fg" / "tea.jpg", quality=95)
+        done = self.run_script("remove_bg.py", "--white")
+        self.assertRegex(done.stdout.decode("utf-8"), r"a_huge\.png: skipped.*178 million pixels.*smaller")
+        self.assertEqual(done.stderr, b"", "no dump of internal code, and an ordinary large photo isn't called an attack")
+        self.assertEqual(done.returncode, 1)
+        self.assertTrue((self.root / "public" / "assets" / "tea.webp").exists())
+
+    def test_picture_that_does_not_fit_in_memory_is_skipped_with_advice(self):
+        on_white().save(self.root / "raw_fg" / "tea.jpg", quality=95)
+        screen = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with mock.patch("remove_bg.ROOT", self.root), mock.patch("remove_bg.process", side_effect=MemoryError), mock.patch("sys.argv", ["remove_bg.py", "--white"]), mock.patch("sys.stdout", screen):
+            self.assertEqual(main(), 1)
+        screen.seek(0)
+        self.assertRegex(screen.read(), r"tea\.jpg: skipped\. There isn't enough memory.*smaller")
+
+    def test_damaged_picture_is_skipped_and_the_rest_still_gets_done(self):
+        end = struct.pack(">I", 0) + b"IEND"
+        head, tail = png_that_claims(400, 400).split(end)
+        (self.root / "raw_fg" / "a_broken.png").write_bytes(head + struct.pack(">I", 4) + b"\x00\x01\x02\x03" + end + tail)
+        on_white().save(self.root / "raw_fg" / "tea.jpg", quality=95)
+        done = self.run_script("remove_bg.py", "--white")
+        self.assertRegex(done.stdout.decode("utf-8"), r"a_broken\.png: skipped\. \S")
+        self.assertEqual((done.returncode, done.stderr), (1, b""), "no dump of internal code")
+        self.assertTrue((self.root / "public" / "assets" / "tea.webp").exists())
+
+    def test_line_to_paste_is_right_even_with_an_apostrophe_in_the_name(self):
+        on_white().save(self.root / "raw_fg" / "mom's cup.jpg", quality=95)
+        self.assertIn(r"'mom\'s cup': { kind: 'fg', prompt: 'describe the picture in English', from: ['mom\'s cup'] },", self.run_script("remove_bg.py", "--white").stdout.decode("utf-8"))
 
     def test_only_heic_pictures_still_explains_what_to_do(self):
         (self.root / "raw_fg" / "IMG_1.HEIC").write_bytes(b"x")

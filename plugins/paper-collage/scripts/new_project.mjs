@@ -5,6 +5,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { filesIn } from './folder.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXAMPLES = path.join(PLUGIN, 'examples');
@@ -26,7 +27,7 @@ if (at >= 0 && !examples.includes(example)) fail(`There is no example named "${e
 const target = path.resolve(rest[0]);
 if (existsSync(target)) {
   if (!statSync(target).isDirectory()) fail(`${target} is an existing file. Use another name`);
-  if (readdirSync(target).length > 0) fail(`The folder ${target} isn't empty. Use another name, so nothing in it gets overwritten`);
+  if (filesIn(target).length > 0) fail(`The folder ${target} isn't empty. Use another name, so nothing in it gets overwritten`);
 }
 
 const skip = /[\\/](node_modules|out|\.venv|__pycache__)([\\/]|$)/;

@@ -9,8 +9,6 @@ For another color or a new piece, edit or add a function marked @piece, then run
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 from typing import Callable
@@ -19,6 +17,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from fingerprints import remember
 from paper_edge import noise, torn_sticker, wipe_band
 
 ASSETS = Path(__file__).resolve().parents[1] / "public" / "assets"
@@ -1210,14 +1209,6 @@ def grain() -> None:
     print("grain          540×540 × 3")
 
 
-def remember(names: list[str]) -> None:
-    """Notes the fingerprints of the files drawn with code. If a photo takes the place of one later, npm run storyboard notices and asks where it comes from"""
-    known = json.loads(DRAWN.read_text(encoding="utf-8")) if DRAWN.exists() else {}
-    files = {name: ASSETS / f"{name}.webp" for name in names}
-    known |= {name: hashlib.sha256(file.read_bytes()).hexdigest()[:16] for name, file in files.items() if file.exists()}
-    DRAWN.write_text(json.dumps(dict(sorted(known.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
-
-
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")  # on older Windows, printing a Thai file name would stop the program
@@ -1232,7 +1223,7 @@ def main() -> int:
     ASSETS.mkdir(parents=True, exist_ok=True)
     for name in names or PIECES:
         PIECES[name]()
-    remember(names or list(PIECES))
+    remember(DRAWN, *(file for name in names or PIECES if (file := ASSETS / f"{name}.webp").exists()))
     return 0
 
 

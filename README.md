@@ -122,7 +122,7 @@ You can change the text, the timing and any piece from the library in one file, 
 | `npm run storyboard`, then `npm test` | Checks that people have time to read the text, that it stays inside the safe area, that photos are credited, and that every number on screen has a source in `facts.json` |
 | `npm run render` | Renders the clip and checks the file |
 | `npm run render:workspace` | Renders the version with a BEFORE / AFTER frame around it |
-| `npm run photos -- "coffee cup"` | Finds free photos you're allowed to use, each with its credit line |
+| `npm run photos "coffee cup"` | Finds free photos you're allowed to use, each with its credit line |
 
 Rendering doesn't use Python. You need it only to cut out photos, draw new pieces, make new sounds, change the font of the big words, or redraw the BEFORE sketch for your own clip. The model that cuts out photos takes about 10 GB of memory. If the photo has a plain white background, `python scripts/remove_bg.py --white` does the job without the model.
 
@@ -136,7 +136,7 @@ Rendering and file checks happen on your computer. These are the only steps that
 | You run `npm install`, or render for the first time | The programs it needs are downloaded |
 | You run `npm run dev` | It asks npm whether there's a newer version of Remotion, and asks Remotion's site (bugs.remotion.dev) about known bugs in the version you have |
 | You set up photo cut-outs | Python packages and a model of about 1 GB are downloaded |
-| You search for photos | Your search words go to Openverse and Wikimedia Commons, and the photo you pick is downloaded from the site that hosts it |
+| You search for photos | Your search words go to Openverse and Wikimedia Commons. Small previews of the results are downloaded, and so is the photo you pick, from the sites that host them |
 | You make a page with `share` | The clip goes online as a link only after you say yes. The page loads a font from Google Fonts when someone opens it |
 
 ## Licenses
@@ -155,6 +155,8 @@ node plugins/paper-collage/scripts/new_project.mjs /tmp/try
 cd /tmp/try && npm install && npm test
 ```
 
-If you change the file checker, the photo finder or the messages, run `npm run test:kit` in that project too. The tests for the project maker and the player page are in `tests/`. To run them, install ffmpeg first, then run `node --test tests/*.test.mjs` from the repository folder.
+If you change the file checker, the photo finder, the paper texture over the clip, the messages or the tests themselves, run `npm run test:kit` in that project too. The tests for the project maker and the player page are in `tests/`. To run them, install ffmpeg first, then run `node --test tests/*.test.mjs` from the repository folder.
+
+People who already have the plugin get your change only if you raise `version` in `plugins/paper-collage/.claude-plugin/plugin.json`.
 
 To report a problem or suggest a change, [open an issue](https://github.com/nikola63982369/paper-collage-video/issues) or send a pull request.

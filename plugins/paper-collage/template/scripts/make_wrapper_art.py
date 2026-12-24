@@ -15,7 +15,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ASSETS = Path(__file__).resolve().parents[1] / "public" / "assets"
+from fingerprints import remember
+
+SCRIPTS = Path(__file__).resolve().parent
+ASSETS = SCRIPTS.parent / "public" / "assets"
 
 
 def pencil_sketch(still: Path) -> Image.Image:
@@ -88,4 +91,5 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     pencil_sketch(Path(sys.argv[1])).resize((660, 1173), Image.LANCZOS).save(ASSETS / "before_sketch.webp", quality=86)
     backdrop().save(ASSETS / "wrapper_backdrop.webp", quality=88)
+    remember(SCRIPTS / "drawn.json", ASSETS / "before_sketch.webp", ASSETS / "wrapper_backdrop.webp")
     print("before_sketch.webp, wrapper_backdrop.webp")

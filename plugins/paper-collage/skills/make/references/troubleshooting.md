@@ -10,7 +10,8 @@ Read the error message to the end first. Most messages say plainly what the caus
 | The first render hangs or can't download something | Remotion is downloading the browser it draws with, which happens once. Try `npx remotion browser ensure`. If a company network blocks it, allow the sites listed at https://www.remotion.dev/docs/miscellaneous/chrome-headless-shell |
 | `Failed to launch the browser process` on Linux or WSL | System libraries are missing. Install the ones listed at https://www.remotion.dev/docs/miscellaneous/linux-dependencies |
 | The computer freezes or runs out of memory, or `Target closed` | Too many frames are being drawn at once. Run `npm run render -- --concurrency=2`, and if that's still too much, use 1 |
-| `FAIL … fully painted` | The computer was too busy during the render, and some frames show strips of bare background. Close other programs and render again with `--concurrency=2` |
+| In PowerShell, the part after `--` does nothing (`npm run still -- --frame=44` shows frame 0) | An older npm loses the two dashes there. Update Node.js to 22.18, 24.3 or newer, or put the dashes in quotes: `npm run still "--" --frame=44` |
+| `FAIL … fully painted` or `FAIL … a part of an earlier frame` | The computer was too busy during the render. Some frames have a strip of bare background or of an older picture in them, and the clip seems to flash. Close other programs and render again with `--concurrency=1`. That draws one frame at a time, so it's slower |
 | A picture doesn't show, `404` | The file name in `src` doesn't match the one in `public/`. Upper and lower case matter |
 | A command can't find a file that exists (mostly on Windows) | Move the project to a folder with an English name and a short path, outside OneDrive, such as `C:\clips\my-clip` |
 
@@ -18,7 +19,7 @@ Read the error message to the end first. Most messages say plainly what the caus
 
 This happened with a real file. The first clip made in this style was 49 MB and peaked at 34 Mbps, and phones couldn't open it. The paper texture changes every 2 frames, and nothing limited the encoder's bitrate. The template now keeps it in check in `remotion.config.ts`, so don't remove `-maxrate` or `setGopSize`.
 
-`npm run render` checks for you that the file is H.264 yuv420p, no larger than 1080×1920, has its index at the start (so it plays as soon as you tap it), has a keyframe every 2 seconds, stays within a bitrate phones can handle, and has sound.
+`npm run render` checks for you that the file is H.264 yuv420p with AAC sound, no larger than 1080×1920, has its index at the start (so it plays as soon as you tap it), has a keyframe every 2 seconds, and stays within a bitrate phones can handle.
 
 Files from other programs can be checked and repaired too, with `/paper-collage:check file.mp4`.
 
@@ -31,6 +32,7 @@ If a file passes and still won't play, the way it was sent is usually to blame. 
 | `python` isn't found | Use `py` on Windows, `python3` on macOS and Linux |
 | `externally-managed-environment` | Run `python3 -m venv .venv`, then `.venv/bin/python -m pip install …` (on Windows, `.venv\Scripts\python`) |
 | `ModuleNotFoundError` | Install the packages into the same Python that runs the script |
+| On a Mac with an Intel processor, the packages won't install or start to compile | Use Python 3.13 or older and run `python3 -m pip install --only-binary=:all: -r scripts/requirements.txt`. The newest versions of some packages aren't made for these Macs anymore, and this picks the last ones that were |
 | The model that removes backgrounds won't download | Use pictures on a white background with `--white`, which doesn't need the model |
 | Background removal stops by itself (`Killed`) or the computer freezes | There isn't enough memory. The model uses about 10 GB. Close other programs or use `--white`. The pieces it had reported as done are fine |
 | Thai text looks like `?` or gibberish in a Windows terminal | Only the display is wrong. The file is fine. Run `chcp 65001` first |

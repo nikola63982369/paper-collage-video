@@ -1,7 +1,8 @@
 // The front page on GitHub: plain English, commands that exist, links and pictures that resolve, and no unused pictures in docs.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
+import { filesIn } from '../plugins/paper-collage/scripts/folder.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, root), 'utf8');
@@ -26,7 +27,7 @@ test('every command on the page exists', () => {
   assert.ok(npm.length >= 8, npm.join(' '));
   for (const name of npm) assert.ok(scripts[name], `npm run ${name}`);
   const skills = [...page.matchAll(/\/paper-collage:(\w+)/g)].map(([, name]) => name);
-  assert.deepEqual([...new Set(skills)].sort(), readdirSync(new URL(`${PLUGIN}skills/`, root)).sort());
+  assert.deepEqual([...new Set(skills)].sort(), filesIn(new URL(`${PLUGIN}skills/`, root)).sort());
   for (const [, file] of page.matchAll(/node (?:paper-collage-video\/)?(plugins\/[\w/.-]+\.mjs)/g)) assert.ok(existsSync(new URL(file, root)), file);
 });
 
@@ -58,7 +59,7 @@ test('the banner and its still for people who turn motion off have full addresse
 
 test('every picture has a description, and every picture in docs is used and light enough', () => {
   for (const [tag] of page.matchAll(/<img [^>]*>/g)) assert.match(tag, / alt="[^"]{4,}"/, tag);
-  for (const file of readdirSync(new URL('docs/', root))) {
+  for (const file of filesIn(new URL('docs/', root))) {
     assert.ok(file === 'social-preview.jpg' || page.includes(`docs/${file}`), `nothing uses docs/${file}`);
     assert.ok(statSync(new URL(`docs/${file}`, root)).size < 4e6, `docs/${file}`);
   }

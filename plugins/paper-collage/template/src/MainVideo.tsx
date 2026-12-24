@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, Sequence, useCurrentFrame } from 'remotion';
 import { DepthScene } from './components/DepthScene';
 import { OuterWrapper } from './components/OuterWrapper';
 import { SoundTrack } from './components/SoundTrack';
@@ -23,6 +23,8 @@ const PaperFinish: React.FC = () => {
   const tick = paperTick(frame);
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
+      {/* The render waits for every <Img>, and for no picture that only CSS uses. Without these, a slow computer captures frames before the grain is there, and the screen flashes */}
+      {GRAIN.map((src) => <Img key={src} src={resolveSrc(src)} style={{ display: 'none' }} />)}
       <AbsoluteFill
         style={{
           backgroundImage: `url(${resolveSrc(GRAIN[tick % GRAIN.length])})`,

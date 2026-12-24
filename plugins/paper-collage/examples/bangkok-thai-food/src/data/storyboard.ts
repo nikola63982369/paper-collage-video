@@ -30,7 +30,6 @@ export const AUDIO: AudioConfig = {
   bedVolume: 0.12,
   musicSrc: 'sfx/music_food.wav', // written to fit the cuts of this clip (scripts/make_music.py)
   musicVolume: 0.55,
-  musicCredit: 'synthesized with `scripts/make_music.py`, so nothing in it belongs to anyone else',
 };
 
 const BOARD: SceneConfig[] = [

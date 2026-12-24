@@ -80,9 +80,12 @@ Text from the template easily slips into a new clip. Check all of it: `TITLE`, `
 | `is too big for the space` / `runs past the edge of the space` | The text doesn't fit on the tag or display. Use the value in the message |
 | `needs an "Illustration" sticker` | Add `stickers: [{ id: 'demo', text: 'Illustration', xPercent: 18, yPercent: 66, size: 32 }]`. In a Thai clip, use the word in [thai-text.md](thai-text.md) |
 | `No longer the library's own pictures` | Paste the line from the message into `src/data/pieces.ts`, then add the source to `credits.ts` |
+| `didn't come with this kit` | Say who made the music or the sound: add the line from the message to `AUDIO` in `src/data/storyboard.ts` |
+| `isn't in public/assets/` / `have the same name` | Move or rename the picture the way the message says, then change its path in `src/data/storyboard.ts` |
 | `Add the source to facts.json` | Add the source of that number, or take the number out |
 | `plays at frame …, but the scene only appears at frame …` | Raise the delay of the first piece that bounces in. A scene that enters with a whip pan needs 5 or more |
 | `peaks at … dBFS` | Set `musicVolume` or `voiceVolume` to the value in the message, or shift the delay of pieces that land together by 4–5 frames |
+| `so its end is cut off` | The voiceover is longer than the clip. Give scenes more `beats`, or record it again with fewer words |
 | `must be a 48 kHz WAV` | Convert the file with the command in the message |
 | `the camera doesn't move` | Give `scaleFrom` and `scaleTo` different values, such as 1.0 → 1.06, or pan or rotate a little |
 | `Out of date` | Run `npm run storyboard` |

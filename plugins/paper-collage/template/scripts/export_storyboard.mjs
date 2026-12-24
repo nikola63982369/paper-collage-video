@@ -24,6 +24,7 @@ const TOKEN = { bg: 'bgSuffix', fg: 'fgCutoutSuffix', prop: 'propSuffix', wipe: 
 const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
 const round = (n) => Math.round(n * 1000) / 1000;
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+const fingerprint = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
 
 const cameraOf = (scene) => {
   const { camera: c } = scene;
@@ -47,35 +48,51 @@ const readFacts = () => {
   }
 };
 
+/** The kit's own sounds. scripts/make_sfx.py writes down the fingerprint of every file it makes, so a song saved under one of those names isn't taken for ours. A missing file is nobody else's either, and npm test says that it's missing */
+export const kitSounds = (root = ROOT) => {
+  const made = JSON.parse(readFileSync(path.join(root, 'scripts', 'sounds.json'), 'utf8'));
+  const fileOf = (name) => path.join(root, 'public', 'sfx', `${name}.wav`);
+  return new Set(Object.keys(made).filter((name) => !existsSync(fileOf(name)) || fingerprint(fileOf(name)) === made[name]).map((name) => `sfx/${name}.wav`));
+};
+
 /** Reads the project's data (kept apart from the part that writes files, so the tests can use other data) */
 const loadProject = async () => ({
   ...(await loadTs('src/data/storyboard.ts')),
   PIECES: (await loadTs('src/data/pieces.ts')).PIECES,
   CREDITS: (await loadTs('src/data/credits.ts')).CREDITS,
   FACTS: readFacts(),
+  KIT_SOUNDS: kitSounds(),
 });
 
-/** Names of all the pictures the clip uses, including the flower wipe that is chosen for it */
-const usedNames = (scenes, wrapper, wipeOf) => {
-  const names = new Set(scenes.map(wipeOf).filter(Boolean).map(stem));
-  JSON.stringify([scenes, wrapper], (_, v) => (typeof v === 'string' && v.startsWith('assets/') && names.add(stem(v)), v));
-  return names;
+/** Every picture the clip uses, including the flower wipe that is chosen for it */
+const usedPictures = (scenes, wrapper, wipeOf) => {
+  const found = new Set(scenes.map(wipeOf).filter(Boolean));
+  JSON.stringify([scenes, wrapper], (_, v) => (typeof v === 'string' && v.startsWith('assets/') && found.add(v), v));
+  const pictures = [...found];
+  // This comes before any question about sources, or the answer for cup.jpg would also go to the library's cup.webp
+  for (const src of pictures) {
+    const twin = pictures.find((other) => other !== src && stem(other) === stem(src));
+    if (twin) throw new Error(`${src} and ${twin} have the same name, so src/data/pieces.ts has room for the source of only one. Give ${src === `assets/${stem(src)}.webp` ? twin : src} a new name`);
+  }
+  return pictures;
 };
 
-/** Library pieces whose file is now another picture, while pieces.ts doesn't say where it comes from (the credits would wrongly call it drawn with code) */
-export const replacedPieces = (names, PIECES, DRAWN, { made, assets }) =>
-  [...names].filter((name) => {
+/** Names of library pieces that now stand for another picture, while pieces.ts doesn't say where it comes from (the credits would wrongly call it drawn with code) */
+export const replacedPieces = (pictures, PIECES, DRAWN, { made, assets }) =>
+  [...new Set(pictures.filter((src) => {
+    const name = stem(src);
+    if (!DRAWN[name] || JSON.stringify(PIECES[name]) !== JSON.stringify(DRAWN[name])) return false;
+    if (src !== `assets/${name}.webp`) return true; // star.jpg isn't the library's star.webp
     const file = path.join(assets, `${name}.webp`);
-    return made[name] && JSON.stringify(PIECES[name]) === JSON.stringify(DRAWN[name]) && existsSync(file)
-      && createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16) !== made[name];
-  });
+    return Boolean(made[name]) && existsSync(file) && fingerprint(file) !== made[name];
+  }).map(stem))];
 
 const refuseReplaced = async () => {
   const { SCENES, WRAPPER_CONFIG, PIECES } = await loadProject();
   const { DRAWN } = await loadTs('src/data/drawn.ts');
   const { wipeOf } = await loadTs('src/utils/timeline.ts');
   const made = JSON.parse(readFileSync(path.join(ROOT, 'scripts', 'drawn.json'), 'utf8'));
-  const replaced = replacedPieces(usedNames(SCENES, WRAPPER_CONFIG, wipeOf), PIECES, DRAWN, { made, assets: path.join(ROOT, 'public', 'assets') });
+  const replaced = replacedPieces(usedPictures(SCENES, WRAPPER_CONFIG, wipeOf), PIECES, DRAWN, { made, assets: path.join(ROOT, 'public', 'assets') });
   if (replaced.length === 0) return;
   throw new Error([
     `No longer the library's own pictures: ${replaced.join(', ')}. Say where they come from. Add to src/data/pieces.ts:`,
@@ -85,7 +102,7 @@ const refuseReplaced = async () => {
 };
 
 export const buildFiles = async (project) => {
-  const { TITLE, SCENES, WRAPPER_CONFIG, AUDIO, PIECES, CREDITS, FACTS } = project ?? (await loadProject());
+  const { TITLE, SCENES, WRAPPER_CONFIG, AUDIO, PIECES, CREDITS, FACTS, KIT_SOUNDS } = project ?? (await loadProject());
   const { STYLE_TOKENS } = await loadTs('src/config/style.ts');
   const { THEME } = await loadTs('src/config/theme.ts');
   const { computeTimeline, transitionFramesOf, wipeOf } = await loadTs('src/utils/timeline.ts');
@@ -94,6 +111,8 @@ export const buildFiles = async (project) => {
   const { fps, posterizeFps } = THEME.timing;
 
   const pieceOf = (src) => {
+    // The credits look up only pictures in this folder, so a photo anywhere else would go out without its owner's name
+    if (!src.startsWith('assets/')) throw new Error(`"${src}" isn't in public/assets/. Put the picture there and write its path as assets/${path.basename(src)}`);
     const piece = PIECES[stem(src)];
     if (!piece) throw new Error(`"${stem(src)}" isn't in src/data/pieces.ts. Add it there with a description and its source first`);
     return piece;
@@ -211,11 +230,28 @@ export const buildFiles = async (project) => {
   };
 
   // ---------------------------------------------------------------- CREDITS.md
-  const usedFiles = usedNames(SCENES, WRAPPER_CONFIG, wipeOf);
+  const pictures = usedPictures(SCENES, WRAPPER_CONFIG, wipeOf);
+  const usedFiles = new Set(pictures.map(stem));
   const usedPieces = Object.entries(PIECES).filter(([name]) => usedFiles.has(name));
   const usedIn = {};
   for (const [name, piece] of usedPieces) for (const k of piece.from ?? []) (usedIn[k] ??= []).push(name);
   const photos = Object.entries(CREDITS).filter(([k]) => usedIn[k]);
+
+  // Music and sounds that didn't come with the kit nearly always need a credit, so nobody may forget to say whose they are
+  const fromElsewhere = (list) => unique(list.filter((src) => src && !KIT_SOUNDS.has(src)));
+  const creditOf = (files, field) => {
+    if (files.length === 0) return null;
+    if (AUDIO[field]?.trim()) return AUDIO[field].trim();
+    const [it, its] = files.length > 1 ? ['them', 'their'] : ['it', 'its'];
+    throw new Error(`${files.join(', ')} didn't come with this kit, so the credits have to say who made ${it}. Add to AUDIO in src/data/storyboard.ts:
+  ${field}: '"Title" by its owner, license, link',
+If you made ${it} yourself, or ${its} owner asks for no credit, write that there instead`);
+  };
+  const effects = [AUDIO.bedSrc, ...SCENES.flatMap((s) => (s.sfx ?? []).map((c) => c.src))].filter(Boolean);
+  const otherEffects = fromElsewhere(effects);
+  const song = creditOf(fromElsewhere([AUDIO.musicSrc]), 'musicCredit');
+  const sounds = creditOf(otherEffects, 'soundCredit');
+  const soundLines = (music, other) => [song && `${music}: ${song}`, sounds && `${other}: ${sounds}`].filter(Boolean);
 
   const cell = (text) => text.replaceAll('|', '\\|');
   const link = (text, url) => (url ? `[${text}](${url})` : text);
@@ -234,11 +270,13 @@ export const buildFiles = async (project) => {
     `Some source pictures from ${sites.join(' and ')} ${changed}`,
     ...byLicense,
     `License: ${licences.map(licenseUrl).join(' and ')}`,
+    ...soundLines('Music', 'Sounds'),
   ].join('\n');
   const thaiCredit = [
     `ภาพต้นทางบางส่วนจาก ${sites.join(' และ ')} (ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว)`,
     ...byLicense,
     `สัญญาอนุญาต ${licences.map(licenseUrl).join(' และ ')}`,
+    ...soundLines('เพลง', 'เสียงประกอบ'),
   ].join('\n');
   const fullCredit = [
     `Source pictures from ${sites.join(' and ')} ${changed}`,
@@ -247,17 +285,35 @@ export const buildFiles = async (project) => {
       `${l} ${licenseUrl(l)}`,
       ...attribution.filter((c) => c.license === l).map((c) => `• "${shortTitle(c.title)}" by ${by(c)} ${c.page}`),
     ]),
+    ...(song || sounds ? ['', ...soundLines('Music', 'Sounds')] : []),
   ].join('\n');
   const standIns = unique(usedPieces.map(([, p]) => p.standIn).filter(Boolean));
+  // No license says whether these need a credit
+  const askFirst = [
+    AUDIO.voiceSrc && `the voiceover (\`${AUDIO.voiceSrc}\`)`,
+    ...photos.filter(([, c]) => c.license === 'PERMISSION').map(([, c]) => `"${c.title}" by ${by(c)}`),
+  ].filter(Boolean);
 
   const sections = [
     `# Credits for pictures, fonts and sound
 
 This file is made from \`src/data/credits.ts\`, \`src/data/pieces.ts\` and \`facts.json\`. Run \`npm run storyboard\` to update it.`,
-    attribution.length === 0
-      ? `## Text to paste
+    attribution.length === 0 && !song && !sounds ? `## Text to paste
 
-No picture in this clip requires a credit. You can post it as it is.`
+${askFirst.length ? 'No license in this clip requires a credit.' : 'No picture in this clip requires a credit. You can post it as it is.'}`
+      : attribution.length === 0 ? `## Text to paste
+
+${song && sounds ? 'The music and some of the sounds' : song ? 'The music' : 'Some of the sounds'} didn't come with this kit. Paste this wherever you publish the clip, unless it's your own work or the owner asks for no credit:
+
+\`\`\`text
+${soundLines('Music', 'Sounds').join('\n')}
+\`\`\`${thai ? `
+
+In Thai:
+
+\`\`\`text
+${soundLines('เพลง', 'เสียงประกอบ').join('\n')}
+\`\`\`` : ''}`
       : `## Text to paste
 
 Pictures under CC BY may be used commercially. Every time you publish the clip, you have to name the photographer, link to the license and the picture, and say that you changed it.
@@ -282,6 +338,7 @@ ${thaiCredit}
 \`\`\`text
 ${fullCredit}
 \`\`\``,
+    askFirst.length > 0 && `Only you know the terms for ${askFirst.join(' and ')}. If the owner, or the service that made it, asks for a credit, add that to your post.`,
     rows.length > 0 && `## Source photos and drawings
 
 Every picture was changed: background removed, recolored, and a halftone pattern or a torn paper edge added.
@@ -304,8 +361,12 @@ ${FACTS.map((f) => `- ${f.claim} (${/^https?:/.test(f.source) ? link('source', f
 - Noto Sans Thai and Trirong, SIL Open Font License 1.1 (the license text is in \`public/fonts/\`)`,
     `## Sound and drawn pieces
 
-- Music: ${AUDIO.musicSrc ? (AUDIO.musicCredit ?? 'synthesized with `scripts/make_sfx.py`, so nothing in it belongs to anyone else') : 'none'}
-${AUDIO.voiceSrc ? `- Voiceover: a file added by the maker of the clip (\`${AUDIO.voiceSrc}\`)\n` : ''}- Sound effects: synthesized with \`scripts/make_sfx.py\`, so nothing in them belongs to anyone else
+${[
+  `- Music: ${song ?? (AUDIO.musicSrc ? 'synthesized with code, so nothing in it belongs to anyone else' : 'none')}`,
+  AUDIO.voiceSrc && `- Voiceover: a file added by the maker of the clip (\`${AUDIO.voiceSrc}\`)`,
+  effects.some((src) => KIT_SOUNDS.has(src)) && '- Sound effects: synthesized with `scripts/make_sfx.py`, so nothing in them belongs to anyone else',
+  sounds && `- Other sounds (${otherEffects.map((src) => `\`${src}\``).join(', ')}): ${sounds}`,
+].filter(Boolean).join('\n')}
 - Pieces drawn with code: ${usedPieces.filter(([, p]) => !p.from).map(([name]) => name).join(', ')}, and the paper texture over the whole clip`,
   ];
   const credits = `${sections.filter(Boolean).join('\n\n')}\n`;

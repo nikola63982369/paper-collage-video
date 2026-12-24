@@ -104,7 +104,7 @@ __CREDITS__
   // Gives up after 4 failed reconnections in a row, or 20 seconds without any data. Only seconds in which this page runs count, so time with the screen off doesn't
   const kept = {};
   const share = (file) => Math.min(100, Math.round((kept[file]?.got ?? 0) / size[file] * 100));
-  async function read(file, step, stop = new AbortController()) {
+  const load = async (file, step, stop) => {
     const have = kept[file] ??= {parts: [], got: 0};
     let line, tries = 0, quiet = 0, idle = 0, heard = false;
     stop.signal.addEventListener('abort', () => line?.abort());
@@ -148,7 +148,23 @@ __CREDITS__
     } finally {
       clearInterval(clock);
     }
-  }
+  };
+  // A light clip is played and saved from the same file. Both share one download, which stops once nobody needs it anymore
+  const loads = {};
+  const read = (file, step, stop) => {
+    const one = loads[file] ??= {steps: new Set(), stop: new AbortController()};
+    const end = () => { if (loads[file] === one) delete loads[file]; };
+    one.steps.add(step);
+    one.done ??= load(file, (percent) => { for (const tell of one.steps) tell(percent); }, one.stop).finally(end);
+    return new Promise((got, failed) => {
+      one.done.then(got, failed);
+      stop?.signal.addEventListener('abort', () => {
+        one.steps.delete(step);
+        if (!one.steps.size) { end(); one.stop.abort(); }
+        failed(new Error('stopped'));
+      });
+    });
+  };
 
   // The fallback: some phones refuse to stream, and a slow connection stalls. So download everything first, then play from memory
   async function playWhole(pressed) {
@@ -161,7 +177,9 @@ __CREDITS__
     empty(); // stop the old stream so it doesn't compete for the connection
     tell('Opening the clip');
     try {
-      clip.url = URL.createObjectURL(clip.file ?? await read(clip.play, (percent) => now === clip && tell('Opening the clip', {percent})));
+      const file = clip.file ?? await read(clip.play, (percent) => now === clip && tell('Opening the clip', {percent}));
+      if (clip.play === clip.post) clip.file = file; // the same file is ready to be saved too
+      clip.url = URL.createObjectURL(file);
     } catch {}
     const play = clip.wanted;
     clip.reading = clip.wanted = false;

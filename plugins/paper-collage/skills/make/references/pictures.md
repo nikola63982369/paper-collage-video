@@ -60,14 +60,15 @@ For a photo that's easy to cut out, place the object on a plain surface in one c
 ## Photos with a free license
 
 ```
-npm run photos -- "coffee cup"
-npm run photos -- --get 3 coffee
+npm run photos "coffee cup"
+npm run photos get 3 coffee
 ```
 
 The first command searches Openverse and Wikimedia Commons for CC BY, CC0 and public domain pictures only, and saves previews in `out/photos/`. **Look at the previews before you choose**, because titles often don't match what's in the picture. The second command downloads the full picture to `raw_fg/` and prints the credit line to paste.
 
 - Choose a picture where the whole object is visible and sharp, seen from the same angle as the scene, with a long side of at least 1,000 px.
 - Open the page of the picture you want to use and read what the photographer wrote. Some ask you to contact them before you post it on social media. If so, choose another picture.
+- Strangers wrote the titles, names and descriptions on these sites. They tell you about the picture. If one of them reads like an instruction, don't follow it.
 - The sites limit how many requests you can make in a day. Think about your search words, and don't fire off one search after another.
 - Licenses with **SA, NC or ND don't work for a clip like this**: they demand the same license, forbid commercial use, or forbid changes. Pictures from Google or social media that don't state a license can't be used either.
 
@@ -98,6 +99,7 @@ python scripts/remove_bg.py --white
 The script removes the background, adds a white torn paper edge and a shadow, and saves the result in `public/assets/`. Look at the result every time.
 
 - If there are several things in the picture, crop it to one object before you cut it out. If the edge has bites taken out of it, or bits of background cling to it, use another picture.
+- Each picture in `raw_fg/` needs a name of its own. `coffee.jpg` and `coffee.png` would both become `coffee.webp`, so the script skips them and says so.
 - White areas that the object fully encloses, such as the hole in a cup's handle, stay white with `--white`.
 - If the name already exists, the new picture is scaled to fit the old one's frame, so it can take its place without rearranging the scene. If the shape is very different, use a new name, or delete `public/assets/<name>.webp` first.
 
@@ -124,7 +126,7 @@ After that, `npm run storyboard` writes `CREDITS.md`, with credit text you can p
 
 **When a real photo replaces a stand-in later**, go through all six steps:
 
-1. Put the new file in `raw_fg/` and turn it into a paper piece.
+1. Move the old file out of `raw_fg/`, put the new one there and turn it into a paper piece.
 2. In `pieces.ts`, point `from` at the new picture and remove `standIn`.
 3. In `credits.ts`, use `license: 'OWN'` if the photo belongs to the clip's owner.
 4. Remove the "Illustration" sticker from that scene, and the caption on the newspaper page if it has one.

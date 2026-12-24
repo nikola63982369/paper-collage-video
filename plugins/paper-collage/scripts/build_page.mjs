@@ -7,8 +7,9 @@
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { measure, playbackProblems } from '../template/scripts/check_video.mjs';
+import { FIT, formatProblems, measure, playbackProblems } from '../template/scripts/check_video.mjs';
 import { ffmpeg } from '../template/scripts/ffmpeg.mjs';
+import { filesIn } from './folder.mjs';
 
 const PAGE = fileURLToPath(new URL('../skills/share/page.html', import.meta.url));
 /** The same page in Thai: "page" holds the texts of page.html, "words" those below, "credits" the opening line of the credits */
@@ -21,8 +22,10 @@ const WORDS = {
   save: 'Download video ({size} MB)',
   about: 'Video player page: {title}. Play it here or download the MP4.',
   tabs: 'Versions of the clip',
-  credits: 'Picture credits',
+  credits: 'Credits',
   by: 'by',
+  music: 'Music',
+  sounds: 'Sounds',
 };
 const ONE_PRESS = 16 * 1024 * 1024; // up to this size, one press gets the file in Chrome and Firefox. Anything larger opens a window that asks first
 const COVER = 1.7; // the second the cover is taken from: the first scene with all its text up. Later on, it could easily land on a cut
@@ -35,6 +38,8 @@ const fail = (message) => {
 };
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const inScript = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
+/** The same as escape, with web addresses that can be pressed. A bracket belongs to the address when both halves of the pair are in it, as in Moon_(song) */
+const linked = (text) => text.split(/(https?:\/\/(?:\([^\s"'<>()]*\)|[^\s"'<>()])*(?:\([^\s"'<>()]*\)|[^\s"'<>.,;:!?()[\]]))/).map((part, i) => (i % 2 ? `<a href="${escape(part)}">${escape(part)}</a>` : escape(part))).join('');
 const say = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 /** Longer texts go first, because some texts are part of others */
 const translate = (text, pairs) => Object.entries(pairs).sort(([a], [b]) => b.length - a.length).reduce((done, [english, thai]) => done.replaceAll(english, () => thai), text);
@@ -54,23 +59,31 @@ const readArgs = () => {
 };
 
 const encode = (from, to, ...how) => {
-  const done = ffmpeg('ffmpeg', ['-v', 'error', '-y', '-i', path.resolve(from), '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+  // V = a real video, and not a cover picture
+  const done = ffmpeg('ffmpeg', ['-v', 'error', '-y', '-i', path.resolve(from), '-map', '0:V:0', '-map', '0:a:0?', '-vf', FIT, '-c:v', 'libx264',
     '-force_key_frames', 'expr:gte(t,n_forced*2)', ...how, '-movflags', '+faststart', to], { encoding: 'utf8' });
   if (done.status !== 0) throw new Error(`Couldn't convert ${from}\n${done.stderr}`);
 };
 
-/** The file for downloading: the original if it's light enough, otherwise compressed to fit one press (a very long clip stays as it is, or it would look blocky). Returns true if it was compressed */
+/**
+ * The file for downloading: the original if phones can open it and it's light enough, otherwise a new one compressed to fit one press
+ * (a very long clip would look blocky, so it stays at its size). Returns true if it was compressed
+ */
 const makePost = (from, to, v) => {
-  const asIs = () => { copyFileSync(from, to); return false; };
-  if (statSync(from).size <= ONE_PRESS) return asIs();
-  console.log(`Compressing ${path.basename(to)} so that one press downloads it`);
-  for (const room of [0.965, 0.9, 0.82]) {
-    const kbps = Math.min(8000, Math.floor((ONE_PRESS * 8 * room) / v.durationSec / 1000) - 192);
-    if (kbps < 3000) break;
+  const foreign = formatProblems(v).length > 0;
+  if (foreign) {
+    console.log(`Converting ${path.basename(to)} so that every phone can open it`);
+    encode(from, to, '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-c:a', 'aac', '-b:a', '160k');
+  } else copyFileSync(from, to);
+  if (statSync(to).size <= ONE_PRESS) return false;
+  const rates = [0.965, 0.9, 0.82].map((room) => Math.min(8000, Math.floor((ONE_PRESS * 8 * room) / v.durationSec / 1000) - 192)).filter((kbps) => kbps >= 3000);
+  if (rates.length) console.log(`Compressing ${path.basename(to)} so that one press downloads it`);
+  for (const kbps of rates) {
     encode(from, to, '-b:v', `${kbps}k`, '-maxrate', '8M', '-bufsize', '12M', '-c:a', 'aac', '-b:a', '192k');
     if (statSync(to).size <= ONE_PRESS) return true;
   }
-  return asIs();
+  if (rates.length && !foreign) copyFileSync(from, to);
+  return false;
 };
 
 const mb = (file) => Math.max(1, Math.round(statSync(file).size / 1e6));
@@ -78,23 +91,27 @@ const mb = (file) => Math.max(1, Math.round(statSync(file).size / 1e6));
 /** The full version in CREDITS.md as a list of links */
 const creditsHtml = (file, words, thai) => {
   const text = readFileSync(file, 'utf8');
-  const block = text.match(/### Full version[^]*?```text\r?\n([^]*?)```/)?.[1];
-  // A clip that owes nobody a credit has no list. Any other clip must not go out without the photographers' names
-  if (!block && /creativecommons\.org\/licenses\/by\//.test(text)) throw new Error(`${file} lists CC BY pictures but has no full version to put on the page. Run npm run storyboard in the clip's project to write the file again`);
+  // When only the music needs a credit, there is one text to paste, with no heading of its own. A line of three backticks ends the text
+  const block = (text.match(/### Full version[^]*?```text\r?\n([^]*?)\r?\n```\r?$/m) ?? text.match(/## Text to paste[^]*?```text\r?\n([^]*?)\r?\n```\r?$/m))?.[1];
+  // A clip that owes nobody a credit has no list. Any other clip must not go out without the names
+  if (!block && /creativecommons\.org\/licenses\/by\//.test(text)) throw new Error(`${file} names work under CC BY but has no text to put on the page. Run npm run storyboard in the clip's project to write the file again`);
   if (!block) return '';
   const rows = [];
   let open = false;
-  for (const line of block.split(/\r?\n/)) {
+  const close = () => { if (open) rows.push('</ul>'); open = false; };
+  for (const line of block.split(/\r?\n/).filter((l) => l.trim())) {
     const item = line.match(/^• "(.*)" by (.*) (https?:\/\/\S+)$/);
     const licence = line.match(/^(CC BY \S+) (https?:\/\/\S+)$/);
+    const sound = line.match(/^(Music|Sounds): (.*)$/);
+    if (!item) close();
     if (item) rows.push(`<li><a href="${escape(item[3])}">${escape(item[1])}</a> ${words.by} ${escape(item[2])}</li>`);
     else if (licence) {
-      if (open) rows.push('</ul>');
       rows.push(`<p><a href="${escape(licence[2])}">${escape(licence[1])}</a></p>\n<ul>`);
       open = true;
-    } else if (line.trim()) rows.push(`<p>${escape(translate(line, thai))}</p>`);
+    } else if (sound) rows.push(`<p>${words[sound[1].toLowerCase()]}: ${linked(sound[2])}</p>`);
+    else rows.push(`<p>${linked(rows.length ? line : translate(line, thai))}</p>`); // only the first line is the kit's own. The rest can hold names
   }
-  if (open) rows.push('</ul>');
+  close();
   return `<details>\n<summary>${words.credits}</summary>\n${rows.join('\n')}\n</details>`;
 };
 
@@ -114,7 +131,7 @@ const build = () => {
   const target = path.resolve(args.out[0] ?? path.join('out', 'page'));
   if (existsSync(target) && !statSync(target).isDirectory()) fail(`${target} is a file. Point --out to a new folder`);
   const before = madeBefore(target);
-  const here = existsSync(target) ? readdirSync(target) : [];
+  const here = existsSync(target) ? filesIn(target) : [];
   if (here.some((f) => !before.includes(f)) || args.files.some((f) => path.dirname(path.resolve(f)) === target)) fail(`The folder ${target} has other files in it. Point --out to a new folder`);
   mkdirSync(path.dirname(target), { recursive: true });
   const making = mkdtempSync(`${target}-`);
@@ -122,11 +139,12 @@ const build = () => {
     const clips = fillSite(making, args);
     mkdirSync(target, { recursive: true });
     for (const f of here) rmSync(path.join(target, f));
-    for (const f of readdirSync(making)) renameSync(path.join(making, f), path.join(target, f));
+    for (const f of filesIn(making)) renameSync(path.join(making, f), path.join(target, f));
     console.log(`Built the page in ${target}`);
+    for (const c of clips) if (c.foreign.length) console.log(`${c.post} on this page is converted, because some phones can't open the original:\n${c.foreign.map((why) => `  - ${why.replace(/ Use --.*$/, '')}`).join('\n')}`);
     for (const c of clips) if (c.original) console.log(`${c.post} on this page is compressed to ${mb(path.join(target, c.post))} MB, and the original is ${c.original} MB. For the sharpest picture, use the original file`);
     for (const c of clips) if (statSync(path.join(target, c.post)).size > ONE_PRESS) console.log(`${c.post} is larger than 16 MB, so a window asks for confirmation before it downloads`);
-    console.log(JSON.stringify(readdirSync(target).map((f) => ({ as: f, path: path.join(target, f) })), null, 2));
+    console.log(JSON.stringify(filesIn(target).map((f) => ({ as: f, path: path.join(target, f) })), null, 2));
   } finally {
     rmSync(making, { recursive: true, force: true });
   }
@@ -140,9 +158,11 @@ const fillSite = (site, { files, title: [title], label, note, credits: [credits]
     const id = `clip${i + 1}`;
     const v = measure(file);
     // The name people see when they download: plain English letters, which work on every device and website
-    let base = path.parse(file).name.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'video';
-    if (taken.has(base) || /^clip\d_play$/.test(base)) base = `${base}-${i + 1}`;
-    taken.add(base);
+    const name = path.parse(file).name.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'video';
+    let base = name;
+    // Windows and macOS don't tell Clip from clip, so names count as the same even if only their capitals differ
+    for (let n = i + 1; taken.has(base.toLowerCase()) || /^clip\d_play$/i.test(base); n++) base = `${name}-${n}`;
+    taken.add(base.toLowerCase());
     const post = `${base}.mp4`;
     const squeezed = makePost(file, path.join(site, post), v);
 
@@ -160,6 +180,7 @@ const fillSite = (site, { files, title: [title], label, note, credits: [credits]
     return {
       id, play, post, cover: picture,
       original: squeezed ? mb(file) : null,
+      foreign: formatProblems(v),
       label: label[i] ?? say(words.label, { n: i + 1 }),
       note: note[i] ?? '',
       start: say(words.start, { seconds: Math.round(v.durationSec) }) + (v.hasAudio ? words.sound : ''),
@@ -179,7 +200,7 @@ const fillSite = (site, { files, title: [title], label, note, credits: [credits]
     __COVER__: first.cover,
     __PLAY__: first.play,
     __CREDITS__: credits ? creditsHtml(credits, words, thai.credits) : '',
-    '/*CLIPS*/[]': inScript(clips.map(({ original, ...shown }) => shown)),
+    '/*CLIPS*/[]': inScript(clips.map(({ original, foreign, ...shown }) => shown)),
     '/*SIZES*/{}': inScript(Object.fromEntries(readdirSync(site).filter((f) => f.endsWith('.mp4')).map((f) => [f, statSync(path.join(site, f)).size]))),
   };
   // Comments are for people who edit the template. The published page doesn't need them

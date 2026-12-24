@@ -1,14 +1,14 @@
 // Finds pictures that may be changed and used commercially (CC BY, CC0, public domain) on Openverse and Wikimedia Commons
-//   npm run photos -- "hot air balloon"          searches and puts previews in out/photos/. Look at them before you choose
-//   npm run photos -- --get 3 balloon_photo      downloads picture 3 at full size to raw_fg/balloon_photo.jpg, with its credit
+//   npm run photos "hot air balloon"          searches and puts previews in out/photos/. Look at them before you choose
+//   npm run photos get 3 balloon_photo        downloads picture 3 at full size to raw_fg/balloon_photo.jpg, with its credit
 // A picture with a recognizable face, a logo or someone else's artwork may need further permission, even when its license is free
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, isMain } from './root.mjs';
 
 const FOUND = path.join(ROOT, 'out', 'photos');
-/** Wikimedia lets people who give a contact search more often (200 instead of 10 times a minute). Set your own in PHOTOS_CONTACT. It works without one too */
-const headers = () => ({ 'User-Agent': `paper-collage-kit/1.0${process.env.PHOTOS_CONTACT ? ` (${process.env.PHOTOS_CONTACT})` : ''}` });
+/** Wikimedia lets people who give a contact search more often (200 instead of 10 times a minute). Set your own in PHOTOS_CONTACT. It goes to Wikimedia only, and the search works without one too */
+const headers = (site) => ({ 'User-Agent': `paper-collage-kit/1.0${process.env.PHOTOS_CONTACT && /(^|\.)wikimedia\.org$/.test(site) ? ` (${process.env.PHOTOS_CONTACT})` : ''}` });
 /** Wikidata ids of the licenses CC0 and CC BY 4.0, 3.0 and 2.0, so Commons filters while it searches (most pictures there are SA, which can't be used) */
 const COMMONS_LICENSES = ['Q6938433', 'Q20007257', 'Q14947546', 'Q19125117'].map((id) => `P275=${id}`).join('|');
 const SMALLEST = 700; // if the long side is smaller than this, the picture looks blocky as a large piece
@@ -16,6 +16,13 @@ const clean = (text) => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f]
 
 /** Links to real web pages only (control characters hidden in a link are turned into %xx) */
 const webLink = (url) => (URL.canParse(url ?? '') && /^https?:$/.test(new URL(url).protocol) ? new URL(url).href : null);
+
+/** Links that this program fetches by itself: over https, and only from a site on the internet, so no search result can send a request to a device on your own network */
+const fetchable = (url) => {
+  const link = webLink(url)?.replace(/^http:/, 'https:');
+  const site = link && new URL(link).hostname.replace(/\.$/, '');
+  return site && /\.[a-z][a-z0-9-]*$/.test(site) && !/\.(local|localhost|internal|intranet|lan|home|arpa)$/.test(site) ? link : null;
+};
 
 /** Pictures that can really be used: the license and the source are known, and so is the photographer if the license requires a credit */
 const usable = (p) => p.license && p.page && p.file && Math.max(p.width, p.height) >= SMALLEST && (p.author || !p.license.startsWith('CC BY'));
@@ -27,8 +34,8 @@ export const fromOpenverse = ({ results = [] }) =>
     author: clean(r.creator),
     license: r.license === 'cc0' ? 'CC0' : r.license === 'pdm' ? 'PDM' : r.license === 'by' && /^(1\.0|2\.0|2\.5|3\.0|4\.0)$/.test(r.license_version) ? `CC BY ${r.license_version}` : null,
     page: webLink(r.foreign_landing_url),
-    file: webLink(r.url),
-    thumb: r.thumbnail,
+    file: fetchable(r.url),
+    thumb: fetchable(r.thumbnail),
     width: r.width ?? 0,
     height: r.height ?? 0,
   })).filter(usable).map(finish);
@@ -48,8 +55,8 @@ export const fromCommons = ({ query }) =>
       author: clean(i.extmetadata?.Artist?.value),
       license: name === 'CC0' ? 'CC0' : /^CC BY (1\.0|2\.0|2\.5|3\.0|4\.0)$/.test(name) ? name : null,
       page: webLink(i.descriptionurl),
-      file: webLink(fileOf(i)),
-      thumb: i.thumburl,
+      file: fetchable(fileOf(i)),
+      thumb: fetchable(i.thumburl),
       width: i.width,
       height: i.height,
     };
@@ -65,13 +72,23 @@ export const safeName = (name) => /^[A-Za-z]\w*$/.test(name ?? '');
 
 /** Downloads from a picture site. If the site asks for a wait of up to a minute, it waits and tries again, three times at most */
 export const get = async (url) => {
-  const site = new URL(url).hostname;
-  for (let turn = 1; ; turn++) {
-    const answer = await fetch(url, { headers: headers(), signal: AbortSignal.timeout(30000) });
+  let link = url;
+  for (let turn = 1, moves = 0; ;) {
+    const safe = fetchable(link);
+    if (!safe) throw new Error(`${clean(link)} isn't a web address that this program downloads from`);
+    const site = new URL(safe).hostname;
+    const answer = await fetch(safe, { headers: headers(site), redirect: 'manual', signal: AbortSignal.timeout(30000) });
     if (answer.ok) return answer;
+    // A picture that has moved: the new address has to pass the same check
+    // Header text arrives as single bytes. Read them as UTF-8, because some sites write the letters of other languages into the address as they are
+    const next = answer.status > 300 && answer.status < 400 && Buffer.from(answer.headers.get('location') ?? '', 'latin1').toString();
+    if (next && ++moves <= 5) {
+      link = URL.canParse(next, safe) ? new URL(next, safe).href : next;
+      continue;
+    }
     if (answer.status !== 429) throw new Error(`${site} answered ${answer.status}`);
     const wait = Number(answer.headers.get('retry-after')) || 0;
-    if (turn === 3 || wait > 60) {
+    if (turn++ === 3 || wait > 60) {
       const when = wait > 5400 ? `${Math.ceil(wait / 3600)} hours` : wait > 60 ? `${Math.ceil(wait / 60)} minutes` : '1 minute';
       throw new Error(`${site} limits how often you can ask. Try again in about ${when}. Until then, you can search and download on its website${/wikimedia/.test(site) && !process.env.PHOTOS_CONTACT ? ' (set the environment variable PHOTOS_CONTACT to your email address or your own link, and this site lets you search more often)' : ''}`);
     }
@@ -119,13 +136,13 @@ const search = async (words) => {
   }));
   writeFileSync(path.join(FOUND, 'results.json'), JSON.stringify(found, null, 2));
   found.forEach((p, i) => console.log(`${String(i + 1).padStart(2)}  ${p.license.padEnd(9)}  ${p.width}×${p.height}  ${p.title.slice(0, 60)}  by ${p.author}\n    ${p.page}${missing.has(i) ? '  (the preview failed to download, so open the link)' : ''}`));
-  console.log(`\nLook at the previews in ${path.relative(process.cwd(), FOUND)}/ before you choose, then run: npm run photos -- --get <number> <piece_name>`);
+  console.log(`\nLook at the previews in ${path.relative(process.cwd(), FOUND)}/ before you choose, then run: npm run photos get <number> <piece_name>`);
 };
 
 const take = async (number, name) => {
   const listing = path.join(FOUND, 'results.json');
   const p = existsSync(listing) ? JSON.parse(readFileSync(listing, 'utf8'))[Number(number) - 1] : null;
-  if (!p) throw new Error('There is no picture with that number. Search first: npm run photos -- "search words in English"');
+  if (!p) throw new Error('There is no picture with that number. Search first: npm run photos "search words in English"');
   if (!safeName(name)) throw new Error('A piece name can only have English letters, digits and _, for example balloon_photo');
   const raw = path.join(ROOT, 'raw_fg');
   mkdirSync(raw, { recursive: true });
@@ -147,9 +164,10 @@ Next: python scripts/remove_bg.py, then add the piece to src/data/pieces.ts as t
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   try {
-    if (args[0] === '--get' && args.length === 3) await take(args[1], args[2]);
-    else if (args.length && !args.some((a) => a.startsWith('--'))) await search(args.join(' '));
-    else throw new Error('Usage: npm run photos -- "search words in English"  or  npm run photos -- --get <number> <piece_name>');
+    const choosing = args[0] === '--get' || (args[0] === 'get' && /^\d+$/.test(args[1]));
+    if (choosing && args.length === 3) await take(args[1], args[2]);
+    else if (!choosing && args.length && !args.some((a) => a.startsWith('--'))) await search(args.join(' '));
+    else throw new Error('Usage: npm run photos "search words in English"  or  npm run photos get <number> <piece_name>');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

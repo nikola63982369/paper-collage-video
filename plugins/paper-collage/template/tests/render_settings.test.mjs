@@ -1,6 +1,6 @@
 // Render settings: the file has to play on phones, and every render has to check its file afterward (the file check itself is tested in tests/kit/)
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -34,6 +34,16 @@ test('the render settings keep bitrate and keyframe distance within what phones 
   assert.deepEqual(command(...vp9), vp9);
   const chosen = ['-c:v', 'libx264', '-maxrate', '12M', '-bufsize', '18M', 'out.mp4'];
   assert.deepEqual(command(...chosen), chosen, 'a cap that the user asked for is not overwritten');
+});
+
+test('a picture drawn with CSS is also loaded with <Img>, because the render waits for no other kind', () => {
+  // The paper grain once went missing from the first frames on a slow computer, and the screen flashed (tests/kit/grain.test.mjs renders it for real)
+  for (const file of readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter((name) => name.endsWith('.tsx'))) {
+    const code = readFileSync(path.join(ROOT, 'src', file), 'utf8');
+    const waited = [...code.matchAll(/^.*<Img\b[^]*?\/>/gm)].join('\n');
+    for (const [, name] of code.matchAll(/url\(\$\{\w+\(['"]?([\w./-]+)/g))
+      assert.ok(waited.includes(name), `${file} draws ${name} with url(). Add an <Img> of the same file with style={{ display: 'none' }}, or the render won't wait for it`);
+  }
 });
 
 test('every kind of render checks its file afterward, and passes extra options on to Remotion', () => {
