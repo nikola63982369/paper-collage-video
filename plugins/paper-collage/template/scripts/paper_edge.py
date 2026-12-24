@@ -67,7 +67,7 @@ def _solid_box(image: Image.Image) -> tuple[int, int, int, int]:
 
 
 def _scaled(image: Image.Image, size: tuple[int, int]) -> Image.Image:
-    """Resizes with premultiplied alpha, so no white fringe comes along"""
+    """Resizes with premultiplied alpha, so no white fringe appears"""
     return image.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 

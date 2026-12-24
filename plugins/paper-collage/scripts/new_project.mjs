@@ -35,10 +35,10 @@ mkdirSync(target, { recursive: true });
 copy(path.join(PLUGIN, 'template'));
 if (example) copy(path.join(EXAMPLES, example));
 copyFileSync(path.join(PLUGIN, 'LICENSE'), path.join(target, 'LICENSE'));
-// It's stored as gitignore in the plugin, because some tools drop files that start with a dot when they pack it
+// .gitignore is stored as gitignore in the plugin, because some tools drop files that start with a dot when they pack it
 if (existsSync(path.join(target, 'gitignore'))) renameSync(path.join(target, 'gitignore'), path.join(target, '.gitignore'));
 
-// npm only takes names in lower-case English letters
+// npm only takes names in lowercase English letters
 const name = path.basename(target).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'paper-collage-clip';
 for (const file of ['package.json', 'package-lock.json']) {
   const where = path.join(target, file);

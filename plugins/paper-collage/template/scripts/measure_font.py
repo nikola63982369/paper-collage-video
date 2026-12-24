@@ -3,7 +3,7 @@
   pip install fonttools brotli
   python scripts/measure_font.py public/fonts/font.woff2 [another.woff2 if Thai and English are in separate files]
 
-If weight and width of the font can be adjusted, it is measured at the values of fonts.display in src/config/theme.ts (weight 900, width 62.5%)
+If the weight and width of the font can be adjusted, it is measured at the values of fonts.display in src/config/theme.ts (weight 900, width 62.5%)
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Draws every ready-made paper piece of the library with code. Nothing here belongs to anyone else, so clips can use it without a credit
+"""Draws every ready-made paper piece in the library with code. Nothing here belongs to anyone else, so clips can use it without a credit
 
 Usage:
   python scripts/draw_pieces.py                 draws all of them into public/assets/

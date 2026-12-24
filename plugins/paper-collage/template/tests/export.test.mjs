@@ -208,7 +208,7 @@ test('the exported files match the storyboard (if they don\'t, run npm run story
   assert.deepEqual(staleFiles(files), []);
 });
 
-test('git on Windows turns line ends into CRLF: that is not out of date, but a changed or missing file is', (t) => {
+test('git on Windows turns line endings into CRLF: that is not out of date, but a changed or missing file is', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'export-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), content.replaceAll('\n', '\r\n'));

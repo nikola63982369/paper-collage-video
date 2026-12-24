@@ -100,7 +100,7 @@ __CREDITS__
   // True once the clip has arrived all the way to its end
   const buffered = () => film.buffered.length > 0 && film.buffered.end(film.buffered.length - 1) > film.duration - 0.5;
 
-  // Downloads the whole file into memory. If the line drops or goes quiet, it reconnects from the same byte (locked screen, another app, Wi-Fi to mobile data)
+  // Downloads the whole file into memory. If the connection drops or goes quiet, it reconnects from the same byte (locked screen, switching apps, Wi-Fi to mobile data)
   // Gives up after 4 failed reconnections in a row, or 20 seconds without any data. Only seconds in which this page runs count, so time with the screen off doesn't
   const kept = {};
   const share = (file) => Math.min(100, Math.round((kept[file]?.got ?? 0) / size[file] * 100));
@@ -150,7 +150,7 @@ __CREDITS__
     }
   }
 
-  // The way around: some phones refuse to stream, and a slow connection stalls. So download everything first, then play from memory
+  // The fallback: some phones refuse to stream, and a slow connection stalls. So download everything first, then play from memory
   async function playWhole(pressed) {
     const clip = now, from = film.currentTime;
     clip.wanted ||= pressed || !film.paused; // if someone paused the clip, it must not start playing by itself
@@ -194,7 +194,7 @@ __CREDITS__
   film.addEventListener('click', () => { if (!film.hasAttribute('src')) playWhole(true); });
   whole.addEventListener('click', () => playWhole(true));
 
-  // Stuck for long, or stuck again: offer to download everything first
+  // Stuck for a long time, or stuck again: offer to download everything first
   film.addEventListener('waiting', () => {
     if (!streaming() || film.currentTime === 0) return;
     clearTimeout(timer);
@@ -276,7 +276,7 @@ __CREDITS__
   let saving = null; // a save the app hasn't answered yet
   save.addEventListener('click', async () => {
     const clip = now;
-    if (clip.preparing || performance.now() - clip.handed < 1500) return; // another press while the file is being prepared, or a double tap, is the same press
+    if (clip.preparing || performance.now() - clip.handed < 1500) return; // another press while the file is being prepared, or a double tap, counts as the same press
     const turn = clip.turn = (clip.turn ?? 0) + 1;
     const older = () => turn < (clip.sent ?? 0); // a later press already got the file, so this one has nothing more to say
     let timer = 0;
@@ -333,14 +333,14 @@ __CREDITS__
     }
   });
 
-  // No first picture and no data at all for 8 seconds: switch to the way around
+  // No first picture and no data at all for 8 seconds: switch to the fallback
   for (const sign of ['loadstart', 'progress']) film.addEventListener(sign, () => { silence = 0; });
   setInterval(() => {
     const waiting = !film.paused || (film.readyState === 0 && film.networkState === 2);
     if (!waiting || !streaming() || document.hidden || film.currentTime > 0 || film.readyState > 2) silence = 0;
     else if (++silence >= 8) playWhole();
 
-    // Gets the file for posting ahead of time, only while this page is on screen and the clip isn't using the connection. After a failure it waits for a press
+    // Gets the download ready ahead of time, only while this page is on screen and the clip isn't using the connection. After a failure it waits for a press
     const busy = now.reading || (streaming() && (film.readyState === 0 ? performance.now() < 5000 : !film.paused && !buffered()));
     if (busy || downloads === null || now.file || now.failed || document.hidden || navigator.connection?.saveData) return;
     if (!films.some((clip) => clip.job)) fetchPost(now).catch(() => {});
@@ -369,7 +369,7 @@ __CREDITS__
   if (film.error) refused(); // the stream was refused before the script was ready
 }
 </script>
-<!-- The font comes last: if it loads slowly, the play button and the way around have to work before it does -->
+<!-- The font comes last: if it loads slowly, the play button and the fallback have to work before it does -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wdth,wght@62.5..100,400..900&display=swap">
 </body>
 </html>

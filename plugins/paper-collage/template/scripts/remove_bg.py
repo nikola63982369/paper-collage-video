@@ -4,7 +4,7 @@
      a new name, such as coffee.jpg   makes a new piece, public/assets/coffee.webp
      a name from public/assets        replaces that piece at the same size (the old one is kept in raw_fg/_old/)
      starts with bg_                  full-screen background: cropped to fit, background not removed
-     starts with photo_               a whole photo, for frame: 'print': background not removed
+     starts with photo_               a whole photo, used with frame: 'print', background not removed
      already transparent (PNG)        used as it is, not cut again
 2. pip install -r scripts/requirements.txt
 3. python scripts/remove_bg.py             removes the background with the model birefnet-general (downloads about 1 GB the first time)
@@ -46,7 +46,7 @@ def cut_white(picture: Image.Image) -> Image.Image:
     _, labels = cv2.connectedComponents((distance < 14).astype(np.uint8), connectivity=4)
     outside = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
     empty = np.isin(labels, outside[outside > 0])
-    # Soft edge: within 2 pixels of the background, the closer a color is to white the more transparent it gets
+    # Soft edge: within 2 pixels of the background, the closer a color is to white, the more transparent it gets
     near = cv2.dilate(empty.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     alpha = np.where(near, np.clip((np.abs(rgb - ground).max(axis=2) - 6) / 60, 0, 1), 1.0)
     alpha[empty] = 0
@@ -107,7 +107,7 @@ def manifest_kinds(path: Path) -> dict[str, bool]:
 
 
 def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
-    """Loads the model only when the first picture really needs it"""
+    """Loads the model only when it reaches the first picture that really needs it"""
     session = None
 
     def cut(picture: Image.Image) -> Image.Image:

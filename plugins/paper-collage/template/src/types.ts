@@ -30,7 +30,7 @@ export type PieceFrame = 'print';
 /** Text on a paper piece (a price, a number). It is always live text, never part of the picture */
 export interface PieceText {
   text: string;
-  xPercent: number; // relative to the piece's own frame
+  xPercent: number; // relative to the piece itself
   yPercent: number;
   size: number; // % of the piece's width, so it scales with the piece
   color?: string;
@@ -108,14 +108,14 @@ export interface SceneConfig {
 
   // Text
   heroWord?: string; // big word that hides behind fgSrc (1–2 words)
-  heroWordColor?: string; // if left out: a color that can be read on that background (normally red, white on red or orange, yellow at night)
+  heroWordColor?: string; // if left out: a color that can be read on that background (normally red, white on red or orange, yellow on a night sky)
   heroWordSize?: number; // px. If left out, the word grows to fill the safe width
   heroWordDelay?: number; // frame at which it starts to appear (negative = visible from the first frame)
   heroWordYPercent?: number; // distance from the top, in % of the screen's width (1% = 10.8px)
   subtitleTop?: string; // small text on a paper strip above heroWord
   subtitleTopSize?: number; // px. If left out: 66, shrinking by itself when the text is long
   subtitleTopGap?: number; // gap to the big word (px). If left out, stacked tone marks get the room they need
-  subtitleBottom?: string; // second line of text at the bottom (in front of everything)
+  subtitleBottom?: string; // secondary text at the bottom (in front of everything)
   subtitleBottomPx?: number; // distance from the bottom edge
   subtitleBottomSize?: number; // px. If left out: 78, shrinking by itself when the text is long
   subtitleBottomDelay?: number;
@@ -134,7 +134,7 @@ export interface SceneConfig {
 
   // Layers
   bgSrc: string;
-  midgroundSrc?: string; // clouds, a city, the middle layer
+  midgroundSrc?: string; // the middle layer: clouds, a city
   midgroundDriftX?: number;
   midgroundYPercent?: number; // distance from the top, in % of the screen's width
   midgroundWidthPercent?: number;
@@ -168,7 +168,7 @@ export interface AudioConfig {
   bedSrc?: string; // the crackle of old film, under the whole clip
   bedVolume: number;
   voiceSrc?: string; // with a voice file set, the music drops to -18dB by itself
-  voiceVolume?: number; // 0–1, normally 1 (npm test gives a value that works if the mix clips)
+  voiceVolume?: number; // 0–1, normally 1 (npm test gives a value that works if the mix is too loud)
   musicSrc?: string; // loops by itself when the clip is longer than the music
   musicVolume: number;
   musicCredit?: string; // title and owner, for music that didn't come with this kit. It goes into CREDITS.md
@@ -202,7 +202,7 @@ export interface Piece {
   from?: string[];
   /** This picture isn't the real thing the clip talks about: say what it really shows. Its scene needs an "Illustration" label (a test checks this) */
   standIn?: string;
-  /** A strip of ground as wide as the screen (earth, tablecloth, hills): where its solid part starts and ends, as a share of the picture's height (0–1). With this set, a test makes sure its bottom edge never floats partway down the screen */
+  /** A strip of ground as wide as the screen (earth, tablecloth, hills): where the part that is solid across the full width starts and ends, as a share of the picture's height (0–1). With this set, a test makes sure its bottom edge never floats partway down the screen */
   solid?: [number, number];
   /** Blank paper: the free area for text [center x, center y, width, height], in % of the piece. With this set, a test catches text that doesn't fit */
   room?: [number, number, number, number];

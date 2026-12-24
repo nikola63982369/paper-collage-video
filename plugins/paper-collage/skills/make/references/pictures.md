@@ -88,7 +88,7 @@ pip install -r scripts/requirements.txt
 python scripts/remove_bg.py
 ```
 
-The first run downloads a model of about 1 GB, which uses about 10 GB of memory when it works. On a computer with less than 16 GB, use pictures on a plain white background with `--white`, which is much lighter:
+The first run downloads a model of about 1 GB, which uses about 10 GB of memory while it runs. On a computer with less than 16 GB, use pictures on a plain white background with `--white`, which is much lighter:
 
 ```
 pip install numpy pillow opencv-python-headless
@@ -128,7 +128,7 @@ After that, `npm run storyboard` writes `CREDITS.md`, with credit text you can p
 2. In `pieces.ts`, point `from` at the new picture and remove `standIn`.
 3. In `credits.ts`, use `license: 'OWN'` if the photo belongs to the clip's owner.
 4. Remove the "Illustration" sticker from that scene, and the caption on the newspaper page if it has one.
-5. A picture taller than the old one covers the big word. Lower `fgScale`.
+5. If the new picture is taller than the old one, it covers the big word, so lower `fgScale`.
 6. Run `npm run storyboard`, then `npm test`, then look at `out/sheet.jpg`.
 
 ## Rights and good judgment

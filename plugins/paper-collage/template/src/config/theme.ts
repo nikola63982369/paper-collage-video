@@ -32,6 +32,6 @@ export const THEME = {
     TEXT_RISE: { damping: 16, stiffness: 170, mass: 0.9 },
     UI_SLIDE: { damping: 20, stiffness: 145, mass: 0.8 },
   },
-  /** The areas that TikTok, Reels and Shorts cover with buttons and the caption. Text that matters stays inside them */
+  /** The areas that TikTok, Reels and Shorts cover with buttons and the caption. Text that matters has to stay out of them */
   safe: { top: 240, bottom: 420, right: 118, left: 50 },
 } as const;

@@ -37,7 +37,7 @@ export const withSfx = (scene: TimedScene, start: number): TimedScene => {
     if (p.entry === 'STAMP') add('thud_soft', lands(p.delayFrames ?? 6), 0.5);
     else if (p.sound) add('paper_pop', lands(p.delayFrames ?? 6, p.entry), 0.32);
   }
-  // Every label has a sound, except small tags such as the "Illustration" label
+  // Stickers and the bottom label have a sound, except small stickers such as the "Illustration" label
   for (const s of scene.stickers ?? []) if (s.size >= 40) add('paper_pop', lands(s.delayFrames ?? STICKER_DELAY), 0.36);
   if (scene.subtitleBottom) add('paper_pop', lands(scene.subtitleBottomDelay ?? LABEL_DELAY), 0.42);
 

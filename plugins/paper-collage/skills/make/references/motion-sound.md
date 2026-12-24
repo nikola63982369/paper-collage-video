@@ -7,7 +7,7 @@ The clip renders at 24 frames per second, but the picture inside a scene changes
 ## Camera
 
 - Every scene has to move, but only a little. `scaleFrom: 1.0, scaleTo: 1.06` is enough. Alternate between zooming in and zooming out (1.06 → 1.0) so it doesn't get repetitive.
-- A small sideways pan (`panXFrom` → `panXTo`, such as 14 → -14) is enough to show the layers apart. Scenes seen from above use `rotateFrom` / `rotateTo`, no more than 1 degree.
+- A small sideways pan (`panXFrom` → `panXTo`, such as 14 → -14) is enough to show that the layers are separate. Scenes seen from above use `rotateFrom` / `rotateTo`, no more than 1 degree.
 - A flash scene starts close and pulls back: `scaleFrom: 1.16, scaleTo: 1.0`
 
 ## How pieces enter (`entry`)
@@ -15,7 +15,7 @@ The clip renders at 24 frames per second, but the picture inside a scene changes
 | Value | Use it for |
 |---|---|
 | `SNAP_POP` | Most things. They bounce up |
-| `STAMP` | Number badges, price tags and seals (with a thud) |
+| `STAMP` | Number badges, price tags and stamps (with a thud) |
 | `SLIDE_UP` `SLIDE_LEFT` `SLIDE_RIGHT` | Things that point somewhere: cars, planes, pencils |
 | `DROP_DOWN` | Things that hang, such as string lights |
 | `FADE` | Water, light, smoke, and anything that shouldn't travel across other pieces |
@@ -36,7 +36,7 @@ A transition takes 6–10 frames. Use at least 3 kinds in one clip, and never th
 
 ## Sound
 
-- Sound effects come from what happens in the scene. When you change a piece's delay, its sound moves with it, so you never write `sfx` yourself. To give a prop a pop sound, add `sound: true`, on 1–3 pieces per scene.
+- Sound effects come from what happens in the scene. When you change a piece's delay, its sound moves with it, so you don't have to write `sfx` yourself. To give a prop a pop sound, add `sound: true`, on 1–3 pieces per scene.
 - The music makes room for the big sounds at the cuts by itself, and stops dead in a flash scene (`muteOnFlash`).
 - All the music and sounds are made with code (`scripts/make_sfx.py`), so there's no copyright to worry about.
 - To use other music, convert the file first, set `AUDIO.musicSrc` and `musicCredit`, then change `beatFrames` in `src/config/theme.ts` to 24 × 60 ÷ BPM. Decimals are fine, and the cuts stay on the beat. With music slower than 80 BPM, flash scenes use `beats: 0.5`. Being able to add a hit song to a post inside an app doesn't mean you may build it into the file.

@@ -3,7 +3,7 @@ import { THEME } from '../config/theme';
 import type { FontRole, SceneConfig } from '../types';
 import { pieceOf } from './pieceOf';
 
-/** The big word's layer moves with 85% of the camera (keep equal to DEPTH.word in DepthScene.tsx) */
+/** The big word's layer follows 85% of the camera move (keep equal to DEPTH.word in DepthScene.tsx) */
 export const WORD_DEPTH = 0.85;
 const TALLEST = 440; // keeps short words from taking the picture's space
 const EDGE = 24; // smallest distance from the left edge of the screen

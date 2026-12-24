@@ -11,7 +11,7 @@ Contents: [Timing](#timing), [Screen layout](#screen-layout), [Depth](#depth), [
 - Eight scenes of 4 beats each make a clip of about 20 seconds.
 - Viewers read about 14 characters per second. In Thai, vowels above and below the line and tone marks don't count. Every text has to stay still for at least 1.3 seconds, and the big word and the bottom label for 1.6 seconds.
 - The letters stay large up to 7 characters per line in the big word and 20 in the bottom label (counted the same way, and in English every character counts). Beyond 28 the label runs off the screen.
-- `delayFrames`, `fgDelay` and `heroWordDelay` set the order in which pieces appear (24 frames = 1 second): big word 5, subject 5–7, tag or sticker 9, bottom label 13. A negative number starts a piece before the scene does. The opening scene uses `heroWordDelay: -14`, so the whole word is there from the first frame and the frame works as a cover picture.
+- `delayFrames`, `fgDelay` and `heroWordDelay` set the order in which pieces appear (24 frames = 1 second): big word 5, subject 5–7, number badge 9, bottom label 13. A negative number starts a piece before the scene does. The opening scene uses `heroWordDelay: -14`, so the whole word is there from the first frame and the frame works as a cover picture.
 
 ## Screen layout
 
@@ -28,7 +28,7 @@ The screen is 1080×1920. `xPercent` / `yPercent` give the center of the piece (
 
 `fgBottomPercent` is the distance from the bottom of the screen to the bottom of the subject, normally 28–31 when there's a bottom label. `fgScale` is its width relative to the screen (0.8 = 80%).
 
-`heroWordYPercent` and `midgroundYPercent` are measured in % of the screen's **width** (1% = 10.8 px), although they set a height. The big word normally sits at 24–26.
+`heroWordYPercent` and `midgroundYPercent` are measured in % of the screen's **width** (1% = 10.8 px), although they set the distance from the top. The big word normally sits at 24–26.
 
 With a background from the library you don't have to set the color of the big word. The layout picks one that can be read: normally red, white on red or orange, yellow on a night sky. For a dark or reddish background of your own, set `wordColor` in `pieces.ts` or `heroWordColor` in the scene.
 
@@ -73,8 +73,8 @@ Text from the template easily slips into a new clip. Check all of it: `TITLE`, `
 | `is on screen for … s and needs at least …` | Shorten the text first. If it can't get any shorter, add `beats` or lower the delay |
 | `too close to the left edge` / `under the app's buttons. Remove heroWordSize` | Remove `heroWordSize` so the layout works out the size, or use a shorter word |
 | `reaches x=…, past …` | The label runs under the app's buttons. Shorten it, or remove `subtitleBottomSize` / `subtitleTopSize` so it shrinks by itself |
-| `is under the app's caption` / `is under the app's buttons` / `runs off the left edge` | Move the label or piece the way the message says. The contact sheet doesn't show the app's buttons, so trust the message |
-| `Thai vowel typed as two characters` | Type the word again. You can't see this mistake by eye |
+| `is under the app's caption` / `is under the app's buttons` / `runs off the left edge` | Move the label or piece the way the message says. The contact sheet (`out/sheet.jpg`) doesn't show the app's buttons, so trust the message |
+| `Thai vowel typed as two characters` | Type the word again. You can't spot this mistake by eye |
 | `ends partway down the screen` | Use the numbers in the message. Ground and tablecloths have to reach past the bottom of the screen. Enlarge them and don't move them down, or the things standing on them will float |
 | `the newspaper page has too much text` | Cut the headline or the text in the columns until there's room for the picture |
 | `is too big for the space` / `runs past the edge of the space` | The text doesn't fit on the tag or display. Use the value in the message |

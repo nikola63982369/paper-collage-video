@@ -17,7 +17,7 @@ export type MainVideoProps = {
 
 const GRAIN = ['assets/grain_0.png', 'assets/grain_1.png', 'assets/grain_2.png'];
 
-/** Paper texture and a slightly dark edge over every scene. The pattern changes every 2 frames, as if each sheet had been photographed one by one */
+/** Paper texture and a slightly dark edge over every scene. The pattern changes every 2 frames, as if the paper had been photographed one frame at a time */
 const PaperFinish: React.FC = () => {
   const frame = useCurrentFrame();
   const tick = paperTick(frame);

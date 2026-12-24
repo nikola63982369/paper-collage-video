@@ -151,7 +151,7 @@ test('run from the plugin, the check finds frames of a project\'s clip that were
   cpSync(clip, path.join(dir, 'clip.mp4'));
   assert.match(check(path.join(dir, 'clip.mp4')).stdout, /^PASS/);
 
-  // When the colors can't be found in the file any more, it has to say that it didn't check, and not just print PASS
+  // When the colors can't be found in the file anymore, it has to say that it didn't check, and not just print PASS
   writeFileSync(path.join(project, 'src', 'config', 'theme.ts'), 'export const THEME = {};');
   assert.match(check(clip).stdout, /check for frames that weren't fully painted is incomplete/);
 });

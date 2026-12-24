@@ -1,4 +1,4 @@
-// Timing and movement: the things that look broken at first sight
+// Timing and movement: the faults people notice at once
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadTs } from '../scripts/load_ts.mjs';

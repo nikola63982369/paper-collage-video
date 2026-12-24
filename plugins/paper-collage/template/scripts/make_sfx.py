@@ -64,7 +64,7 @@ def swept_noise(length: float, centre, width: float, seed: int) -> np.ndarray:
 
 
 def curve(length: float, points: list[tuple[float, float]]) -> np.ndarray:
-    """A volume curve through points (second, level), with soft bends"""
+    """A volume curve through points (time in seconds, level), with soft bends"""
     t = np.arange(seconds(length)) / SR
     xs, ys = zip(*points)
     k = np.clip(np.searchsorted(xs, t, side="right") - 1, 0, len(xs) - 2)
@@ -216,7 +216,7 @@ def save_music(name: str, mix: Mix) -> None:
 
 
 def ranat(f: float, length: float = 0.55) -> np.ndarray:
-    """Ranat (Thai xylophone): a sharp knock from the mallet, a short note, and the wide overtones of a wooden bar"""
+    """Ranat (Thai xylophone): a sharp knock from the mallet, a short note, and the widely spaced overtones of a wooden bar"""
     t = np.arange(seconds(length)) / SR
     tone = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / d) for r, a, d in ((1, 1, 0.16), (3.93, 0.34, 0.045), (9.2, 0.12, 0.014)) if f * r < 20_000)
     knock = np.random.default_rng(int(f)).standard_normal(len(t)) * np.exp(-t / 0.0025) * 0.12

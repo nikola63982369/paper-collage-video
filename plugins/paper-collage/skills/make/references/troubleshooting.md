@@ -1,6 +1,6 @@
 # When something goes wrong
 
-Read the error message to the end first. Most of them say plainly what the cause is. Fix the cause, and don't switch off a test or the file check.
+Read the error message to the end first. Most messages say plainly what the cause is. Fix the cause, and don't switch off a test or the file check.
 
 ## Installing and rendering
 
@@ -16,7 +16,7 @@ Read the error message to the end first. Most of them say plainly what the cause
 
 ## The clip won't play on a phone
 
-This happened with a real file. The first clip made in this style was 49 MB and peaked at 34 Mbps, and phones couldn't open it. The paper texture changes on every frame, and nothing limited the encoder's bitrate. The template now keeps it in check in `remotion.config.ts`, so don't remove `-maxrate` or `setGopSize`.
+This happened with a real file. The first clip made in this style was 49 MB and peaked at 34 Mbps, and phones couldn't open it. The paper texture changes every 2 frames, and nothing limited the encoder's bitrate. The template now keeps it in check in `remotion.config.ts`, so don't remove `-maxrate` or `setGopSize`.
 
 `npm run render` checks for you that the file is H.264 yuv420p, no larger than 1080×1920, has its index at the start (so it plays as soon as you tap it), has a keyframe every 2 seconds, stays within a bitrate phones can handle, and has sound.
 
@@ -33,4 +33,4 @@ If a file passes and still won't play, the way it was sent is usually to blame. 
 | `ModuleNotFoundError` | Install the packages into the same Python that runs the script |
 | The model that removes backgrounds won't download | Use pictures on a white background with `--white`, which doesn't need the model |
 | Background removal stops by itself (`Killed`) or the computer freezes | There isn't enough memory. The model uses about 10 GB. Close other programs or use `--white`. The pieces it had reported as done are fine |
-| Thai text looks like `?` or gibberish in a Windows terminal | Only the display is wrong, the file is fine. Run `chcp 65001` first |
+| Thai text looks like `?` or gibberish in a Windows terminal | Only the display is wrong. The file is fine. Run `chcp 65001` first |

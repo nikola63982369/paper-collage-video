@@ -82,7 +82,7 @@ This one came from a single command and uses only pieces from the library. Each 
 
 <p align="center"><img src="docs/pieces.webp" width="100%" alt="All 63 paper pieces laid out on a cutting mat: backgrounds, skies, cities, everyday objects, coffee gear, food, flowers and notepaper"></p>
 
-Every piece is drawn by code. You can use them in your own videos and pictures without giving credit. This picture shows [what each piece is called](plugins/paper-collage/skills/make/references/pieces.jpg).
+Every piece is drawn by code. You can use them in your own videos and pictures without giving credit. Another picture shows [what each piece is called](plugins/paper-collage/skills/make/references/pieces.jpg).
 
 ## What it takes care of
 
@@ -124,7 +124,7 @@ You can change the text, the timing and any piece from the library in one file, 
 | `npm run render:workspace` | Renders the version with a BEFORE / AFTER frame around it |
 | `npm run photos -- "coffee cup"` | Finds free photos you're allowed to use, each with its credit line |
 
-Rendering doesn't use Python. You need it only to cut out photos, draw new pieces, make new sounds, change the headline font, or redraw the BEFORE sketch for your own clip. The model that cuts out photos takes about 10 GB of memory. If the photo has a plain white background, `python scripts/remove_bg.py --white` does the job without the model.
+Rendering doesn't use Python. You need it only to cut out photos, draw new pieces, make new sounds, change the font of the big words, or redraw the BEFORE sketch for your own clip. The model that cuts out photos takes about 10 GB of memory. If the photo has a plain white background, `python scripts/remove_bg.py --white` does the job without the model.
 
 ## Where your data goes
 

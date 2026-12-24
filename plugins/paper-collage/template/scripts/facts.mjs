@@ -4,7 +4,7 @@ const UNIT = 'บาท|%|°|เปอร์เซ็นต์|ปี|เดื�
   + '|cups?|tbsp|tsp|tablespoons?|teaspoons?|km|cm|mm|miles?|inch(?:es)?|feet|ft|kg|g|grams?|oz|ounces?|lbs?|pounds?|ml|l|lit(?:er|re)s?|degrees?|dollars?|baht)(?![a-z])';
 const NUMBER = new RegExp(`(?<![\\p{Script=Latin}\\d.])([$€£¥฿]\\s*)?(\\d[\\d,]*(?:\\.\\d+)?)(\\s*(?:${UNIT}))?`, 'giu');
 
-/** Numbers that look like facts: two digits or more, a decimal point, a unit behind or a currency sign in front (single step numbers and digits inside a word such as MP4 don't count) */
+/** Numbers that look like facts: two digits or more, a decimal point, a unit after the number or a currency sign in front (single-digit step numbers and digits inside a word such as MP4 don't count) */
 export const numbersIn = (text) => {
   const plain = String(text).replace(/[๐-๙]/g, (d) => String(d.charCodeAt(0) - 0x0e50));
   return [...plain.matchAll(NUMBER)]

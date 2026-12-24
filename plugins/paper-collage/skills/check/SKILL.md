@@ -16,7 +16,7 @@ Talk to the user in their own language. If they didn't name a file, look for the
    node "${CLAUDE_PLUGIN_ROOT}/template/scripts/check_video.mjs" "file.mp4"
    ```
 
-   This needs ffmpeg on the computer, or a project folder where `npm install` has been run. If it says it can't find ffmpeg, explain how to install it on the user's system.
+   This needs ffmpeg on the computer. Without it, run the command from a project folder where `npm install` has been run. If it says it can't find ffmpeg, explain how to install it on the user's system.
 
 2. `PASS` means that ordinary phones can play it. If the user still can't open it, the trouble is in how it was sent and the file itself is fine. Ask which app they open it in and what message they get. Then suggest sending it as an attachment, uploading it to a file storage service, or making a web page with `/paper-collage:share`.
 
@@ -28,7 +28,7 @@ Talk to the user in their own language. If they didn't name a file, look for the
 
    You get a new file next to the old one, with a name that ends in `_phone.mp4`. The old file isn't touched. The command checks the new file as well, and only a `PASS` there means you're done.
 
-   If it says the file is incomplete, the download or export never finished and there's nothing to repair. Ask the user to download or export it again.
+   If it says the file is incomplete, the download or export never finished and the file can't be repaired. Ask the user to download or export it again.
 
    A clip that comes from one of this kit's projects is better rendered again with `npm run render`, because then the picture isn't compressed twice. This matters most when some frames weren't fully painted: a repair can't bring back a damaged picture.
 

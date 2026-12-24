@@ -10,13 +10,13 @@ The user's topic: $ARGUMENTS
 
 The job is done when `out/paper_collage.mp4` exists and has passed its check, and you have looked at every scene with your own eyes. Working code is only half of it.
 
-Many users don't write code. Talk to them in their own language, keep them posted in short lines, make the design decisions yourself and tell them what you chose. The text on screen follows the user's language too, unless they ask for another. Ask only about things that they alone know and the clip can't do without, such as the prices or opening hours of their own shop, and ask everything in one go. If there is no topic yet, ask for it first.
+Many users don't write code. Talk to them in their own language, keep them posted in short lines, make the design decisions yourself and tell them what you chose. The text on screen can be Thai or English. Use the one the user writes in, unless they ask for the other. Ask only about things that they alone know and the clip can't do without, such as the prices or opening hours of their own shop, and ask everything in one go. If there is no topic yet, ask for it first.
 
 ## 1. Set up the project
 
 Look at the current folder and the folders directly inside it. If one of them has `src/data/storyboard.ts` and `remotion.config.ts`, it holds a clip that already exists. When the user wants that clip changed, edit it there and go to step 2. A new topic gets a new folder.
 
-Before you create one, check that `node --version` is 22 or later. If Node.js is missing or older, ask the user to install the LTS version from https://nodejs.org and wait. Then create the project. Name the folder in English, after the topic.
+Before you create one, check that `node --version` is 22 or later. If Node.js is missing or older, ask the user to install the LTS version from https://nodejs.org and wait until they have. Then create the project. Name the folder in English, after the topic.
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/new_project.mjs" folder-name
@@ -32,7 +32,7 @@ A wrong price or number hurts the reputation of whoever posts the clip, so find 
 
 - Start from what the user told you and look up the rest on the web. Record each fact in `facts.json`: `claim` (the statement), `source` (a link, or the words `provided by the user`) and `checked` (the date, written like 2026-01-31).
 - If you can't find a source, leave it out of the clip. Don't guess, and don't make up reviews, sales numbers or awards.
-- `npm test` catches numbers on screen that aren't in this file, but only numbers with two or more digits, or with a unit or a currency sign. Check claims without numbers yourself. A number that isn't a fact, such as a model name, goes in the `notFacts` list.
+- `npm test` catches numbers on screen that aren't in this file, but only numbers with two or more digits, or with a unit or a currency sign. Check claims without numbers yourself. A number that isn't a fact, such as the one in a model name, goes in the `notFacts` list.
 
 ## 3. Write the storyboard
 

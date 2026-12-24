@@ -36,7 +36,7 @@ const fail = (message) => {
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const inScript = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 const say = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
-/** Longer texts go first, because some texts are part of another */
+/** Longer texts go first, because some texts are part of others */
 const translate = (text, pairs) => Object.entries(pairs).sort(([a], [b]) => b.length - a.length).reduce((done, [english, thai]) => done.replaceAll(english, () => thai), text);
 
 const readArgs = () => {
@@ -154,7 +154,7 @@ const fillSite = (site, { files, title: [title], label, note, credits: [credits]
     }
     const picture = `${id}_cover.jpg`;
     const at = Math.min(Number(cover ?? COVER) || 0, Math.max(0, v.durationSec - 0.1));
-    // JPEG always uses the color formula bt601, and the video uses bt709. Without converting, the cover's colors are off from the clip's
+    // JPEG always uses the color formula bt601, and the video uses bt709. Without converting, the cover's colors don't match the clip's
     const shot = ffmpeg('ffmpeg', ['-v', 'error', '-y', '-ss', String(at), '-i', path.resolve(file), '-frames:v', '1', '-vf', "scale='min(720,iw)':-2:out_color_matrix=bt601:out_range=pc,format=yuvj420p", '-q:v', '3', path.join(site, picture)], { encoding: 'utf8' });
     if (shot.status !== 0) throw new Error(`Couldn't make the cover picture of ${file}\n${shot.stderr}`);
     return {

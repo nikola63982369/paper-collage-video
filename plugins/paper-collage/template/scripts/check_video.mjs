@@ -1,4 +1,4 @@
-// Checks that a video file really plays on phones, and that a clip from this project has no frame that wasn't fully painted (npm run render runs this every time)
+// Checks that a video file really plays on phones, and that every frame of a clip from this project was fully painted (npm run render runs this every time)
 //   node scripts/check_video.mjs                         checks every file in out/
 //   node scripts/check_video.mjs clip.mp4                checks any file, from this project or from elsewhere
 //   node scripts/check_video.mjs --fix clip.mp4          if it fails, makes a new file named clip_phone.mp4 (the old one isn't touched)
@@ -8,8 +8,8 @@ import { ffmpeg } from './ffmpeg.mjs';
 import { ROOT, isMain } from './root.mjs';
 
 export const LIMITS = {
-  steadyMbps: 8.4, // YouTube recommends 8 Mbps of picture for 1080p at 24–30 fps, and sound adds a little
-  burstMbit: 12, // the buffer in remotion.config.ts: all that the encoder can go over the cap in the whole clip
+  steadyMbps: 8.4, // YouTube recommends 8 Mbps of video for 1080p at 24–30 fps, and sound adds a little
+  burstMbit: 12, // the buffer in remotion.config.ts: the most the encoder can go over the cap in the whole clip
   peakMbps: 20, // the Android standard requires phones to decode 1080p at up to 20 Mbps
   keyframeGapSec: 2, // Apple recommends a keyframe every 2 seconds
 };
@@ -115,9 +115,9 @@ export const playbackProblems = (v) => {
   if (!v.hasAudio) found.push('There is no sound track');
   if (!v.moovFirst) found.push('The index is at the end of the file, so the whole file has to download before it starts to play');
   const average = averageLimit(v.durationSec);
-  if (v.averageMbps > average) found.push(`The average is ${show(v.averageMbps)} Mbps, over ${show(average)} Mbps, so it will stall on a mobile connection`);
+  if (v.averageMbps > average) found.push(`The average is ${show(v.averageMbps)} Mbps, over the limit of ${show(average)} Mbps, so it will stall on a mobile connection`);
   if (v.peakMbps > LIMITS.peakMbps) found.push(`The heaviest second is ${show(v.peakMbps)} Mbps, over the ${LIMITS.peakMbps} Mbps that phones are sure to handle`);
-  if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`Keyframes are ${show(v.keyframeGapSec)} seconds apart, over ${LIMITS.keyframeGapSec} seconds, so seeking will be slow`);
+  if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`Keyframes are ${show(v.keyframeGapSec)} seconds apart, over the limit of ${LIMITS.keyframeGapSec} seconds, so seeking will be slow`);
   if (v.halfPainted.length) found.push(`${v.halfPainted.length === 1 ? `Frame ${v.halfPainted[0]} wasn't` : `Frames ${v.halfPainted.join(', ')} weren't`} fully painted, and the bare background shows for a moment. Render again (if you used --browser-executable, leave it out)`);
   return found;
 };
@@ -132,7 +132,7 @@ const repair = (file) => {
   const target = path.join(dir, `${name}_phone.mp4`);
   if (existsSync(target)) throw new Error(`${target} already exists. Move or delete it, then run this again`);
   const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:v:0', '-map', '0:a:0?',
-    // Shrink to 1080p at most, whether the clip is upright or sideways. Both sides have to be even numbers
+    // Shrink to 1080p at most, whether the clip is vertical or horizontal. Both sides have to be even numbers
     '-vf', "scale='trunc(iw*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2':'trunc(ih*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2',format=yuv420p",
     '-c:v', 'libx264', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-force_key_frames', 'expr:gte(t,n_forced*2)',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', target], { encoding: 'utf8' });
@@ -170,7 +170,7 @@ if (isMain(import.meta.url)) {
       const problems = playbackProblems(ours ? v : { ...v, hasAudio: true });
       console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${path.relative(process.cwd(), file)}  ${show(v.sizeMB)} MB  average ${show(v.averageMbps)} Mbps  peak ${show(v.peakMbps)} Mbps${ours || v.hasAudio ? '' : '  (this clip has no sound)'}`);
       for (const problem of problems) console.log(`        - ${problem}`);
-      if (ours && grounds.length < 2) console.log('        Note: src/config/theme.ts has no colors named charcoal and desk, so the check for frames that weren\'t fully painted is incomplete');
+      if (ours && grounds.length < 2) console.log('        Note: src/config/theme.ts is missing the color charcoal or desk, so the check for frames that weren\'t fully painted is incomplete');
       if (v.hdr) console.log('        Note: this clip is HDR, and its colors can look wrong on some devices. To get the same colors everywhere, export the original as SDR');
       return { good: problems.length === 0, fixable: !v.incomplete };
     };

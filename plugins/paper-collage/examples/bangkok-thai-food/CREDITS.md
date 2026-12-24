@@ -9,7 +9,7 @@ CC0 and PDM pictures (public domain) don't require a credit.
 
 ### Short version, for a TikTok or Reels caption
 
-The short version has no link to each picture. Put the full version somewhere people can open it too, such as a pinned comment or a web page linked from your profile.
+The short version has no links to the pictures, so also put the full version somewhere people can open it, such as a pinned comment or a web page linked from your profile.
 
 ```text
 Some source pictures from Flickr (background removed, recolored, paper edge added)

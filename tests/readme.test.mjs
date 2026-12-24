@@ -42,7 +42,7 @@ test('every link and picture on the page resolves', () => {
 });
 
 // GitHub's phone apps are reported not to resolve short addresses inside <picture>, and once a source
-// has matched the browser does not fall back to the <img>. So both pictures carry the full address.
+// has matched, the browser does not fall back to the <img>. So both pictures carry the full address.
 test('the banner and its still for people who turn motion off have full addresses and exist', () => {
   const { repository } = JSON.parse(read(`${PLUGIN}.claude-plugin/plugin.json`));
   const raw = `${repository}/raw/main/`;

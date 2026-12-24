@@ -265,7 +265,7 @@ CC0 and PDM pictures (public domain) don't require a credit.
 
 ### Short version, for a TikTok or Reels caption
 
-The short version has no link to each picture. Put the full version somewhere people can open it too, such as a pinned comment or a web page linked from your profile.
+The short version has no links to the pictures, so also put the full version somewhere people can open it, such as a pinned comment or a web page linked from your profile.
 
 \`\`\`text
 ${shortCredit}
@@ -312,7 +312,7 @@ ${AUDIO.voiceSrc ? `- Voiceover: a file added by the maker of the clip (\`${AUDI
   return { 'storyboard.json': json(storyboard), 'assets_manifest.json': json(manifest), 'CREDITS.md': credits };
 };
 
-/** Exported files that no longer match the code. CRLF line ends that git makes on Windows don't count */
+/** Exported files that no longer match the code. CRLF line endings that git makes on Windows don't count */
 export const staleFiles = (files, root = ROOT) =>
   Object.entries(files).flatMap(([name, content]) => {
     const file = path.join(root, name);

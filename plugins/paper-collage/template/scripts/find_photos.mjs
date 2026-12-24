@@ -73,9 +73,9 @@ export const get = async (url) => {
     const wait = Number(answer.headers.get('retry-after')) || 0;
     if (turn === 3 || wait > 60) {
       const when = wait > 5400 ? `${Math.ceil(wait / 3600)} hours` : wait > 60 ? `${Math.ceil(wait / 60)} minutes` : '1 minute';
-      throw new Error(`${site} limits how often you can ask. Try again in about ${when}. Until then, you can search and download on its website${/wikimedia/.test(site) && !process.env.PHOTOS_CONTACT ? ' (set the variable PHOTOS_CONTACT to your email address or your own link, and this site lets you search more often)' : ''}`);
+      throw new Error(`${site} limits how often you can ask. Try again in about ${when}. Until then, you can search and download on its website${/wikimedia/.test(site) && !process.env.PHOTOS_CONTACT ? ' (set the environment variable PHOTOS_CONTACT to your email address or your own link, and this site lets you search more often)' : ''}`);
     }
-    if (wait > 3) console.error(`${site} asks for a wait of ${wait} seconds`);
+    if (wait > 3) console.error(`${site} asks us to wait ${wait} seconds`);
     await new Promise((next) => setTimeout(next, (wait + 0.5) * 1000));
   }
 };

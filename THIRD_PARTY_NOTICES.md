@@ -21,7 +21,7 @@ Restaurant and dish names appear in the example only to refer to the real restau
 | [Remotion](https://www.remotion.dev) | [Remotion License](https://www.remotion.dev/docs/license): free for individuals, nonprofits and companies of up to 3 people. Larger companies need to buy a company license |
 | Node.js, React, esbuild | MIT |
 | TypeScript | Apache License 2.0 |
-| FFmpeg | The copy that comes with Remotion is GPL 2 or later. A copy you install yourself depends on who built it, and is usually LGPL 2.1 or GPL 2 or later |
+| FFmpeg | The copy that comes with Remotion is GPL 2 or later. The license of a copy you install yourself depends on who built it, and is usually LGPL 2.1 or GPL 2 or later |
 | Chrome Headless Shell (downloaded at the first render) | Chromium's BSD-style license, plus the licenses of its components |
 | Python (only for preparing new pictures or sounds) | PSF License |
 | NumPy / Pillow / OpenCV | BSD 3-Clause / MIT-CMU / Apache License 2.0 |

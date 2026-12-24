@@ -4,18 +4,18 @@ Problems with Thai text in a video are usually silent. There's no error, but a v
 
 ## What the template already takes care of
 
-- The fonts have Thai, English and digits: Noto Sans Thai (condensed, weight 900) for the big words and Trirong italic for the small labels. The files are part of the project, so rendering needs no internet connection.
+- The fonts have Thai, English and digits: Noto Sans Thai (condensed, weight 900) for the big words and Trirong italic for the top label. The files are part of the project, so rendering needs no internet connection.
 - Big words that move letter by letter are split into letter groups. Vowels above and below the line and tone marks always stay with their consonant.
 - When the first line has a tone mark stacked on an upper vowel (as in เรื่อง, กี่ and น้ำ), the layout leaves more room between the word and the label above it.
 
 ## Choosing the big word
 
 - Use 1–2 words, with no more than 8–9 characters per line. The shorter the word, the larger the letters. `คลิปกระดาษ` is close to the limit.
-- Split anything longer into two lines with `\n`, between words and never inside one, and make room by using a lower subject.
+- Split anything longer into two lines with `\n`, between words and never inside one, and make room with a subject that isn't as tall.
 - Choose a word that means something by itself. Someone who reads only the big word should be able to guess what the clip is about.
 - Type `แ` as one character, not `เ` twice, and type sara am as the single character `ำ`, not `ํ` and `า`. They look the same, but the big word moves letter by letter, so a vowel typed in two parts comes apart. `npm test` catches this.
 
-## Small labels and the bottom label
+## Labels
 
 - Write the way people talk, short enough for one line. The bottom label holds about 20 characters.
 - Put a space between phrases, not between all the words, and one space after ๆ.

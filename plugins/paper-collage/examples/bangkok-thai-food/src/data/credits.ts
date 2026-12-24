@@ -1,6 +1,6 @@
 import type { Credit } from '../types';
 
-/** Credits of the source pictures (title, photographer, license, web page). CREDITS.md is made from this file */
+/** Credits for the source pictures (title, photographer, license, web page). CREDITS.md is made from this file */
 export const CREDITS: Record<string, Credit> = {
   pad_b: { title: 'A closer look at the dish of Pad Thai', author: 'shankar s.', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/shankaronline/31628272387/' },
   beef_b: { title: 'Bangkok street food - Wattana Panich', author: 'Streets of Food', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/150596023@N08/51363027513/', website: 'www.streetsoffood.com' },
