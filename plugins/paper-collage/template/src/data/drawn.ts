@@ -38,7 +38,7 @@ export const DRAWN = {
   steam_b: { kind: 'prop', prompt: 'Short thin curl of cream paper steam' },
 
   // ---------------------------------------------------------------- Blank paper to put text on
-  badge: { kind: 'prop', room: [48, 46, 50, 46], prompt: 'Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle' },
+  badge: { kind: 'prop', room: [48, 48, 50, 46], prompt: 'Round golden-yellow paper seal with a scalloped edge and one thin dark ring, blank in the middle' },
   tag: { kind: 'prop', room: [56, 46, 78, 64], prompt: 'Blank aged cream paper price tag with a brass eyelet on the left' },
   note: { kind: 'prop', room: [48, 53, 80, 70], prompt: 'Blank pale yellow lined note paper held by a strip of masking tape' },
   bubble: { kind: 'prop', room: [48, 37, 74, 56], prompt: 'Blank white paper speech bubble with its tail at the lower left' },

@@ -5,7 +5,8 @@ Usage:
   python scripts/draw_pieces.py balloon sun     draws only the pieces you name
   python scripts/draw_pieces.py --list          lists every piece
 
-For another color or a new piece, edit or add a function marked @piece, then run it by name. A new piece also has to be added to src/data/drawn.ts
+For another color or a new piece, edit or add a function marked @piece, then run it by name. A new piece also has to be added to src/data/drawn.ts,
+which says where text fits on each piece too (room)
 """
 from __future__ import annotations
 
@@ -555,7 +556,7 @@ def badge() -> None:
 
 @piece
 def tag() -> None:
-    """A blank price tag. Put the text at x 58% y 49.5%"""
+    """A blank price tag"""
     w, h = 720, 250
     s = Sheet(w, h, 221)
     s.put(s.shape().poly((78, 16), (w - 16, 16), (w - 16, h - 16), (78, h - 16), (16, h - 72), (16, 72)), "#F0E2C2", lift=0, shade=0.07, grain=0.06)
@@ -597,7 +598,7 @@ def newsprint() -> None:
 
 @piece
 def bubble() -> None:
-    """An empty speech bubble. Put the text at x 50% y 42%"""
+    """An empty speech bubble"""
     s = Sheet(760, 520, 251)
     s.put(s.shape().box(20, 20, 720, 360, 120).poly((170, 360), (330, 360), (190, 496)), CREAM, lift=0, shade=0.05)
     s.save(border=10, close=6)
@@ -812,7 +813,7 @@ def scissors() -> None:
 
 @piece
 def clapper() -> None:
-    """A clapperboard. Text fits on the blank board at x 50% y 66%"""
+    """A clapperboard with a blank board for text"""
     s = Sheet(960, 860, 351)
 
     def striped(top: float) -> np.ndarray:
@@ -838,7 +839,7 @@ def clapper() -> None:
 
 @piece
 def phone() -> None:
-    """A phone with a blank screen. Put the text at x 50% y 50%"""
+    """A phone with a blank screen"""
     s = Sheet(520, 940, 361)
     s.put(s.shape().box(20, 20, 480, 900, 66), INK, lift=0)
     s.put(s.shape().box(42, 46, 436, 848, 46), "#F6E2B6", lift=0, shade=0.08)
@@ -1011,7 +1012,7 @@ def water() -> None:
 
 @piece
 def scale() -> None:
-    """A digital scale with a cup of ground coffee. Text fits on the blank display at x 49% y 80%"""
+    """A digital scale with a cup of ground coffee, and a blank display for text"""
     s = Sheet(980, 720, 541)
     rng = np.random.default_rng(7)
     s.put(s.shape().blob((220, 262), (328, 144), (490, 66), (652, 144), (760, 262), (490, 270)), GROUNDS, lift=3, dots=0.6, grain=0.12)
@@ -1068,7 +1069,7 @@ def bean() -> None:
 # ---------------------------------------------------------------- Shops, time and places
 @piece
 def shop() -> None:
-    """A shopfront with an awning. The name fits on the blank sign at x 49% y 10%"""
+    """A shopfront with an awning, and a blank sign for the name"""
     s = Sheet(1000, 1040, 571)
     s.put(s.shape().box(90, 250, 820, 720, 10), "#EBD9B4", lift=0, dots=0.5)
     s.put(s.shape().box(130, 40, 740, 170, 26), NAVY, lift=5, dots=0.4)
@@ -1139,7 +1140,7 @@ def clock() -> None:
 
 @piece
 def calendar() -> None:
-    """A blank tear-off calendar. The day fits at x 48% y 62%"""
+    """A blank tear-off calendar"""
     s = Sheet(720, 760, 451)
     s.put(s.shape().box(50, 90, 620, 630, 18), "#D9CDB2", lift=0)
     s.put(s.shape().box(40, 76, 620, 620, 18), CREAM, lift=5, shade=0.05)

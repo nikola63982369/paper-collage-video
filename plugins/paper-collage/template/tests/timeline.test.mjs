@@ -38,7 +38,9 @@ const leaves = ({ scene, durationInFrames }) => {
 const seen = (it, delay) => Math.max(0, it.scene.isFlashBeat ? delay : firstSeen(delay, it.from));
 const lands = (it, delay, entry = 'STAMP') => seen(it, delay) + (CONTACT[entry] ?? 0);
 /** Number of letters the eye sees (vowels above and below the line and tone marks count together with their consonant) */
-const letters = (text) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text.replace(/\s/g, ''))].length;
+const letters = (text) => characters(text.replace(/\s/g, ''));
+/** The same with the spaces */
+const characters = (text) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].length;
 const LETTERS_PER_SEC = 14;
 const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
 
@@ -146,27 +148,155 @@ test('the check for "Illustration" labels takes Thai and English ones, and says 
   assert.match(unlabelled({ ...s, isFlashBeat: true, stickers: [{ text: 'ภาพประกอบ' }] }, pieces), /flash scene.*Replace assets\/latte/);
 });
 
-test('every piece of text stays long enough to be read (14 letters per second, and at least 1.3 seconds)', () => {
-  for (const it of items) {
-    const { scene: s } = it;
-    const check = (text, from, least = 1.3) => {
-      const sec = (leaves(it) - from) / FPS;
-      const need = Math.max(least, letters(text) / LETTERS_PER_SEC);
-      assert.ok(sec >= need, `${s.id} "${text}" is on screen for ${sec.toFixed(2)} s and needs at least ${need.toFixed(2)} s`);
-    };
-    if (s.heroWord && !s.isFlashBeat) check(s.heroWord, seen(it, s.heroWordDelay ?? HERO_DELAY) + 8, 1.6);
-    if (s.subtitleBottom) check(s.subtitleBottom, lands(it, s.subtitleBottomDelay ?? LABEL_DELAY), 1.6);
-    const written = [...(s.props ?? []).map((p) => [p.texts, p.delayFrames ?? 6, p.entry ?? 'SNAP_POP']), [s.fgTexts, s.fgDelay ?? 0, s.fgEntry]];
-    // Text on paper pieces. Number badges and very short words are decoration and don't count
-    for (const [texts, delay, entry] of written) for (const t of texts ?? []) if (letters(t.text) >= 5) check(t.text, lands(it, delay, entry));
-    for (const x of s.stickers ?? []) check(x.text, lands(it, x.delayFrames ?? STICKER_DELAY));
-    // Newspaper page: while the page is still and sharp, there has to be time to read the headline, or everything about one of the shops
-    if (s.newspaper) {
-      const still = seen(it, s.newspaper.delayFrames ?? 0) + 4;
-      check(s.newspaper.headline, still);
-      for (const c of s.newspaper.columns) check([c.heading, c.meta, c.body ?? ''].join(' '), still);
-    }
+/** Text that is gone before anyone can read it */
+const hurried = (it) => {
+  const { scene: s } = it;
+  const found = [];
+  const check = (text, from, least = 1.3) => {
+    const sec = (leaves(it) - from) / FPS;
+    const need = Math.max(least, letters(text) / LETTERS_PER_SEC);
+    if (sec < need) found.push(`${s.id} "${text}" is on screen for ${sec.toFixed(2)} s and needs at least ${need.toFixed(2)} s`);
+  };
+  if (s.heroWord && !s.isFlashBeat) check(s.heroWord, seen(it, s.heroWordDelay ?? HERO_DELAY) + 8, 1.6);
+  if (s.subtitleTop && !s.isFlashBeat) check(s.subtitleTop, lands(it, (s.heroWordDelay ?? HERO_DELAY) + 3));
+  if (s.subtitleBottom) check(s.subtitleBottom, lands(it, s.subtitleBottomDelay ?? LABEL_DELAY), 1.6);
+  const written = [...(s.props ?? []).map((p) => [p.texts, p.delayFrames ?? 6, p.entry ?? 'SNAP_POP']), [s.fgTexts, s.fgDelay ?? 0, s.fgEntry]];
+  // Text on paper pieces. Number badges and very short words are decoration and don't count
+  for (const [texts, delay, entry] of written) for (const t of texts ?? []) if (letters(t.text) >= 5) check(t.text, lands(it, delay, entry));
+  for (const x of s.stickers ?? []) check(x.text, lands(it, x.delayFrames ?? STICKER_DELAY));
+  // Newspaper page: while the page is still and sharp, there has to be time to read any one part of it: a small line, the headline, or everything in one column
+  if (s.newspaper) {
+    const { kicker, headline, photoCaption, columns } = s.newspaper;
+    const parts = [kicker, headline, photoCaption, ...columns.map((c) => [c.heading, c.meta, c.body].filter(Boolean).join(' '))];
+    for (const text of parts) if (text) check(text, seen(it, s.newspaper.delayFrames ?? 0) + 4);
   }
+  return found;
+};
+
+test('every piece of text stays long enough to be read (14 letters per second, and at least 1.3 seconds)', () => {
+  assert.deepEqual(items.flatMap(hurried), []);
+});
+
+test('the check for reading time covers every part of the newspaper page, the small lines too', () => {
+  const page = { kicker: 'All about eggs', headline: 'Three eggs', photoCaption: 'Eggs in a pot', columns: [{ heading: 'Soft', meta: '6 minutes' }] };
+  const check = (more) => hurried({ from: 0, durationInFrames: 60, scene: { id: 'x', transitionOut: 'SMASH_CUT', newspaper: { ...page, ...more } } });
+  assert.deepEqual(check(), []);
+  const long = 'For eggs straight from the fridge, on a low heat';
+  for (const part of [{ kicker: long }, { headline: long }, { photoCaption: long }, { columns: [...page.columns, { heading: 'Hard', meta: long }] }]) {
+    const [problem, ...more] = check(part);
+    assert.match(problem, /x ".*on a low heat" is on screen for 2\.\d+ s and needs at least [23]\.\d+ s/, JSON.stringify(part));
+    assert.deepEqual(more, []);
+  }
+  assert.deepEqual(check({ photoCaption: undefined }), []);
+});
+
+test('the check for reading time covers the top label as well', () => {
+  const check = (subtitleTop, more) => hurried({ from: 57, durationInFrames: 45, scene: { id: 'x', transitionOut: 'SMASH_CUT', subtitleTop, ...more } });
+  assert.match(check('What nobody tells you today').join(), /x "What nobody tells you today" is on screen for 1\.\d+ s and needs at least 1\.\d+ s/);
+  assert.deepEqual(check('Step one'), []);
+  assert.match(check('Step one', { heroWordDelay: 12 }).join(), /at least 1\.30 s/, 'the label comes in right after the big word');
+  assert.deepEqual(check('What nobody tells you today', { isFlashBeat: true }), [], 'nobody is meant to read a label in a flash scene');
+});
+
+/** A cut into or out of a flash scene */
+const flashCut = (s, next) => s.transitionOut === 'SMASH_CUT' && Boolean(s.isFlashBeat || next.isFlashBeat);
+/** Transitions that come right after the same one. Only the cuts around a flash scene may do that */
+const repeated = (scenes) => scenes.slice(1, -1).filter((s, i) => s.transitionOut === scenes[i].transitionOut && !(flashCut(scenes[i], s) && flashCut(s, scenes[i + 2]))).map((s) => `${s.id}: ${s.transitionOut} comes right after another ${s.transitionOut}. Give one of the two scenes a different transitionOut`);
+
+test('no transition comes twice in a row', () => {
+  assert.deepEqual(repeated(SCENES), []);
+});
+
+test('the check for repeated transitions leaves the cuts around a flash scene alone, and the last scene, which has no transition', () => {
+  const check = (...kinds) => repeated(kinds.map((kind, i) => ({ id: `s${i}`, transitionOut: kind.replace('flash ', ''), isFlashBeat: kind.startsWith('flash') })));
+  assert.deepEqual(check('WHIP_PAN_LEFT', 'SMASH_CUT', 'flash SMASH_CUT', 'ZOOM_PUSH', 'WHIP_PAN_LEFT', 'WHIP_PAN_UP', 'WHIP_PAN_UP'), []);
+  assert.deepEqual(check('SMASH_CUT', 'flash SMASH_CUT', 'SMASH_CUT', 'flash SMASH_CUT', 'ZOOM_PUSH', 'WHIP_PAN_UP'), [], 'a normal scene between two flash scenes has a cut on both sides too');
+  assert.match(check('SMASH_CUT', 'flash SMASH_CUT', 'SMASH_CUT', 'ZOOM_PUSH', 'WHIP_PAN_UP').join(), /^s2: SMASH_CUT/, 'the second cut leads to a normal scene');
+  assert.match(check('SMASH_CUT', 'SMASH_CUT', 'ZOOM_PUSH', 'SMASH_CUT').join(), /^s1: SMASH_CUT comes right after another SMASH_CUT\. [^,]*$/, 'no flash scene between the two cuts');
+  assert.match(check('ZOOM_PUSH', 'flash ZOOM_PUSH', 'SMASH_CUT').join(), /^s1: ZOOM_PUSH/, 'only cuts belong on both sides of a flash scene');
+  assert.match(check('ZOOM_PUSH', 'WHIP_PAN_UP', 'WHIP_PAN_UP', 'SMASH_CUT').join(), /^s2: WHIP_PAN_UP comes right after another WHIP_PAN_UP\. [^,]*$/);
+  for (const n of [0, 1, 2]) assert.deepEqual(check(...Array(n).fill('ZOOM_PUSH')), []);
+});
+
+/** Ground, sky and plants, which nobody looks at for their own sake. A Polaroid and a piece with text on it are more than that */
+const isScenery = (p) => !p.frame && !p.texts && (p.entry === 'NONE' || p.layer === 'back');
+
+/** Frames at the start of a scene that show only the background. No transition hides them in the opening scene and after a hard cut */
+const emptyStart = (it, pieces = PIECES) => {
+  const { scene: s, prevTransition } = it;
+  if (prevTransition && prevTransition !== 'SMASH_CUT') return 0;
+  if (!s.fgSrc && !s.newspaper && pieces[stem(s.bgSrc)]?.from && !(stem(s.bgSrc) in DRAWN)) return 0; // a photo of the user's own fills the screen
+  const starts = [];
+  if (s.fgSrc) starts.push((s.fgEntry ?? 'NONE') === 'NONE' ? 0 : seen(it, s.fgDelay ?? 0));
+  else for (const p of s.props ?? []) if (!isScenery(p)) starts.push(p.entry === 'NONE' ? 0 : seen(it, p.delayFrames ?? 6));
+  if (s.heroWord) starts.push(seen(it, (s.heroWordDelay ?? HERO_DELAY) + (s.isFlashBeat ? 1 : FPS / THEME.timing.posterizeFps))); // its first letter shows one step later
+  if (s.newspaper) starts.push(seen(it, s.newspaper.delayFrames ?? 0));
+  return starts.length ? Math.min(...starts) : 0;
+};
+
+/** The values that let a scene start right away. The first frame of the clip is its cover, so there the word has to be whole already and the rest has to have landed */
+const startNow = ({ scene: { newspaper, fgSrc, heroWord, props = [] }, prevTransition }) => {
+  const soon = prevTransition ? -2 : -6;
+  if (newspaper) return `delayFrames: ${soon} in newspaper`;
+  const first = props.filter((p) => !isScenery(p)).sort((a, b) => (a.delayFrames ?? 6) - (b.delayFrames ?? 6))[0];
+  return [fgSrc && `fgDelay: ${soon}`, heroWord && `heroWordDelay: ${prevTransition ? -2 : -14}`].filter(Boolean).join(', ') || `delayFrames: ${soon} in the piece "${first.id}"`;
+};
+
+test('a scene that no transition leads into has something to look at from the start', () => {
+  for (const it of items) {
+    const empty = emptyStart(it);
+    assert.ok(empty <= 2, `${it.scene.id} shows only its background for ${empty} frames, and no transition hides that. Set ${startNow(it)}`);
+  }
+});
+
+test('the check for an empty start counts from the first frame, whether the scene starts on an even or an odd one', () => {
+  const pieces = { bg_day: DRAWN.bg_day, bg_mint: { kind: 'bg', prompt: '' }, bg_shop: { kind: 'bg', prompt: '', from: ['shop'] } };
+  const at = (from, scene, prevTransition = 'SMASH_CUT') => emptyStart({ from, prevTransition, scene: { bgSrc: 'assets/bg_day.webp', ...scene } }, pieces);
+  const cup = { fgSrc: 'assets/cup.webp', fgEntry: 'SNAP_POP', heroWord: 'Cup' };
+  assert.equal(at(195, { ...cup, fgDelay: 5 }), 5);
+  assert.equal(at(196, { ...cup, fgDelay: 5 }), 6);
+  assert.equal(at(196, { ...cup, fgDelay: 5 }, 'WHIP_PAN_LEFT'), 0, 'the pan hides it');
+  assert.equal(at(0, { ...cup, fgDelay: 5 }, null), 6, 'nothing hides the start of the clip');
+  for (const from of [195, 196]) {
+    assert.equal(at(from, { ...cup, fgDelay: -2 }), 0);
+    assert.ok(at(from, { ...cup, fgDelay: 9, heroWordDelay: -2 }) <= 1, 'the word is enough');
+    assert.equal(at(from, { ...cup, fgEntry: 'NONE' }), 0);
+    assert.equal(at(from, { newspaper: { delayFrames: -2 } }), 0);
+    assert.equal(at(from, {}), 0, 'nothing comes in');
+    // Without a subject, a piece that comes in counts as one. The ground and the clouds don't, because they are there from the start
+    const word = { heroWord: 'Compare' };
+    assert.equal(at(from, { ...word, props: [{ id: 'photo', delayFrames: -2 }] }), 0);
+    assert.ok(at(from, { ...word, props: [{ id: 'ground', entry: 'NONE' }, { id: 'hill', layer: 'back', delayFrames: -2 }] }) >= 5);
+    assert.ok(at(from, { ...cup, fgDelay: 5, props: [{ id: 'lights', delayFrames: -2 }] }) >= 5, 'lights over an empty scene are not enough');
+    // A photo of the user's own that fills the screen, a Polaroid and a price tag are something to look at from the start. A plain sheet of paper isn't
+    assert.equal(at(from, { ...word, bgSrc: 'assets/bg_shop.webp' }), 0);
+    assert.ok(at(from, { ...cup, fgDelay: 5, bgSrc: 'assets/bg_shop.webp' }) >= 5, 'a sky can be a photo too, so a late subject still counts');
+    assert.ok(at(from, { newspaper: { delayFrames: 5 }, bgSrc: 'assets/bg_shop.webp' }) >= 5, 'the same goes for a late newspaper page');
+    assert.ok(at(from, { ...word, bgSrc: 'assets/bg_mint.webp' }) >= 5);
+    for (const more of [{ frame: 'print' }, { texts: [{ text: '45 baht' }] }]) assert.equal(at(from, { ...word, props: [{ id: 'x', entry: 'NONE', ...more }] }), 0, JSON.stringify(more));
+  }
+  // The first letter of the big word can be seen one step of the picture after its delay (counted in rendered frames)
+  for (const [from, delay, frames] of [[60, -2, 0], [60, -1, 2], [60, 0, 2], [60, 2, 4], [75, -2, 1], [75, 0, 3], [75, 2, 5]]) assert.equal(at(from, { heroWord: 'Go', heroWordDelay: delay }), frames, `${from} ${delay}`);
+});
+
+test('the values suggested for an empty start fill it, and leave the opening scene with a cover', () => {
+  const subject = { fgSrc: 'assets/cup.webp', fgEntry: 'SNAP_POP', fgDelay: 5 };
+  const prints = { props: [{ id: 'ground', entry: 'NONE' }, { id: 'p2', frame: 'print', delayFrames: 12 }, { id: 'p1', frame: 'print', delayFrames: 9 }] };
+  for (const [scene, afterCut, opening] of [
+    [{ ...subject, heroWord: 'Cup' }, 'fgDelay: -2, heroWordDelay: -2', 'fgDelay: -6, heroWordDelay: -14'],
+    [subject, 'fgDelay: -2', 'fgDelay: -6'],
+    [{ heroWord: 'Cup' }, 'heroWordDelay: -2', 'heroWordDelay: -14'],
+    [prints, 'delayFrames: -2 in the piece "p1"', 'delayFrames: -6 in the piece "p1"'],
+    [{ newspaper: { delayFrames: 5 } }, 'delayFrames: -2 in newspaper', 'delayFrames: -6 in newspaper'],
+  ])
+    for (const [prevTransition, from, advice] of [['SMASH_CUT', 195, afterCut], ['SMASH_CUT', 196, afterCut], [null, 0, opening]]) {
+      const it = { from, prevTransition, scene: { bgSrc: 'assets/bg_day.webp', ...scene } };
+      assert.ok(emptyStart(it) > 2, advice);
+      assert.equal(startNow(it), advice);
+      const values = Object.fromEntries([...advice.matchAll(/(\w+): (-\d+)/g)].map(([, name, value]) => [name, Number(value)]));
+      const followed = advice.endsWith('newspaper') ? { newspaper: values } : advice.includes('piece') ? { props: scene.props.map((p) => (p.id === 'p1' ? { ...p, ...values } : p)) } : values;
+      assert.ok(emptyStart({ ...it, scene: { ...it.scene, ...followed } }) <= 2, advice);
+    }
 });
 
 test('the big word stays whole on the screen and clear of the app\'s buttons during the entire camera move', () => {
@@ -244,6 +374,60 @@ test('the check for text under the app\'s buttons works on every side, for label
   assert.match(covered({ ...s, subtitleBottom: 'ราคาเดียว', subtitleBottomPx: 40 }).join(), /caption/);
   assert.match(covered({ ...s, subtitleTop: 'ขั้นที่ 1', heroWordYPercent: 6 }).join(), /at the top/);
   assert.match(covered({ ...s, fgSrc: 'assets/scale.webp', fgScale: 0.8, fgBottomPercent: 0, fgTexts: [{ text: '15 g', xPercent: 50, yPercent: 80 }] }, () => 0.5).join(), /caption/);
+});
+
+/** How far the paper reaches from the middle of its picture, as a part of the width. The library's blank papers nearly fill theirs, other cut-outs can have wide empty edges */
+const reachOf = (src) => (PIECES[stem(src)]?.room ? 0.42 : 0.32);
+
+/** Top labels that start or end under a piece with text of its own, such as a number badge, at one of the two ends of the camera move */
+const hiddenLabel = (s, ratio = ratioOf, reach = reachOf) => {
+  if (!s.subtitleTop) return [];
+  const { left, right } = THEME.safe;
+  const size = topSizeOf(s);
+  const wide = emOf(s.subtitleTop, 'serifItalic') * size;
+  const [x, y] = [(1080 + left - right) / 2, (s.heroWordYPercent ?? 26) * 10.8 + size * 0.9];
+  const { scaleFrom, scaleTo, panXFrom = 0, panXTo = 0, panYFrom = 0, panYTo = 0 } = s.camera;
+  return (s.props ?? []).filter((p) => p.texts && p.layer !== 'back').flatMap((p) => {
+    const depth = p.depth ?? PROP_DEPTH[p.layer ?? 'front'];
+    const w = p.widthPercent * 10.8 * reach(p.src);
+    const h = w * ratio(p.src);
+    const rooms = [[scaleFrom, panXFrom, panYFrom], [scaleTo, panXTo, panYTo]].map(([scale, panX, panY]) => {
+      const on = (v, middle, pan, k) => middle + (v - middle) * (1 + (scale - 1) * k) + pan * k;
+      const [labelX, labelY] = [on(x, 540, panX, DEPTH.word), on(y, 960, panY, DEPTH.word)];
+      const [pieceX, pieceY] = [on(p.xPercent * 10.8, 540, panX, depth), on(p.yPercent * 19.2, 960, panY, depth)];
+      const down = Math.max(0, Math.abs(labelY - pieceY) - size / 2) / h;
+      return down >= 1 ? wide : 2 * (Math.abs(labelX - pieceX) - w * Math.sqrt(1 - down ** 2)); // the width that stays free around the middle of the label
+    });
+    const room = Math.min(...rooms);
+    if (room >= wide) return [];
+    const full = (wide / size) * topSizeOf({ ...s, subtitleTop: '' }); // its width in the size that a short label gets
+    const fits = Math.floor((characters(s.subtitleTop) * room) / full) - 1; // one less, because some letters are wider than others
+    return [`${s.id} the top label "${s.subtitleTop}" runs under "${p.id}". ${fits >= 4 ? `Shorten it to ${fits} characters, or move the piece` : 'Move the piece'}`];
+  });
+};
+
+test('nothing covers the start or the end of the top label', () => {
+  assert.deepEqual(SCENES.flatMap((s) => hiddenLabel(s)), []);
+});
+
+test('the check for a covered top label finds one that is too long next to a number badge, and the length it suggests fits', () => {
+  const badge = { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 16, widthPercent: 21, texts: [{ text: '1', xPercent: 48, yPercent: 48, size: 46 }] };
+  for (const camera of [{ scaleFrom: 1, scaleTo: 1.06, panXFrom: 16, panXTo: -10 }, { scaleFrom: 1.06, scaleTo: 1, panXFrom: -12, panXTo: 12 }]) {
+    const check = (subtitleTop, more) => hiddenLabel({ id: 'x', camera, heroWordYPercent: 24, subtitleTop, props: [{ ...badge, ...more }] }, () => 1, () => 0.42);
+    // Measured in the finished picture: the badge hides 33 px of the H, and the 14 characters of the second label are clear of it
+    const [problem] = check('Heavy things first');
+    assert.match(problem, /x the top label "Heavy things first" runs under "badge"\. Shorten it to 1[45] characters, or move the piece/);
+    for (const text of ['Bring a jacket', 'ขั้นที่ 1', 'ครบเวลา รีบตัก', 'Heavy things first'.slice(0, Number(problem.match(/to (\d+)/)[1]))]) assert.deepEqual(check(text), [], text);
+    // A long label is set smaller. Its letters grow again when it gets shorter, so the suggested length counts with the full size
+    for (const text of ['Everybody forgets this step', 'What nobody tells you today', 'เรื่องที่ไม่มีใครเคยบอกคุณมาก่อนเลย']) {
+      const [found] = check(text);
+      const shorter = [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].slice(0, Number(found.match(/to (\d+)/)[1])).map((x) => x.segment).join('');
+      assert.deepEqual(check(shorter), [], shorter);
+    }
+    assert.match(check('Heavy things first', { xPercent: 80 }).join(), /Shorten it/, 'the end of the label counts as much as its start');
+    assert.match(check('Heavy first', { xPercent: 45 }).join(), /runs under "badge"\. Move the piece$/, 'no length helps when the piece lies on the middle');
+    for (const more of [{ yPercent: 40 }, { layer: 'back' }, { texts: undefined }]) assert.deepEqual(check('Heavy things first', more), [], JSON.stringify(more));
+  }
 });
 
 test('all the text of the newspaper page fits on the paper and leaves room for the picture', () => {

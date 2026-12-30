@@ -36,7 +36,7 @@ A wrong price or number hurts the reputation of whoever posts the clip, so find 
 
 ## 3. Write the storyboard
 
-Read [references/storyboard.md](references/storyboard.md) first, then edit one file, `src/data/storyboard.ts`. If the text is in Thai, read [references/thai-text.md](references/thai-text.md) too.
+Read three guides first, because every scene needs all of them: [references/storyboard.md](references/storyboard.md) for timing and layout, [references/pictures.md](references/pictures.md) for the pieces and the sizes that suit them, and [references/motion-sound.md](references/motion-sound.md) for the camera, the transitions and the music. If the text is in Thai, read [references/thai-text.md](references/thai-text.md) too. Then edit one file, `src/data/storyboard.ts`.
 
 A structure that works is 6–9 scenes, 15–25 seconds in all:
 
@@ -48,7 +48,7 @@ A structure that works is 6–9 scenes, 15–25 seconds in all:
 
 ## 4. Choose the pictures
 
-Read [references/pictures.md](references/pictures.md), then choose in this order:
+Choose in this order. The details are in [references/pictures.md](references/pictures.md).
 
 1. **The user's own pictures** show the real thing and raise no rights questions. For a shop or a product, ask for them first.
 2. **Paper pieces from the library.** All 63 pieces are ready to use, and their names are in `src/data/drawn.ts`: backgrounds, everyday objects, food, coffee and shop fronts. Other topics usually need photos, or new pieces drawn with code (which takes Python).
@@ -67,16 +67,19 @@ npm run sheet
 
 `npm test` tells you which text is gone before anyone can read it, which word runs off the screen and which picture has no credit. Fix the cause and leave the test alone.
 
-Then **open `out/sheet.jpg` and really look at it**. The tests can't see whether the clip looks good, and they don't notice when the subject covers the big word. Go through it scene by scene:
+In a new clip folder, the first `npm run sheet` also downloads the browser that Remotion draws with (100–150 MB, once per folder). On a slow connection, run it in the background.
 
-- Can you read the big word at a glance, or does the subject cover too much of it?
+Then **open `out/sheet.jpg` and really look at it**. The tests can't see whether the clip looks good, and they don't notice when the subject covers the big word. Go through it picture by picture:
+
+- Does the cover, the first picture, already show the big word, the top label and the whole subject? Apps show this frame before the clip plays.
+- Can you read the big word at a glance? The subject may cover too much of it, or a dark leaf behind the letters may make them hard to read.
 - Does the subject stand out in the middle of the picture? Is anything floating in the wrong place, piled up, or cut in half by accident?
 - Is the bottom of the screen too empty? The app puts its caption over the very bottom, but the picture should still look full.
 - Are the backgrounds of neighboring scenes different enough to show that the scene changed?
 
 If the user asked for a preview, send `out/sheet.jpg` or a first render and wait for the answer.
 
-Fix what you find and make a new sheet until nothing bothers you. This usually takes 2–3 rounds. To see one frame at full size, run `npm run still -- --frame=44`. Camera, transitions and music are covered in [references/motion-sound.md](references/motion-sound.md).
+Fix what you find and make a new sheet until nothing bothers you. This usually takes 2–3 rounds. To see one frame at full size, run `npm run still -- --frame=44`.
 
 ## 6. Render
 

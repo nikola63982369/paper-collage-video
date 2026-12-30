@@ -16,7 +16,7 @@ interface TransitionWrapperProps {
   outFrames: number;
   prevTransition: TransitionType | null;
   prevTransitionFrames: number;
-  children: (sceneScale: number) => React.ReactNode;
+  children: React.ReactNode;
 }
 
 /** Slides, zooms and blurs the whole scene on its way in and out, at the full 24fps so it looks smooth. Inside a scene everything runs at 12fps */
@@ -49,7 +49,7 @@ export const TransitionWrapper: React.FC<TransitionWrapperProps> = ({
           filter: hasBlur ? `url(#${blurId})` : undefined,
         }}
       >
-        {tIn.clip ? <AbsoluteFill style={{ overflow: 'hidden' }}>{children(tIn.scale)}</AbsoluteFill> : children(tIn.scale)}
+        {tIn.clip ? <AbsoluteFill style={{ overflow: 'hidden' }}>{children}</AbsoluteFill> : children}
       </AbsoluteFill>
     </>
   );

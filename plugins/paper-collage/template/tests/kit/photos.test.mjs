@@ -80,6 +80,27 @@ test('after a download it reminds people to read what the photographer wrote, be
   assert.match(out.stdout, /cup: \{ title: 'Cup', author: 'Ann'/);
 });
 
+test('some photographers fill the field for their name with a whole paragraph: the list stays short, and a download says what belongs in the credit', (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+  const long = 'This image was produced by me, Ann Example (user:ann). I release my pictures to the public domain, and would still like to be named as the photographer.';
+  writeFileSync(path.join(dir, 'web.mjs'), `globalThis.fetch = async (url) => String(url).startsWith('https://api.openverse.org')
+    ? new Response(JSON.stringify({ results: [${JSON.stringify(long)}, 'Bob'].map((creator, i) => ({ title: 'Cup', creator, license: 'cc0', license_version: '1.0', foreign_landing_url: 'https://photos.example/' + i, url: 'https://photos.example/' + i + '.jpg', width: 1600, height: 1200 })) }))
+    : new Response('{}');`);
+  const run = (...args) => spawnSync(process.execPath, ['--import', pathToFileURL(path.join(dir, 'web.mjs')).href, path.join(dir, 'scripts', 'find_photos.mjs'), ...args], { encoding: 'utf8' });
+
+  const list = run('cup');
+  assert.equal(list.status, 0, list.stderr);
+  assert.match(list.stdout, /  Cup  by This image was produced by me, Ann Example [^\n]{0,20}…\n/);
+  assert.match(list.stdout, /  Cup  by Bob\n/);
+  // The credit line keeps the whole text, because only a person can tell which part of it is the name
+  const get = run('get', '1', 'cup');
+  assert.match(get.stdout, /author: 'This image was produced by me, [^\n]*as the photographer\.'/);
+  assert.match(get.stdout, /author is a longer text here[^\n]*only the photographer's name/);
+  assert.doesNotMatch(run('get', '2', 'cup2').stdout, /longer text/);
+});
+
 test('a picture can be chosen without typing dashes, which older versions of npm lose on Windows', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

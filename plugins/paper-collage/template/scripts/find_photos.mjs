@@ -70,6 +70,10 @@ export const creditLine = (name, { title, author, license, page }) => {
 
 export const safeName = (name) => /^[A-Za-z]\w*$/.test(name ?? '');
 
+/** Longer than any name. Some photographers write a whole paragraph where the site asks for their name */
+const LONG = 60;
+const short = (text) => (text.length > LONG ? `${[...text].slice(0, LONG).join('')}…` : text);
+
 /** Downloads from a picture site. If the site asks for a wait of up to a minute, it waits and tries again, three times at most */
 export const get = async (url) => {
   let link = url;
@@ -135,7 +139,7 @@ const search = async (words) => {
     }
   }));
   writeFileSync(path.join(FOUND, 'results.json'), JSON.stringify(found, null, 2));
-  found.forEach((p, i) => console.log(`${String(i + 1).padStart(2)}  ${p.license.padEnd(9)}  ${p.width}×${p.height}  ${p.title.slice(0, 60)}  by ${p.author}\n    ${p.page}${missing.has(i) ? '  (the preview failed to download, so open the link)' : ''}`));
+  found.forEach((p, i) => console.log(`${String(i + 1).padStart(2)}  ${p.license.padEnd(9)}  ${p.width}×${p.height}  ${short(p.title)}  by ${short(p.author)}\n    ${p.page}${missing.has(i) ? '  (the preview failed to download, so open the link)' : ''}`));
   console.log(`\nLook at the previews in ${path.relative(process.cwd(), FOUND)}/ before you choose, then run: npm run photos get <number> <piece_name>`);
 };
 
@@ -157,7 +161,7 @@ Open ${p.page} and check the license again. Read what the photographer wrote as 
 If you can use it, paste this line into src/data/credits.ts
 
   ${creditLine(name, p)}
-
+${p.author.length > LONG ? "\nThe author is a longer text here. Leave only the photographer's name in it, or the whole text ends up in your captions\n" : ''}
 Next: python scripts/remove_bg.py, then add the piece to src/data/pieces.ts as the script tells you`);
 };
 

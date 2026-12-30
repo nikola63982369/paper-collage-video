@@ -152,6 +152,30 @@ test('credits are right for every kind of license, and name no site that was not
   assert.equal(JSON.parse(plain['assets_manifest.json']).scenes[0].wipe.file, 'assets/wipe.webp');
   assert.equal(JSON.parse(plain['storyboard.json']).scenes[0].layers.wipe.file, 'assets/wipe.webp');
   await assert.rejects(buildFiles(project({}, [scene('s1', { fgSrc: 'assets/nope.webp' })])), /nope.*pieces\.ts/);
+  // With an empty list, a photo would go out without its owner's name, and no test would notice
+  const unnamed = project({}, [scene('s1', { fgSrc: 'assets/latte.webp' })]);
+  unnamed.PIECES.latte = { kind: 'fg', prompt: 'a latte', from: [] };
+  await assert.rejects(buildFiles(unnamed), /"latte".*empty "from".*src\/data\/credits\.ts.*drew/);
+});
+
+test('pieces that only the BEFORE / AFTER version shows are not listed as if they were in the clip', async () => {
+  const project = ({ frame = {}, credits = {}, pieces = {} }) => buildFiles({
+    TITLE: 'Boats', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), FACTS: [], WRAPPER_CONFIG: { mode: 'NONE', backdropSrc: 'assets/wrapper_backdrop.webp', beforeSketchSrc: 'assets/before_sketch.webp', ...frame },
+    SCENES: [{ id: 's1', voiceover: '', camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', fgSrc: 'assets/star.webp', beats: 4, transitionOut: 'SMASH_CUT' }],
+    CREDITS: credits, PIECES: { ...DRAWN, ...pieces },
+  }).then((made) => made['CREDITS.md']);
+  const md = await project({});
+  assert.match(md, /\n- Pieces drawn with code: bg_day, star, and the paper texture over the whole clip\n- Also drawn with code, but only in the version with the BEFORE \/ AFTER frame: wrapper_backdrop, before_sketch\n$/);
+  assert.doesNotMatch(await project({ frame: { backdropSrc: undefined, beforeSketchSrc: undefined } }), /AFTER/);
+  // A piece that both use is in the clip
+  assert.match(await project({ frame: { backdropSrc: 'assets/bg_day.webp' } }), /code: bg_day, star, and [^\n]*\n- [^\n]*frame: before_sketch\n$/);
+  // A photo in the frame still names its owner, because npm run render:workspace uses the same credits
+  const photo = await project({ credits: { night: { title: 'Night', author: 'Ann', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/a/1' } }, pieces: { wrapper_backdrop: { kind: 'bg', prompt: 'a night', from: ['night'] } } });
+  assert.match(photo, /\| \[Night\][^\n]*\| wrapper_backdrop \|/);
+  assert.match(photo, /frame: before_sketch\n$/);
+  // A clip made only of photos has nothing in the list but the paper texture
+  const none = await project({ frame: { backdropSrc: undefined, beforeSketchSrc: undefined }, credits: { own: { title: 'Mine', author: 'Me', license: 'OWN' } }, pieces: Object.fromEntries(['bg_day', 'star'].map((name) => [name, { kind: 'fg', prompt: 'mine', from: ['own'] }])) });
+  assert.match(none, /\n- Pieces drawn with code: the paper texture over the whole clip\n$/);
 });
 
 test('CREDITS.md is in English, and a clip with Thai text also gets a Thai caption', async () => {

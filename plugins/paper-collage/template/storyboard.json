@@ -196,7 +196,7 @@
           {
             "file": "assets/fern.webp",
             "xPercent": 88,
-            "yPercent": 38,
+            "yPercent": 52,
             "floatAmp": 0,
             "rotateDeg": 28,
             "prompt": "Green paper fern frond with paired leaflets, {{propSuffix}}"
@@ -204,7 +204,7 @@
           {
             "file": "assets/badge.webp",
             "xPercent": 14,
-            "yPercent": 15,
+            "yPercent": 16,
             "floatAmp": 0,
             "rotateDeg": -8,
             "text": "1",
@@ -337,7 +337,7 @@
           {
             "file": "assets/badge.webp",
             "xPercent": 14,
-            "yPercent": 15,
+            "yPercent": 16,
             "floatAmp": 0,
             "rotateDeg": 7,
             "text": "2",
@@ -536,7 +536,7 @@
           {
             "file": "assets/badge.webp",
             "xPercent": 14,
-            "yPercent": 15,
+            "yPercent": 16,
             "floatAmp": 0,
             "rotateDeg": -6,
             "text": "3",
@@ -576,13 +576,8 @@
       "sfx": [
         {
           "file": "sfx/paper_pop.wav",
-          "atSec": 0.208,
+          "atSec": 0,
           "volume": 0.5
-        },
-        {
-          "file": "sfx/click_tick.wav",
-          "atSec": 0.208,
-          "volume": 0.35
         },
         {
           "file": "sfx/thud_soft.wav",

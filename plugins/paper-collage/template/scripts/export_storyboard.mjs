@@ -114,7 +114,8 @@ export const buildFiles = async (project) => {
     // The credits look up only pictures in this folder, so a photo anywhere else would go out without its owner's name
     if (!src.startsWith('assets/')) throw new Error(`"${src}" isn't in public/assets/. Put the picture there and write its path as assets/${path.basename(src)}`);
     const piece = PIECES[stem(src)];
-    if (!piece) throw new Error(`"${stem(src)}" isn't in src/data/pieces.ts. Add it there with a description and its source first`);
+    if (!piece) throw new Error(`"${stem(src)}" isn't registered yet. For a piece from the library, check the spelling in src/data/drawn.ts. If you drew it with scripts/draw_pieces.py, add it to that file with a description. Add any other picture to src/data/pieces.ts with a description and its source`);
+    if (piece.from?.length === 0) throw new Error(`The picture "${stem(src)}" has an empty "from" in its entry, so nobody gets credit for it. Write the name of its source there, as listed in src/data/credits.ts, or leave out "from" if you drew the picture with code`);
     return piece;
   };
   const shortPrompt = (src) => `${pieceOf(src).prompt}, {{${TOKEN[pieceOf(src).kind]}}}`;
@@ -233,6 +234,11 @@ export const buildFiles = async (project) => {
   const pictures = usedPictures(SCENES, WRAPPER_CONFIG, wipeOf);
   const usedFiles = new Set(pictures.map(stem));
   const usedPieces = Object.entries(PIECES).filter(([name]) => usedFiles.has(name));
+  // The pictures of the BEFORE / AFTER frame are always listed, because npm run render:workspace works with the same credits
+  const inScenes = new Set(usedPictures(SCENES, {}, wipeOf).map(stem));
+  const drawn = usedPieces.filter(([, p]) => !p.from).map(([name]) => name);
+  const drawnInClip = drawn.filter((name) => inScenes.has(name));
+  const drawnForFrame = drawn.filter((name) => !inScenes.has(name));
   const usedIn = {};
   for (const [name, piece] of usedPieces) for (const k of piece.from ?? []) (usedIn[k] ??= []).push(name);
   const photos = Object.entries(CREDITS).filter(([k]) => usedIn[k]);
@@ -366,8 +372,9 @@ ${[
   AUDIO.voiceSrc && `- Voiceover: a file added by the maker of the clip (\`${AUDIO.voiceSrc}\`)`,
   effects.some((src) => KIT_SOUNDS.has(src)) && '- Sound effects: synthesized with `scripts/make_sfx.py`, so nothing in them belongs to anyone else',
   sounds && `- Other sounds (${otherEffects.map((src) => `\`${src}\``).join(', ')}): ${sounds}`,
-].filter(Boolean).join('\n')}
-- Pieces drawn with code: ${usedPieces.filter(([, p]) => !p.from).map(([name]) => name).join(', ')}, and the paper texture over the whole clip`,
+  `- Pieces drawn with code: ${drawnInClip.length ? `${drawnInClip.join(', ')}, and ` : ''}the paper texture over the whole clip`,
+  drawnForFrame.length > 0 && `- Also drawn with code, but only in the version with the BEFORE / AFTER frame: ${drawnForFrame.join(', ')}`,
+].filter(Boolean).join('\n')}`,
   ];
   const credits = `${sections.filter(Boolean).join('\n\n')}\n`;
   return { 'storyboard.json': json(storyboard), 'assets_manifest.json': json(manifest), 'CREDITS.md': credits };

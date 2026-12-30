@@ -110,7 +110,7 @@ export interface SceneConfig {
   heroWord?: string; // big word that hides behind fgSrc (1–2 words)
   heroWordColor?: string; // if left out: a color that can be read on that background (normally red, white on red or orange, yellow on a night sky)
   heroWordSize?: number; // px. If left out, the word grows to fill the safe width
-  heroWordDelay?: number; // frame at which it starts to appear (negative = visible from the first frame)
+  heroWordDelay?: number; // frame at which it starts to appear (negative = before the scene starts. With -14 the whole word is there from the first frame)
   heroWordYPercent?: number; // distance from the top, in % of the screen's width (1% = 10.8px)
   subtitleTop?: string; // small text on a paper strip above heroWord
   subtitleTopSize?: number; // px. If left out: 66, shrinking by itself when the text is long

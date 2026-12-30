@@ -5,7 +5,7 @@ import { computeTimeline } from '../utils/timeline';
 /**
  * The storyboard of the clip. Text, pictures, positions and timing are all edited here, in this one file
  *
- * Timing    beats: 4 = 4 beats of the music (2.5 seconds). A normal scene uses 3–4, a flash scene 1
+ * Timing    beats: 4 = 4 beats of the music (2.5 seconds). A normal scene uses 4, or 5–6 when there's more to read, a flash scene 1
  * Position  xPercent / yPercent is the center of the piece on the screen (0,0 = top left)
  * Layer     back = behind the big word, mid = between the word and the subject, front = in front of everything (default)
  * Pictures  the names you can use are in src/data/drawn.ts. Add your own pictures in src/data/pieces.ts
@@ -21,7 +21,7 @@ const BOARD: SceneConfig[] = [
     subtitleTop: 'ใคร ๆ ก็ทำได้',
     heroWord: 'คลิปกระดาษ',
     heroWordYPercent: 26,
-    heroWordDelay: -14, // negative = readable from the first frame, so it also works as a cover
+    heroWordDelay: -14, // starts 14 frames early, so the whole word is there from the first frame, which is also the cover
     subtitleBottom: 'ทำเองใน 3 ขั้น',
     subtitleBottomDelay: 14,
     camera: { scaleFrom: 1.0, scaleTo: 1.07, panXFrom: 14, panXTo: -14, panYFrom: 6, panYTo: -10 },
@@ -73,8 +73,8 @@ const BOARD: SceneConfig[] = [
     ],
     props: [
       { id: 'cloth', src: 'assets/cloth_blue.webp', xPercent: 50, yPercent: 84, widthPercent: 148, layer: 'mid', entry: 'NONE', jitterIntensity: 0.2 },
-      { id: 'fern', src: 'assets/fern.webp', xPercent: 88, yPercent: 38, widthPercent: 40, layer: 'back', rotateDeg: 28, entry: 'SLIDE_LEFT', delayFrames: 0 },
-      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 15, widthPercent: 21, entry: 'STAMP', delayFrames: 9, rotateDeg: -8, texts: [{ text: '1', xPercent: 49, yPercent: 48, size: 46 }] },
+      { id: 'fern', src: 'assets/fern.webp', xPercent: 88, yPercent: 52, widthPercent: 40, layer: 'back', rotateDeg: 28, entry: 'SLIDE_LEFT', delayFrames: 0 },
+      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 16, widthPercent: 21, entry: 'STAMP', delayFrames: 9, rotateDeg: -8, texts: [{ text: '1', xPercent: 48, yPercent: 48, size: 46 }] },
       { id: 'pencil', src: 'assets/pencil.webp', xPercent: 70, yPercent: 63.5, widthPercent: 64, entry: 'SLIDE_LEFT', delayFrames: 9, rotateDeg: 32, sound: true },
       { id: 'cup', src: 'assets/cup.webp', xPercent: 17, yPercent: 74, widthPercent: 46, delayFrames: 11 },
       { id: 'near', src: 'assets/flower_red.webp', xPercent: 97, yPercent: 90, widthPercent: 44, rotateDeg: -18, delayFrames: 6 },
@@ -108,7 +108,7 @@ const BOARD: SceneConfig[] = [
     props: [
       { id: 'cloud', src: 'assets/cloud_c.webp', xPercent: 88, yPercent: 14, widthPercent: 40, layer: 'back', depth: 0.5, entry: 'NONE', driftX: -30, jitterIntensity: 0.3 },
       { id: 'ground', src: 'assets/ground.webp', xPercent: 50, yPercent: 89, widthPercent: 176, layer: 'mid', entry: 'NONE', jitterIntensity: 0.2 },
-      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 15, widthPercent: 21, entry: 'STAMP', delayFrames: 7, rotateDeg: 7, texts: [{ text: '2', xPercent: 49, yPercent: 48, size: 46 }] },
+      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 16, widthPercent: 21, entry: 'STAMP', delayFrames: 7, rotateDeg: 7, texts: [{ text: '2', xPercent: 48, yPercent: 48, size: 46 }] },
       { id: 'print1', src: 'assets/newsphoto.webp', frame: 'print', xPercent: 17, yPercent: 46, widthPercent: 40, rotateDeg: -11, entry: 'SLIDE_RIGHT', delayFrames: 9, sound: true },
       { id: 'print2', src: 'assets/newsphoto.webp', frame: 'print', xPercent: 80, yPercent: 63, widthPercent: 38, rotateDeg: 9, entry: 'SLIDE_LEFT', delayFrames: 12, flipX: true, sound: true },
       { id: 'near_l', src: 'assets/leaf_big.webp', xPercent: 4, yPercent: 86, widthPercent: 42, rotateDeg: 24, delayFrames: 4 },
@@ -146,6 +146,7 @@ const BOARD: SceneConfig[] = [
     subtitleTop: 'ขั้นที่ 3',
     heroWord: 'เรนเดอร์',
     heroWordYPercent: 24,
+    heroWordDelay: -2, // comes in on a hard cut, so nothing hides the wait: the word and the subject start at once
     subtitleBottom: 'ได้ไฟล์ MP4 พร้อมโพสต์',
     subtitleBottomSize: 70,
     camera: { scaleFrom: 1.0, scaleTo: 1.06, panYFrom: 10, panYTo: -8 },
@@ -160,13 +161,13 @@ const BOARD: SceneConfig[] = [
     fgBottomPercent: 28.5,
     fgRotateDeg: -2,
     fgEntry: 'SNAP_POP',
-    fgDelay: 5,
+    fgDelay: -2,
     fgTexts: [{ text: 'ฉากแรกของคุณ', xPercent: 50, yPercent: 65, size: 8.6, color: '#FAF6EE' }],
     props: [
       { id: 'moon', src: 'assets/moon.webp', xPercent: 86, yPercent: 14, widthPercent: 30, layer: 'back', depth: 0.4, entry: 'NONE', jitterIntensity: 0.3 },
       { id: 'cloud', src: 'assets/cloud_night.webp', xPercent: 14, yPercent: 27, widthPercent: 56, layer: 'back', depth: 0.5, entry: 'NONE', driftX: 34, jitterIntensity: 0.3 },
       { id: 'lights', src: 'assets/lights.webp', xPercent: 50, yPercent: 4.6, widthPercent: 118, layer: 'mid', depth: 1.05, entry: 'DROP_DOWN', delayFrames: 0 },
-      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 15, widthPercent: 21, entry: 'STAMP', delayFrames: 9, rotateDeg: -6, texts: [{ text: '3', xPercent: 49, yPercent: 48, size: 46 }] },
+      { id: 'badge', src: 'assets/badge.webp', xPercent: 14, yPercent: 16, widthPercent: 21, entry: 'STAMP', delayFrames: 9, rotateDeg: -6, texts: [{ text: '3', xPercent: 48, yPercent: 48, size: 46 }] },
       { id: 'star', src: 'assets/star.webp', xPercent: 90, yPercent: 47, widthPercent: 22, delayFrames: 13, rotateDeg: 12, sound: true },
       { id: 'near_l', src: 'assets/fern.webp', xPercent: 4, yPercent: 86, widthPercent: 40, rotateDeg: 22, delayFrames: 4 },
       { id: 'near_r', src: 'assets/flower_red.webp', xPercent: 97, yPercent: 89, widthPercent: 46, rotateDeg: -10, delayFrames: 6 },

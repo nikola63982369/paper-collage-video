@@ -142,13 +142,11 @@ export const getTransitionIn = (
   if (p >= 1) return STILL;
   const dir = DIRECTION[prevType];
   if (dir) return whip(p, dir, true);
+  // ZOOM_PUSH: the new scene starts too large and settles. Starting smaller than the screen would show where the ground and the pieces at its edge end
   const half = interpolate(p, [0.5, 1], [0, 1], CLAMP);
   const blur = (1 - half) * ZOOM_BLUR;
-  return { ...STILL, scale: 0.72 + Easing.out(Easing.cubic)(half) * 0.28, blurX: blur, blurY: blur, visible: p >= 0.5 };
+  return { ...STILL, scale: 1.28 - Easing.out(Easing.cubic)(half) * 0.28, blurX: blur, blurY: blur, visible: p >= 0.5 };
 };
-
-/** How much larger the background has to be so its edge never shows while the scene comes in smaller than the screen */
-export const backdropBleed = (sceneScale: number): number => (sceneScale >= 1 ? 1 : 1.03 / sceneScale);
 
 /** Strip of flowers: 2900px tall, solid across the full width from row 240 to row 2650 */
 export const WIPE_BAND = { heightPx: 2900, opaqueFrom: 240, opaqueTo: 2650 } as const;

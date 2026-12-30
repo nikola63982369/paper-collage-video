@@ -30,7 +30,7 @@ test('npm run storyboard after a mistake names the file and the problem, without
   };
   assert.equal(run().status, 0);
   breaks('facts.json', '{', '{,', /facts\.json/);
-  breaks('src/data/storyboard.ts', 'assets/bg_', 'assets/nope_', /nope_.*pieces\.ts/);
+  breaks('src/data/storyboard.ts', 'assets/bg_', 'assets/nope_', /"nope_\w+" isn't registered yet\..*library.*spelling.*src\/data\/drawn\.ts.*drew it.*other picture.*src\/data\/pieces\.ts.*source/);
   breaks('src/data/storyboard.ts', 'export const', 'export const const', /storyboard\.ts/);
 });
 

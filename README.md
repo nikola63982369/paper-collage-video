@@ -118,7 +118,7 @@ You can change the text, the timing and any piece from the library in one file, 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Opens a preview in your browser, where you can scrub through the clip |
-| `npm run sheet` | Puts every scene into one picture, `out/sheet.jpg` |
+| `npm run sheet` | Puts the cover and every scene into one picture, `out/sheet.jpg` |
 | `npm run storyboard`, then `npm test` | Checks that people have time to read the text, that it stays inside the safe area, that photos are credited, and that every number on screen has a source in `facts.json` |
 | `npm run render` | Renders the clip and checks the file |
 | `npm run render:workspace` | Renders the version with a BEFORE / AFTER frame around it |

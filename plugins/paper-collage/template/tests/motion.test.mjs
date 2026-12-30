@@ -99,16 +99,17 @@ for (const [type, axis, sign] of [
   });
 }
 
-test('ZOOM_PUSH: every frame shows exactly one scene, and it always fills the screen', () => {
+test('ZOOM_PUSH: every frame shows exactly one scene, and neither scene is ever smaller than the screen', () => {
   const N = 8;
   const dur = 60;
   for (let k = 0; k < N; k++) {
     const out = m.getTransitionOut(dur - N + k, dur, 'ZOOM_PUSH', N);
     const inn = m.getTransitionIn(k, 'ZOOM_PUSH', N);
     assert.notEqual(out.visible, inn.visible, `frame ${k} has to show one scene`);
-    if (out.visible) assert.ok(out.scale >= 1, `the old scene is smaller than the screen: ${out.scale}`);
-    if (inn.visible) assert.ok(inn.scale * m.backdropBleed(inn.scale) >= 1, `the edge of the new scene shows: ${inn.scale}`);
+    // In a scene smaller than the screen, a tablecloth would end above the bottom edge, and the background would show under it
+    for (const scene of [out, inn]) if (scene.visible) assert.ok(scene.scale >= 1, `frame ${k}: a scene is smaller than the screen: ${scene.scale}`);
   }
+  assert.ok(m.getTransitionIn(N - 1, 'ZOOM_PUSH', N).scale < 1.02, 'has settled by its last frame, so nothing jumps after it');
 });
 
 test('BOTANICAL_WIPE: the flowers cover the whole screen for at least 2 frames, and the cut falls inside them', () => {

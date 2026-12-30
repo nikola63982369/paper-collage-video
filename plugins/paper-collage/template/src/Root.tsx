@@ -28,7 +28,7 @@ export const RemotionRoot: React.FC = () => (
       {...common}
       defaultProps={{ enableSfx: true, wrapperMode: 'AI_WORKSPACE' as const }}
     />
-    {/* Every scene in one picture, for checking by eye: npm run sheet */}
+    {/* The cover and every scene in one picture, for checking by eye: npm run sheet */}
     <Composition id="ContactSheet" component={ContactSheet} durationInFrames={totalFrames} fps={THEME.timing.fps} {...SHEET_SIZE} />
   </>
 );

@@ -57,7 +57,7 @@ Next steps
   cd ${/[^\w./\\-]/.test(shown) ? `"${shown}"` : shown}
   npm install          takes about 1 minute the first time (needs Node.js 22 or newer)
   npm run dev          opens a preview in the browser
-  npm run sheet        puts every scene in one picture, out/sheet.jpg
+  npm run sheet        puts the cover and every scene in one picture, out/sheet.jpg
   npm run render       makes the clip, out/paper_collage.mp4
 
 Edit the content in src/data/storyboard.ts`);

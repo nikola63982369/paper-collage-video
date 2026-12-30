@@ -9,48 +9,45 @@ import { computeTimeline, transitionFramesOf, type TimelineItem } from './utils/
 const COLUMNS = 3;
 const CELL = { width: 480, picture: 853, label: 47, gap: 16 } as const;
 
-export const SHEET_SIZE = {
+/** The cover, then every scene at the moment when all its pieces have landed and the transition out hasn't started */
+export const tilesOf = (items: TimelineItem[]): { name: string; frame: number }[] => [
+  { name: 'cover', frame: 0 },
+  ...items.map(({ from, durationInFrames, scene }) => ({ name: scene.id, frame: from + durationInFrames - transitionFramesOf(scene) - 3 })),
+];
+
+export const placeOf = (i: number) => ({
+  left: CELL.gap + (i % COLUMNS) * (CELL.width + CELL.gap),
+  top: CELL.gap + Math.floor(i / COLUMNS) * (CELL.label + CELL.picture + CELL.gap),
+  width: CELL.width,
+  height: CELL.label + CELL.picture,
+});
+
+export const sheetSizeOf = (tiles: number) => ({
   width: COLUMNS * (CELL.width + CELL.gap) + CELL.gap,
-  height: Math.ceil(SCENES.length / COLUMNS) * (CELL.picture + CELL.label + CELL.gap) + CELL.gap,
-};
+  height: Math.ceil(tiles / COLUMNS) * (CELL.label + CELL.picture + CELL.gap) + CELL.gap,
+});
+export const SHEET_SIZE = sheetSizeOf(tilesOf(computeTimeline(SCENES).items).length);
 
-/** The moment when every piece of the scene has landed and the transition out hasn't started */
-const calmFrame = ({ from, durationInFrames, scene }: TimelineItem): number =>
-  from + durationInFrames - transitionFramesOf(scene) - 3;
-
-/** Every scene in one picture, for checking by eye before the real render: npm run sheet, then open out/sheet.jpg */
+/** The cover and every scene in one picture, for checking by eye before the real render: npm run sheet, then open out/sheet.jpg */
 export const ContactSheet: React.FC = () => {
   const { items } = computeTimeline(SCENES);
   return (
     <AbsoluteFill style={{ backgroundColor: '#2B2B2F', ...THEME.fonts.ui, color: '#FFFFFF' }}>
       <GlobalPaperSvgDefs />
-      {items.map((item, i) => {
-        const at = calmFrame(item);
-        return (
-          <div
-            key={item.scene.id}
-            style={{
-              position: 'absolute',
-              left: CELL.gap + (i % COLUMNS) * (CELL.width + CELL.gap),
-              top: CELL.gap + Math.floor(i / COLUMNS) * (CELL.picture + CELL.label + CELL.gap),
-              width: CELL.width,
-            }}
-          >
-            <div style={{ height: CELL.label, fontSize: 25, lineHeight: `${CELL.label}px`, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-              {item.scene.id} · frame {at}
-            </div>
-            <div style={{ position: 'relative', width: CELL.width, height: CELL.picture, overflow: 'hidden' }}>
-              <div
-                style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${CELL.width / 1080})`, transformOrigin: 'top left' }}
-              >
-                <Freeze frame={at}>
-                  <Film items={items} />
-                </Freeze>
-              </div>
+      {tilesOf(items).map(({ name, frame }, i) => (
+        <div key={frame} style={{ position: 'absolute', ...placeOf(i) }}>
+          <div style={{ height: CELL.label, fontSize: 25, lineHeight: `${CELL.label}px`, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+            {name} · frame {frame}
+          </div>
+          <div style={{ position: 'relative', width: CELL.width, height: CELL.picture, overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${CELL.width / 1080})`, transformOrigin: 'top left' }}>
+              <Freeze frame={frame}>
+                <Film items={items} />
+              </Freeze>
             </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
     </AbsoluteFill>
   );
 };

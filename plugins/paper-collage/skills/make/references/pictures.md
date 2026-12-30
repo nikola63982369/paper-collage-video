@@ -19,7 +19,7 @@ These pieces have room for text, placed with `texts` or `fgTexts` (position and 
 
 | Piece | `xPercent`, `yPercent` | `size` that works well |
 |---|---|---|
-| `badge` | 48, 46 | 46 (one digit) |
+| `badge` | 48, 48 | 46 (one digit) |
 | `tag` | 56, 46 | 14, or 9 for two lines |
 | `bubble` | 48, 37 | 18, or 14 for two lines |
 | `note` | 48, 53 | 18, or 13 for several lines |
@@ -29,17 +29,19 @@ These pieces have room for text, placed with `texts` or `fgTexts` (position and 
 | `calendar` | 48, 61 | 34 |
 | `scale` (the display) | 49, 80 | 9 |
 
-`npm test` warns you when the text doesn't fit and gives you a `size` that does. Pieces you made yourself get no warning until you add `room` (the free area of the piece) in `pieces.ts`.
+`npm test` warns you when the text doesn't fit and gives you a `size` that does. Pieces you made yourself get no warning until you add `room` (the free area of the piece) to their entry in `drawn.ts` or `pieces.ts`.
 
 These sizes have been tried and look right. Start from them, then check `out/sheet.jpg`.
 
-- **Subjects** (`fgScale`, with `fgXPercent` 46–49 and `fgBottomPercent` 26–31): `balloon` .54, `bloom` .76, `bowl` .87, `calendar` .62, `camera` .78, `clapper` .76, `cup` .8, `drip_set` and `dripper` .52, `kettle` .86, `map_pin` .43, `megaphone` .74, `noodle_boat` .92, `notebook` .88, `scale` .84, `scissors` .6, `shop` .58–.78. For `noodle_lift` use .95 with `fgXPercent: 64, fgBottomPercent: -2`, so the chopsticks come in from the edge of the screen.
+- **Subjects** (`fgScale`, with `fgXPercent` 46–49 and `fgBottomPercent` 26–31): `balloon` .54, `bloom` .76, `bowl` .87, `calendar` .62, `camera` .78, `clapper` .76, `cup` .8, `drip_set` and `dripper` .52, `kettle` .86, `map_pin` .43, `megaphone` .74, `noodle_boat` .92, `notebook` .88, `scale` .84, `shop` .58–.65. `scissors` is tall, so use .6 with `fgBottomPercent: 6` and no bottom label. For `noodle_lift` use .95 with `fgXPercent: 64, fgBottomPercent: -2`, so the chopsticks come in from the edge of the screen.
 - **Props** (`widthPercent`): `badge` 21, `tag` 44–60, `note` 44, `clock` 40–66, `heart` 15–20, `star` 22, `moon` 28–30, `sun` 80–90, clouds 40–66, flowers 42–46, leaves 38–42, steam 6–10, `lights` 118
 - **Ground** (`widthPercent`): tablecloths 130–150, `ground` 176–196, `sea` 170–178, `hills_green` 146–170
 
 `clock` shows 10:10. If the clip mentions a time, change `CLOCK` in `scripts/draw_pieces.py` and redraw the piece with `python scripts/draw_pieces.py clock` (the next paragraph says which packages to install).
 
-For a piece that isn't in the library you need Python and `pip install numpy pillow opencv-python-headless`. Add a function to `scripts/draw_pieces.py`, modeled on the closest piece, run `python scripts/draw_pieces.py piece_name`, and add the name to `src/data/drawn.ts`. This suits simple shapes such as a glass, an umbrella or a house. For something that has to look real, use a photo.
+For a piece that isn't in the library you need Python and `pip install numpy pillow opencv-python-headless`. Add a function to `scripts/draw_pieces.py`, modeled on the closest piece, run `python scripts/draw_pieces.py piece_name`, and add it to `src/data/drawn.ts` with a description. This suits simple shapes such as a glass, an umbrella or a house. For something that has to look real, use a photo.
+
+If you draw a strip as wide as the screen, such as a floor, a table or a hill, also give its entry `solid: [top, bottom]`. These two numbers say where the part without gaps starts and ends, as a share of the picture's height (`ground` has `[0.068, 0.908]`). Without them, `npm test` can't tell you that the strip ends above the bottom of the screen.
 
 ## The user's own pictures
 

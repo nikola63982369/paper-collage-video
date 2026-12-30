@@ -7,7 +7,7 @@ Read the error message to the end first. Most messages say plainly what the caus
 | What you see | Cause and fix |
 |---|---|
 | `npm install` fails, or `Unsupported engine` | Node.js is older than 22. Install the LTS version from https://nodejs.org |
-| The first render hangs or can't download something | Remotion is downloading the browser it draws with, which happens once. Try `npx remotion browser ensure`. If a company network blocks it, allow the sites listed at https://www.remotion.dev/docs/miscellaneous/chrome-headless-shell |
+| The first render hangs or can't download something | Remotion is downloading the browser it draws with, which happens once per clip folder. Try `npx remotion browser ensure`. If a company network blocks it, allow the sites listed at https://www.remotion.dev/docs/miscellaneous/chrome-headless-shell |
 | `Failed to launch the browser process` on Linux or WSL | System libraries are missing. Install the ones listed at https://www.remotion.dev/docs/miscellaneous/linux-dependencies |
 | The computer freezes or runs out of memory, or `Target closed` | Too many frames are being drawn at once. Run `npm run render -- --concurrency=2`, and if that's still too much, use 1 |
 | In PowerShell, the part after `--` does nothing (`npm run still -- --frame=44` shows frame 0) | An older npm loses the two dashes there. Update Node.js to 22.18, 24.3 or newer, or put the dashes in quotes: `npm run still "--" --frame=44` |
