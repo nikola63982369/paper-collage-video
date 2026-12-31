@@ -1,10 +1,10 @@
 # Pictures: choosing, cutting out and crediting
 
-Contents: [The library](#the-library), [The user's own pictures](#the-users-own-pictures), [Photos with a free license](#photos-with-a-free-license), [Generated pictures](#generated-pictures), [Turn a picture into a paper piece](#turn-a-picture-into-a-paper-piece), [Register the picture](#register-the-picture), [Rights and good judgment](#rights-and-good-judgment)
+Contents: [The library](#the-library), [The user's own pictures](#the-users-own-pictures), [Photos with a free license](#photos-with-a-free-license), [Generated pictures](#generated-pictures), [Clips as layers](#clips-as-layers), [Turn a picture into a paper piece](#turn-a-picture-into-a-paper-piece), [Register the picture](#register-the-picture), [Rights and good judgment](#rights-and-good-judgment)
 
 ## The library
 
-Every piece is drawn with code and needs no credit. Refer to one as `assets/<name>.webp`. Open [pieces.jpg](pieces.jpg) and see what they look like before you choose.
+Every piece is drawn with code and needs no credit. Refer to one as `assets/<name>.webp`. They're made for the paper look. A clip in the anime look needs drawings of its own ([layers.md](layers.md#making-a-clip-in-the-anime-look)). Open [pieces.jpg](pieces.jpg) and see what they look like before you choose.
 
 - **Backgrounds** `bg_morning` `bg_day` `bg_sunset` `bg_night` `bg_rays` `bg_red` `bg_kraft`
 - **Middle layer and ground** `hills_blue` `hills_green` `sea` `city_day` `city_night` `ground` `cloth_red` `cloth_blue`
@@ -63,10 +63,11 @@ For a photo that's easy to cut out, place the object on a plain surface in one c
 
 ```
 npm run photos "coffee cup"
+npm run photos background "night sky"
 npm run photos get 3 coffee
 ```
 
-The first command searches Openverse and Wikimedia Commons for CC BY, CC0 and public domain pictures only, and saves previews in `out/photos/`. **Look at the previews before you choose**, because titles often don't match what's in the picture. The second command downloads the full picture to `raw_fg/` and prints the credit line to paste.
+The first command searches Openverse and Wikimedia Commons for CC BY, CC0 and public domain pictures only, and saves previews in `out/photos/`. The second finds only pictures that are large enough to fill the tall screen without getting blurry. **Look at the previews before you choose**, because titles often don't match what's in the picture. The third command downloads picture 3 at full size to `raw_fg/` and prints the credit line to paste. A background gets `bg_` in front of its name by itself, so the script crops it to the shape of the screen.
 
 - Choose a picture where the whole object is visible and sharp, seen from the same angle as the scene, with a long side of at least 1,000 px.
 - Open the page of the picture you want to use and read what the photographer wrote. Some ask you to contact them before you post it on social media. If so, choose another picture.
@@ -81,6 +82,22 @@ The first command searches Openverse and Wikimedia Commons for CC BY, CC0 and pu
 - For objects and props, ask for a plain white background without a shadow. Then `--white` can cut them out, and you don't need the model.
 - Keep lettering out of the picture. All text goes in the storyboard.
 - Don't generate a picture of a shop's food or product and pass it off as the real thing. Add `standIn` and the "Illustration" label.
+
+## Clips as layers
+
+A short clip can take the place of any picture: the background, the subject, a prop, or the photo on the newspaper page. It can come from a phone, a camera, an AI video tool or a 3D program. This doesn't take Python.
+
+1. Put the files in `raw_fg/` with English names. `.mp4`, `.mov`, `.webm`, `.mkv`, `.avi` and moving `.gif` files all work. A name that starts with `bg_` makes a full-screen background.
+2. Run `npm run clips`. Every clip comes out in `public/assets/`, upright, silent and at 24 frames a second. HDR from a phone gets ordinary colors. See-through parts stay see-through (`.webm`, `.gif` and ProRes 4444).
+3. Use it like a picture: `bgSrc: 'assets/bg_street.mp4'`. Then add the lines that the command prints to `pieces.ts` and `credits.ts`.
+
+- At most 12 seconds of a clip are kept. `npm run clips street 12.5` starts at 12.5 seconds.
+- A clip starts when its piece appears. If it's shorter than its time on screen, `npm test` says so. Then add `loop: true` to its entry in `pieces.ts` to play it again, or `loop: false` to leave its last picture standing.
+- In the paper look a clip changes every second frame, like everything else, so it fits in. A clip that isn't see-through looks best as a background, or with `frame: 'print'`, like a Polaroid that moves.
+- A clip slows the render down, by up to half a second for every frame it's on screen.
+- The rules for pictures apply to clips too: the rights, the credit, and the "Illustration" label for anything that isn't the real thing.
+
+3D programs work the same way. Export a short clip with a see-through background, or a single picture as a PNG. One free option that a coding agent can drive is [Bloodshot](https://github.com/anomalyco/bloodshot) (MIT license). It's a program of its own for Mac computers with Apple chips and for Linux, isn't part of this kit, and may change a lot before version 1.0. We haven't rendered with it ourselves.
 
 ## Turn a picture into a paper piece
 

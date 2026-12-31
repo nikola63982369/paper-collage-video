@@ -1,5 +1,21 @@
 export type WrapperMode = 'NONE' | 'AI_WORKSPACE';
 
+/**
+ * paper = cut-out paper that moves in steps, like stop motion.
+ * anime = painted skies behind drawn characters: a smooth camera, one light, haze, glow and cinema bars
+ */
+export type Look = 'paper' | 'anime';
+
+/** Settings for the whole clip */
+export interface FilmConfig {
+  look: Look;
+  bars?: boolean; // dark cinema bars along the top and the bottom (left out: only in the anime look)
+  progress?: boolean; // a thin line that fills while the clip plays (left out: only in the anime look)
+  mark?: string; // your name or channel, small, along the left edge
+  captions?: boolean; // the words of the voiceover, which fill with color as they are said (left out: on, as soon as there is a voice)
+  captionsBottom?: number; // their distance from the bottom of the screen in px (left out: right above the bottom label)
+}
+
 export type TransitionType =
   | 'WHIP_PAN_LEFT'
   | 'WHIP_PAN_RIGHT'
@@ -18,6 +34,31 @@ export type EntryAnimation =
   | 'STAMP' // drops onto the paper (number badges, price tags)
   | 'FADE'
   | 'NONE';
+
+/** A series of drawings that plays as a small animation. src names the first file, and the others count up: tail_01.webp, tail_02.webp … */
+export interface Drawings {
+  count: number;
+  hold?: number; // frames per drawing (default 2, which animators call "on twos")
+  after?: 'loop' | 'stay' | 'gone'; // when the last drawing has been shown: start again (default), stay on it, or disappear
+}
+
+/** One point on a piece's own path, counted from the place where the piece rests. What you leave out has its resting value (0, and 1 for scale) */
+export interface Move {
+  frame: number;
+  x?: number; // px
+  y?: number;
+  rotate?: number; // degrees
+  scale?: number;
+  ease?: 'in' | 'out' | 'both'; // how it arrives here: in = speeds up, like a fall, out = slows down, both = soft at both ends (left out: the same speed all the way)
+}
+
+/** What a character or a plant does on its own */
+export interface Life {
+  drawings?: Drawings;
+  moves?: Move[];
+  breath?: number; // how much it grows with every breath, in % of its height (0.6 is a calm animal)
+  sway?: number; // degrees, for leaves and lamps in the wind
+}
 
 /** Depth of a prop: back = behind the big word, mid = in front of the word but behind the subject, front = in front of everything */
 export type PropLayer = 'back' | 'mid' | 'front';
@@ -39,9 +80,9 @@ export interface PieceText {
   rotateDeg?: number;
 }
 
-export interface PropConfig {
+export interface PropConfig extends Life {
   id: string;
-  src: string; // a picture in public/assets/, for example "assets/lime.webp"
+  src: string; // a picture in public/assets/, for example "assets/lime.webp", or a clip from npm run clips
   xPercent: number; // center of the piece, relative to the screen
   yPercent: number;
   widthPercent: number;
@@ -61,6 +102,25 @@ export interface PropConfig {
   flipX?: boolean;
   sound?: boolean; // play a pop when it enters (STAMP always has a sound)
   texts?: PieceText[];
+  shadow?: number; // 0–1: a soft shadow on the ground under it
+  rim?: boolean; // gets the same edge of light as the subject (fx.rim)
+}
+
+export type DriftKind = 'petals' | 'leaves' | 'dust' | 'embers' | 'snow' | 'rain' | 'scraps';
+
+/** Light, air and effects between the layers. All of them are drawn with code, so they need no picture */
+export interface SceneEffects {
+  light?: string; // color of the one light in the scene, like '#FFD79A'. The haze, the beams, the edge of light, the flare and the glow around the words all use it
+  lightFrom?: 'left' | 'right'; // the side it comes from (default right)
+  haze?: number; // 0–1: air between the far layers and the near ones, so what is far away looks far away
+  hazeColor?: string; // if left out, the color of the light
+  beams?: number; // 0–1: parallel shafts of light behind the big word
+  rim?: number; // 0–1: a thin edge of light on the subject, and a little light spilling over it (only in the anime look. Paper has its white edge)
+  steam?: { xPercent: number; yPercent: number; widthPercent: number; strength?: number; delayFrames?: number }[]; // rises from hot food. x and y are the middle of its lower end. delayFrames = when the dish has landed
+  speedLines?: { xPercent: number; yPercent: number; from?: number; to?: number; strength?: number; color?: string }; // point at the place where something hits. from and to are frames
+  impactAt?: number; // the frame at which something hits: 3 high-contrast frames, a short shake and a boom. At most one hit a second, for viewers with epilepsy
+  flare?: { atFrame: number; xPercent: number; yPercent: number; frames?: number }; // a flat streak of light that swells and is gone
+  drift?: { kind: DriftKind; amount?: number; colors?: string[] }; // close to the lens, in front of everything
 }
 
 export interface SfxCue {
@@ -81,6 +141,19 @@ export interface StickerText {
   rotateDeg?: number;
   delayFrames?: number;
 }
+
+/** A line drawn by hand over the picture: to point at something, circle it, underline a word, tick it or cross it out. All places are in % of the screen */
+export type Mark = {
+  id: string;
+  color?: string; // if left out: red on paper, the color of the words in the anime look
+  thickness?: number; // px (default 15)
+  delayFrames?: number; // when the pen comes down (default 16)
+  depth?: number; // parallax factor (default: that of the subject, or of the big word for an underline)
+} & (
+  | { kind: 'arrow'; from: [number, number]; to: [number, number]; bend?: number } // bend: how round it is, plus or minus for the side (default 0.22, 0 = straight)
+  | { kind: 'underline'; from: [number, number]; to: [number, number] }
+  | { kind: 'circle' | 'tick' | 'cross'; xPercent: number; yPercent: number; widthPercent: number; heightPercent?: number } // the middle and the size. A circle without a height is round
+);
 
 /** The newspaper page of a scene seen from above. All of its text is live text */
 export interface NewspaperConfig {
@@ -104,7 +177,9 @@ export interface SceneConfig {
   durationSec?: number;
   isFlashBeat?: boolean; // a very short scene, 1 beat, that hits with a single word
   isFlatLay?: boolean; // a scene seen from above (newspaper, desk)
-  voiceover: string; // suggested narration (the clip has no voice until you set AUDIO.voiceSrc)
+  voiceover: string; // the narration. Record it and run npm run voice, and the scene speaks it, with captions
+  voiceDelay?: number; // frame at which the voice starts (if left out, right after the cut)
+  captions?: boolean; // the words of the voice in this scene (left out: on, but not over a newspaper page, and not when the big word says the same)
 
   // Text
   heroWord?: string; // big word that hides behind fgSrc (1–2 words)
@@ -150,10 +225,16 @@ export interface SceneConfig {
   fgJitterIntensity?: number;
   fgDelay?: number;
   fgTexts?: PieceText[];
+  fgShadow?: number; // 0–1: a soft shadow on the ground under it
+  fgLife?: Life; // a series of drawings, a path of its own, breath
 
   props?: PropConfig[];
   stickers?: StickerText[];
+  marks?: Mark[]; // arrows, circles and underlines, drawn by hand
   newspaper?: NewspaperConfig;
+
+  // Light, air and effects
+  fx?: SceneEffects;
 
   // Transition out of the scene
   transitionOut: TransitionType;
@@ -209,6 +290,8 @@ export interface Piece {
   room?: [number, number, number, number];
   /** Background: a color for the big word that can be read on it (left out = red) */
   wordColor?: string;
+  /** A clip that is shorter than its time on screen: true = it starts again, false = its last picture stands still */
+  loop?: boolean;
 }
 
 /**

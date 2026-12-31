@@ -5,6 +5,9 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
-# Your own source pictures (put them here before you run scripts/remove_bg.py)
+# Your own source pictures and clips (put them here before you run scripts/remove_bg.py or npm run clips)
 raw_fg/*
 !raw_fg/.gitkeep
+# Your own recordings (put them here before you run npm run voice)
+raw_voice/*
+!raw_voice/.gitkeep

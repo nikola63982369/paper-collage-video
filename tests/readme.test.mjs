@@ -13,7 +13,7 @@ const PLUGIN = 'plugins/paper-collage/';
 const slug = (heading) => heading.replace(/<[^>]*>|[*`]/g, '').trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 
 test('the pages people read first are in English, with one spelling throughout', () => {
-  for (const file of ['README.md', 'THIRD_PARTY_NOTICES.md', `${PLUGIN}README.md`, `${PLUGIN}THIRD_PARTY_NOTICES.md`, `${PLUGIN}.claude-plugin/plugin.json`, '.claude-plugin/marketplace.json']) {
+  for (const file of ['README.md', 'AGENTS.md', 'THIRD_PARTY_NOTICES.md', `${PLUGIN}README.md`, `${PLUGIN}THIRD_PARTY_NOTICES.md`, `${PLUGIN}template/AGENTS.md`, `${PLUGIN}.claude-plugin/plugin.json`, '.claude-plugin/marketplace.json']) {
     const text = read(file);
     assert.deepEqual(text.split('\n').filter((line) => /\p{Script=Thai}/u.test(line)), [], file);
     assert.deepEqual(text.match(/\b(?:licences?|organisations?|colou?red|colour\w*|recoloured|favourite|catalogue)\b/gi)?.filter((word) => !/^colored$/i.test(word)) ?? [], [], file);

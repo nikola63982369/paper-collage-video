@@ -1,10 +1,11 @@
-// Checks that a video file really plays on phones, and that every frame of a clip from this project was fully painted (npm run render runs this every time)
+// Checks that a video file really plays on phones, how loud it is, that it doesn't flash too fast, and that every frame of a clip from this project was fully painted (npm run render runs this every time)
 //   node scripts/check_video.mjs                         checks every file in out/
 //   node scripts/check_video.mjs clip.mp4                checks any file, from this project or from elsewhere
 //   node scripts/check_video.mjs --fix clip.mp4          if it fails, makes a new file named clip_phone.mp4 (the old one isn't touched)
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ffmpeg } from './ffmpeg.mjs';
+import { decode, loudnessOf } from './loudness.mjs';
 import { ROOT, isMain } from './root.mjs';
 
 export const LIMITS = {
@@ -41,12 +42,19 @@ const moovComesFirst = (file) => {
 const [COLUMNS, ROWS] = [18, 32];
 const CELLS = COLUMNS * ROWS;
 
-/** Every frame of the clip, shrunk to 18×32 cells. In a 1080×1920 picture, each cell stands for 60×60 pixels */
+/** Every frame of the clip, shrunk to 18×32 cells. In a 1080×1920 picture, each cell stands for 60×60 pixels. ffmpeg shrinks it to twice that size, because it gets the colors wrong when it shrinks a picture 60 times in one step */
 const shrink = (file) => {
   const read = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file),
-    '-vf', `scale=${COLUMNS}:${ROWS}:flags=area`, '-pix_fmt', 'rgb24', '-c:v', 'rawvideo', '-f', 'image2pipe', 'pipe:1']);
+    '-vf', `scale=${COLUMNS * 2}:${ROWS * 2}:flags=area`, '-pix_fmt', 'rgb24', '-c:v', 'rawvideo', '-f', 'image2pipe', 'pipe:1']);
   if (read.status !== 0) throw new Error(`Can't read the picture: ${file}\n${read.stderr}`);
-  return read.stdout;
+  const [points, row] = [read.stdout, COLUMNS * 2 * 3];
+  const cells = new Uint8Array(points.length / 4);
+  for (let i = 0; i < cells.length; i++) {
+    const [column, k] = [Math.floor((i % (COLUMNS * 3)) / 3), i % 3];
+    const at = Math.floor(i / (COLUMNS * 3)) * 2 * row + column * 6 + k; // the first of the four points in this cell
+    cells[i] = (points[at] + points[at + 3] + points[at + row] + points[at + row + 3] + 2) / 4;
+  }
+  return cells;
 };
 
 // The browser can be captured before it has finished painting (seen when full Chrome rendered in several tabs). Such a frame shows the bare background behind all the layers
@@ -97,8 +105,50 @@ const leftoverFrames = (cells) => {
   });
 };
 
-/** grounds = the bottommost background colors of the project's clips, each as [red, green, blue], for finding frames that weren't fully painted (leave out for clips from elsewhere) */
-export const measure = (file, grounds = []) => {
+/** How bright each value from 0 to 255 looks on a screen, from 0 to 1 */
+const BRIGHT = Float64Array.from({ length: 256 }, (_, v) => (v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+
+// WCAG 2.3.1 and ITU-R BT.1702: a flash is a change of brightness of at least 10% and back again, where the darker picture is below 80%.
+// More than three of them within one second, on more than a quarter of the screen, can cause seizures
+/** The seconds from which on the picture flashes that fast */
+const tooManyFlashes = (cells, durationSec) => {
+  const count = cells.length / (CELLS * 3);
+  const second = Math.max(1, Math.round(count / durationSec));
+  const turns = new Uint8Array(count * CELLS); // 1 = here the brightness of this cell turns around
+  for (let cell = 0; cell < CELLS; cell++) {
+    const brightness = (frame) => {
+      const at = (frame * CELLS + cell) * 3;
+      return 0.2126 * BRIGHT[cells[at]] + 0.7152 * BRIGHT[cells[at + 1]] + 0.0722 * BRIGHT[cells[at + 2]];
+    };
+    let [low, high, rising] = [brightness(0), brightness(0), null];
+    for (let frame = 1; frame < count; frame++) {
+      const now = brightness(frame);
+      if (rising !== true && now >= low + 0.1 && low < 0.8) [turns[frame * CELLS + cell], rising, high] = [1, true, now];
+      else if (rising !== false && now <= high - 0.1 && now < 0.8) [turns[frame * CELLS + cell], rising, low] = [1, false, now];
+      [low, high] = [Math.min(low, now), Math.max(high, now)];
+    }
+  }
+  const inSecond = new Uint8Array(CELLS);
+  const found = [];
+  for (let last = 0, until = -1; last < count; last++) {
+    let flashing = 0;
+    for (let cell = 0; cell < CELLS; cell++) {
+      inSecond[cell] += turns[last * CELLS + cell] - (last >= second ? turns[(last - second) * CELLS + cell] : 0);
+      if (inSecond[cell] > 6) flashing++;
+    }
+    if (flashing <= CELLS / 4) continue;
+    // Named by the first flash of this second
+    const turning = (frame) => turns.subarray(frame * CELLS, (frame + 1) * CELLS).reduce((sum, t) => sum + t, 0) > CELLS / 4;
+    let first = Math.max(0, last + 1 - second);
+    while (first < last && !turning(first)) first++;
+    if (last > until) found.push(first / second);
+    until = last + second; // the same flashes, seen one frame later
+  }
+  return found;
+};
+
+/** grounds = the bottommost background colors of the project's clips, each as [red, green, blue], for finding frames that weren't fully painted (leave out for clips from elsewhere). hits = the frames of its flashes that are there on purpose */
+export const measure = (file, grounds = [], hits = []) => {
   if (!existsSync(file)) throw new Error(`File not found: ${file}`);
   const probe = ffmpeg('ffprobe', ['-v', 'error',
     '-show_entries', 'stream=index,codec_type,codec_name,width,height,pix_fmt,duration,nb_frames,time_base,color_transfer:stream_disposition=attached_pic:format=format_name,duration:packet=stream_index,pts_time,dts_time,duration_time,size,flags',
@@ -129,7 +179,8 @@ export const measure = (file, grounds = []) => {
     while (timed[last].at - timed[first].at >= 1) inWindow -= timed[first++].bits;
     peak = Math.max(peak, inWindow);
   }
-  const cells = grounds.length ? shrink(file) : null;
+  const cells = shrink(file);
+  const byAccident = (frame) => !hits.includes(frame);
   // The longest time from a keyframe to the last picture before the next one, because a player has to decode everything in between. While a picture stands still, there is nothing to decode
   let gap = 0;
   let key = pictures[0]?.at;
@@ -151,8 +202,9 @@ export const measure = (file, grounds = []) => {
     averageMbps: (statSync(file).size * 8) / duration / 1e6,
     peakMbps: peak / 1e6,
     keyframeGapSec: gap,
-    halfPainted: cells ? halfPaintedFrames(cells, grounds) : [],
-    leftover: cells ? leftoverFrames(cells) : [],
+    halfPainted: halfPaintedFrames(cells, grounds).filter(byAccident),
+    leftover: grounds.length ? leftoverFrames(cells).filter(byAccident) : [],
+    flashes: tooManyFlashes(cells, endOf(pictures) - (pictures[0]?.at ?? 0) || duration),
     // The picture ends before the time that the header gives: a download or an export that didn't finish
     incomplete: endOf(pictures) < 0.98 * (promised || 0),
     hdr: ['arib-std-b67', 'smpte2084'].includes(video.color_transfer),
@@ -184,8 +236,15 @@ export const playbackProblems = (v) => {
   if (v.keyframeGapSec > LIMITS.keyframeGapSec + 0.05) found.push(`Keyframes are ${show(v.keyframeGapSec)} seconds apart, over the limit of ${LIMITS.keyframeGapSec} seconds, so seeking will be slow`);
   if (v.halfPainted.length) found.push(`${v.halfPainted.length === 1 ? `Frame ${v.halfPainted[0]} wasn't` : `Frames ${v.halfPainted.join(', ')} weren't`} fully painted, and the bare background shows for a moment. Render again (if you used --browser-executable, leave it out)`);
   if (v.leftover.length) found.push(`${v.leftover.length === 1 ? `Frame ${v.leftover[0]} still shows` : `Frames ${v.leftover.join(', ')} still show`} a part of an earlier frame, because the computer was too busy. Close other programs and render again with --concurrency=1`);
+  if (v.flashes.length) found.push(`The picture flashes more than three times within a second (from ${v.flashes.map((s) => `${show(s)} s`).join(' and ')}). That can cause seizures in people with photosensitive epilepsy. Let less of the picture blink, or leave more time between the flashes`);
   return found;
 };
+
+/** What to know about the sound of the clip */
+const soundNotes = ({ lufs, peakDb }) => [
+  lufs < -20 && `the sound is quiet (${show(lufs)} LUFS). Clips on phones are usually around -16 to -14, so this one will seem faint next to them`,
+  peakDb > -0.5 && `the sound peaks at ${show(peakDb)} dB, so loud moments can crackle. Keep it below -1 dB`,
+].filter(Boolean);
 
 /** Every video in a folder (before the first render there is no out/ folder yet) */
 export const videosIn = (folder) =>
@@ -194,15 +253,14 @@ export const videosIn = (folder) =>
 /** ffmpeg filter that shrinks a clip to 1080p at most, whether it's vertical or horizontal. Both sides have to be even numbers */
 export const FIT = "scale='trunc(iw*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2':'trunc(ih*min(1,min(1080/min(iw,ih),1920/max(iw,ih)))/2)*2',format=yuv420p";
 
-/** Makes a new file that phones are sure to play, next to the old one */
-const repair = (file) => {
+/** Makes a new file that phones are sure to play, next to the old one. inOrder = nothing is wrong except where the index is, so the picture doesn't have to be compressed again */
+const repair = (file, inOrder) => {
   const { dir, name } = path.parse(path.resolve(file));
   const target = path.join(dir, `${name}_phone.mp4`);
   if (existsSync(target)) throw new Error(`${target} already exists. Move or delete it, then run this again`);
   // V = a real video, and not a cover picture
-  const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:V:0', '-map', '0:a:0?', '-vf', FIT,
-    '-c:v', 'libx264', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-force_key_frames', 'expr:gte(t,n_forced*2)',
-    '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', target], { encoding: 'utf8' });
+  const how = inOrder ? ['-c', 'copy'] : ['-vf', FIT, '-c:v', 'libx264', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-force_key_frames', 'expr:gte(t,n_forced*2)', '-c:a', 'aac', '-b:a', '160k'];
+  const done = ffmpeg('ffmpeg', ['-v', 'error', '-i', path.resolve(file), '-map', '0:V:0', '-map', '0:a:0?', ...how, '-movflags', '+faststart', target], { encoding: 'utf8' });
   if (done.status !== 0) throw new Error(`Couldn't convert the file: ${file}\n${done.stderr}`);
   return target;
 };
@@ -221,6 +279,28 @@ const projectGrounds = (root) =>
   [...readFileSync(path.join(root, 'src', 'config', 'theme.ts'), 'utf8').matchAll(/^\s*(?:charcoal|desk): ['"]#([0-9a-f]{6})['"]/gim)]
     .map(([, hex]) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16)));
 
+/** How many frames the flash of a hit takes (IMPACT in src/utils/effects.ts) */
+export const HIT_FRAMES = 3;
+/** How loud the clip is, or null for a kind of sound that can't be read here (playbackProblems says what to do about it) */
+const loudness = (file) => {
+  try {
+    return loudnessOf(decode(file));
+  } catch {
+    return null;
+  }
+};
+
+/** The frames of the clip in which something hits and the picture flashes on purpose, from the project's storyboard.json */
+const projectHits = (root) => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, 'storyboard.json'), 'utf8')).scenes
+      .filter((s) => Number.isInteger(s.effects?.impactAt))
+      .flatMap((s) => Array.from({ length: HIT_FRAMES }, (_, i) => s.startFrame + s.effects.impactAt + i));
+  } catch {
+    return []; // no storyboard.json, or not one of ours
+  }
+};
+
 if (isMain(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
@@ -233,20 +313,25 @@ if (isMain(import.meta.url)) {
       // A clip rendered from one of this kit's projects has to have sound, and is also checked for frames that weren't fully painted
       const ours = projectOf(file);
       const grounds = ours ? projectGrounds(ours) : [];
-      const v = measure(file, grounds);
-      const problems = playbackProblems(ours ? v : { ...v, hasAudio: true });
-      console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${path.relative(process.cwd(), file)}  ${show(v.sizeMB)} MB  average ${show(v.averageMbps)} Mbps  peak ${show(v.peakMbps)} Mbps${ours || v.hasAudio ? '' : '  (this clip has no sound)'}`);
+      const v = measure(file, grounds, ours ? projectHits(ours) : []);
+      // A clip from elsewhere can't be changed here, so its flashes are only pointed out
+      const about = ours ? v : { ...v, hasAudio: true, flashes: [] };
+      const problems = playbackProblems(about);
+      const sound = v.hasAudio ? loudness(file) : null;
+      console.log(`${problems.length ? 'FAIL' : 'PASS'}  ${path.relative(process.cwd(), file)}  ${show(v.sizeMB)} MB  average ${show(v.averageMbps)} Mbps  peak ${show(v.peakMbps)} Mbps${sound && Number.isFinite(sound.lufs) ? `  sound ${show(sound.lufs)} LUFS` : ''}${ours || v.hasAudio ? '' : '  (this clip has no sound)'}`);
       for (const problem of problems) console.log(`        - ${problem}`);
       if (ours && grounds.length < 2) console.log('        Note: src/config/theme.ts is missing the color charcoal or desk, so the check for frames that weren\'t fully painted is incomplete');
+      if (sound) for (const note of soundNotes(sound)) console.log(`        Note: ${note}`);
+      if (!ours && v.flashes.length) console.log(`        Note: ${playbackProblems({ ...v, incomplete: false }).find((p) => p.startsWith('The picture flashes'))}`);
       if (v.hdr) console.log('        Note: this clip is HDR, and its colors can look wrong on some devices. To get the same colors everywhere, export the original as SDR');
-      return { good: problems.length === 0, fixable: !v.incomplete };
+      return { good: problems.length === 0, fixable: !v.incomplete, inOrder: playbackProblems({ ...about, moovFirst: true }).length === 0 };
     };
     for (const file of files) {
-      const { good, fixable } = await inspect(file);
+      const { good, fixable, inOrder } = await inspect(file);
       if (fix && good) console.log('        This file is fine. Nothing to fix');
       if (fix && !good && fixable) {
-        const fixed = repair(file);
-        console.log(`Made a new file: ${fixed}`);
+        const fixed = repair(file, inOrder);
+        console.log(`Made a new file: ${fixed}${inOrder ? '  (only put in order, so it looks exactly the same)' : ''}`);
         if (!(await inspect(fixed)).good) process.exitCode = 1;
       } else if (!good) process.exitCode = 1;
     }

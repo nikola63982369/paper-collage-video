@@ -5,17 +5,21 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { ROOT, loadTs } from '../scripts/load_ts.mjs';
 
-const { SCENES, WRAPPER_CONFIG, AUDIO } = await loadTs('src/data/storyboard.ts');
+const { FILM, SCENES, WRAPPER_CONFIG, AUDIO } = await loadTs('src/data/storyboard.ts');
 const { PIECES } = await loadTs('src/data/pieces.ts');
+const { CLIPS, isClip } = await loadTs('src/utils/clip.ts');
 const { DRAWN } = await loadTs('src/data/drawn.ts');
 const { computeTimeline, transitionFramesOf, wipeOf } = await loadTs('src/utils/timeline.ts');
 const { emOf, heroSizeOf, labelSizeOf, stacked, topSizeOf, stripWidth } = await loadTs('src/utils/heroSize.ts');
 const { photoRoomOf } = await loadTs('src/components/Newspaper.tsx');
-const { DEPTH, PROP_DEPTH } = await loadTs('src/components/DepthScene.tsx');
+const { LOOKS } = await loadTs('src/config/looks.ts');
+const { IMPACT, drawingsOf } = await loadTs('src/utils/effects.ts');
 const { default: WIDTHS } = await loadTs('src/config/display_widths.json');
 const { THEME } = await loadTs('src/config/theme.ts');
-const { HERO_DELAY, LABEL_DELAY, STICKER_DELAY } = await loadTs('src/utils/sound.ts');
+const { HERO_DELAY, LABEL_DELAY, SOUNDS, STICKER_DELAY } = await loadTs('src/utils/sound.ts');
+const { MARK_DELAY, drawnBy, strokesOf } = await loadTs('src/utils/marks.ts');
 const { CONTACT, WIPE_BAND, firstSeen, getTransitionIn, getWipeBand } = await loadTs('src/utils/motion.tsx');
+const { depth: DEPTH, propDepth: PROP_DEPTH } = LOOKS[FILM.look];
 const { items, totalFrames } = computeTimeline(SCENES);
 const FPS = 24;
 
@@ -43,6 +47,36 @@ const letters = (text) => characters(text.replace(/\s/g, ''));
 const characters = (text) => [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].length;
 const LETTERS_PER_SEC = 14;
 const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
+
+/** What is wrong with the clips a scene uses as layers. Each clip starts when its piece appears */
+const clipTrouble = ({ scene: s, durationInFrames }, clips = CLIPS, pieces = PIECES) => {
+  const used = [[s.bgSrc, 0], [s.midgroundSrc, 0], [s.fgSrc, s.fgDelay ?? 0], [s.newspaper?.photoSrc, s.newspaper?.delayFrames ?? 0], ...(s.props ?? []).map((p) => [p.src, p.delayFrames ?? 6])];
+  return used.filter(([src]) => src && (isClip(src) || /\.(mov|m4v|mkv|avi|gif)$/i.test(src))).flatMap(([src, from]) => {
+    if (!clips[src]) return [`${s.id}: ${src} isn't ready to be a layer. Put the clip in raw_fg/ and run npm run clips`];
+    const [has, needs] = [clips[src].frames, durationInFrames - from];
+    const sec = (frames) => `${(frames / FPS).toFixed(1)} s`;
+    return has >= needs - 2 || pieces[stem(src)]?.loop !== undefined ? []
+      : [`${s.id}: ${src} is ${sec(has)} long but on screen for ${sec(needs)}. Use a longer clip or a shorter scene, or add loop to its entry in pieces.ts: true plays it again from the start, false leaves its last picture standing`];
+  });
+};
+
+test('every clip used as a layer is ready, and lasts as long as it is on screen', () => {
+  assert.deepEqual(items.flatMap((it) => clipTrouble(it)), []);
+});
+
+test('the check for clips finds one that isn\'t ready and one that is too short, wherever the scene shows it', () => {
+  const clips = { 'assets/street.mp4': { frames: 60, width: 1188, height: 2112 }, 'assets/smoke.webm': { frames: 24, width: 400, height: 400 } };
+  const trouble = (scene, pieces = {}) => clipTrouble({ scene: { id: 's1', bgSrc: 'assets/bg_day.webp', ...scene }, durationInFrames: 61 }, clips, pieces);
+  assert.deepEqual(trouble({}), []);
+  assert.deepEqual(trouble({ bgSrc: 'assets/street.mp4' }), [], 'one frame short is nothing anyone can see');
+  assert.match(trouble({ bgSrc: 'assets/walk.mp4' })[0], /s1: assets\/walk\.mp4.*raw_fg.*npm run clips/);
+  assert.match(trouble({ fgSrc: 'assets/cat.gif' })[0], /cat\.gif.*npm run clips/);
+  for (const scene of [{ midgroundSrc: 'assets/smoke.webm' }, { fgSrc: 'assets/smoke.webm' }, { newspaper: { photoSrc: 'assets/smoke.webm' } }, { props: [{ id: 'x', src: 'assets/smoke.webm' }] }])
+    assert.match(String(trouble(scene)), /smoke\.webm is 1\.0 s long but on screen for 2\.[35] s.*loop/);
+  // It starts when the piece appears, so a late one needs less
+  assert.deepEqual(trouble({ props: [{ id: 'x', src: 'assets/smoke.webm', delayFrames: 36 }] }), []);
+  for (const loop of [true, false]) assert.deepEqual(trouble({ fgSrc: 'assets/smoke.webm' }, { smoke: { loop } }), []);
+});
 
 test('scenes overlap by exactly the length of the previous scene\'s transition', () => {
   for (let i = 1; i < items.length; i++) {
@@ -466,7 +500,8 @@ const sizeOf = (b, name) => {
 };
 /** Height as a multiple of the width */
 const ratioOf = (src) => {
-  const [width, height] = sizeOf(readFileSync(path.join(ROOT, 'public', src)), src);
+  const clip = CLIPS[src];
+  const [width, height] = clip ? [clip.width, clip.height] : sizeOf(readFileSync(path.join(ROOT, 'public', src)), src);
   return height / width;
 };
 test('the size of a picture is read right from every kind of file the clip can show', () => {
@@ -580,33 +615,98 @@ test('a flower wipe always has a picture, even when only transitionOut was chang
   assert.equal(wipeOf({ ...bare, transitionOut: 'SMASH_CUT' }), null);
 });
 
+/** The names of the sounds that this look makes when something lands, appears or hits */
+const { land, word, stamp, hit, pen } = SOUNDS[FILM.look];
+const causedSounds = (s) => s.sfx.filter((c) => [land, word, stamp, hit, pen].includes(path.basename(c.src, '.wav')));
+
 test('every piece that lands has its sound on the frame where it reaches the paper, and no sound plays without a cause', () => {
   for (const it of items) {
     const { scene: s } = it;
     const want = [];
     if (s.fgSrc && (s.fgEntry ?? 'NONE') !== 'NONE') {
       const at = lands(it, s.fgDelay ?? 0, s.fgEntry);
-      want.push(`paper_pop@${at}`);
-      if (s.isFlashBeat) want.push(`thud_soft@${at}`);
+      want.push(`${land}@${at}`);
+      if (s.isFlashBeat) want.push(`${stamp}@${at}`);
     }
-    if (s.newspaper) want.push(`paper_pop@${seen(it, s.newspaper.delayFrames ?? 0)}`);
-    if (s.heroWord && (s.heroWordDelay ?? HERO_DELAY) >= 0) want.push(`click_tick@${seen(it, s.heroWordDelay ?? HERO_DELAY)}`);
-    if (s.subtitleBottom) want.push(`paper_pop@${lands(it, s.subtitleBottomDelay ?? LABEL_DELAY)}`);
-    for (const x of s.stickers ?? []) if (x.size >= 40) want.push(`paper_pop@${lands(it, x.delayFrames ?? STICKER_DELAY)}`);
+    if (s.newspaper) want.push(`${land}@${seen(it, s.newspaper.delayFrames ?? 0)}`);
+    if (s.heroWord && (s.heroWordDelay ?? HERO_DELAY) >= 0) want.push(`${word}@${seen(it, s.heroWordDelay ?? HERO_DELAY)}`);
+    if (s.fx?.impactAt !== undefined) want.push(`${hit}@${s.fx.impactAt}`);
+    for (const m of s.marks ?? []) want.push(`${pen}@${seen(it, m.delayFrames ?? MARK_DELAY)}`);
+    if (s.subtitleBottom) want.push(`${land}@${lands(it, s.subtitleBottomDelay ?? LABEL_DELAY)}`);
+    for (const x of s.stickers ?? []) if (x.size >= 40) want.push(`${land}@${lands(it, x.delayFrames ?? STICKER_DELAY)}`);
     for (const p of s.props ?? []) {
-      if (p.entry === 'STAMP') want.push(`thud_soft@${lands(it, p.delayFrames ?? 6)}`);
-      else if (p.sound) want.push(`paper_pop@${lands(it, p.delayFrames ?? 6, p.entry)}`);
+      if (p.entry === 'STAMP') want.push(`${stamp}@${lands(it, p.delayFrames ?? 6)}`);
+      else if (p.sound) want.push(`${land}@${lands(it, p.delayFrames ?? 6, p.entry)}`);
     }
-    const hits = s.sfx.filter((c) => /paper_pop|thud_soft|click_tick/.test(c.src));
-    assert.deepEqual(hits.map((c) => `${path.basename(c.src, '.wav')}@${c.atFrame}`).sort(), [...new Set(want)].sort(), s.id);
+    assert.deepEqual(causedSounds(s).map((c) => `${path.basename(c.src, '.wav')}@${c.atFrame}`).sort(), [...new Set(want)].sort(), s.id);
     for (const c of s.sfx) assert.ok(c.volume >= 0.3 && c.volume <= 0.7, `${s.id} ${c.src} has volume ${c.volume}`);
   }
 });
 
 test('the sound of a landing piece plays only after the scene has come into view', () => {
   for (const it of items)
-    for (const c of it.scene.sfx.filter((x) => /paper_pop|thud_soft|click_tick/.test(x.src)))
+    for (const c of causedSounds(it.scene))
       assert.ok(c.atFrame >= arrives(it), `${it.scene.id} ${c.src} plays at frame ${c.atFrame}, but the scene only appears at frame ${arrives(it)}`);
+});
+
+/** What is wrong with the series of drawings in a scene. A missing file would stop the render halfway, and one of another size would make the piece jump */
+const sizeIn = (src) => (existsSync(path.join(ROOT, 'public', src)) ? sizeOf(readFileSync(path.join(ROOT, 'public', src)), src) : null);
+const brokenSeries = (s, sizeInFile = sizeIn) =>
+  [{ id: 'the subject', src: s.fgSrc, drawings: s.fgLife?.drawings }, ...(s.props ?? [])].filter((p) => p.drawings).flatMap(({ id, src, drawings }) => {
+    const files = drawingsOf(src, drawings);
+    const first = sizeInFile(files[0]);
+    return files.flatMap((file) => {
+      const size = sizeInFile(file);
+      if (!size) return [`${s.id}: ${file} is missing, and ${id} is a series of ${drawings.count} drawings`];
+      return !first || String(size) === String(first) ? [] : [`${s.id}: ${file} is ${size.join('x')} but the first drawing of the series is ${first.join('x')}. Make them all the same size`];
+    });
+  });
+
+test('every drawing of a series is there, and they all have the same size', () => {
+  assert.deepEqual(SCENES.flatMap((s) => brokenSeries(s)), []);
+  const files = { 'assets/run_1.webp': [300, 200], 'assets/run_2.webp': [300, 210], 'assets/tail_01.webp': [90, 90], 'assets/tail_02.webp': [90, 90] };
+  const s = { id: 's1', fgSrc: 'assets/run_1.webp', fgLife: { drawings: { count: 3 } }, props: [{ id: 'tail', src: 'assets/tail_01.webp', drawings: { count: 2 } }, { id: 'cup', src: 'assets/cup.webp' }] };
+  assert.deepEqual(brokenSeries(s, (file) => files[file] ?? null), [
+    's1: assets/run_2.webp is 300x210 but the first drawing of the series is 300x200. Make them all the same size',
+    's1: assets/run_3.webp is missing, and the subject is a series of 3 drawings',
+  ]);
+});
+
+/** Hits that aren't inside their scene, or come too soon after the one before. Each one flashes, and more than three flashes within a second can set off a seizure */
+const badHits = (scenes) => {
+  const hits = computeTimeline(scenes).items.filter(({ scene }) => scene.fx?.impactAt !== undefined).map(({ scene, from, durationInFrames }) => ({ id: scene.id, at: scene.fx.impactAt, frame: from + scene.fx.impactAt, length: durationInFrames }));
+  return hits.flatMap(({ id, at, frame, length }, i) => [
+    ...(at < 0 || at + IMPACT.frames > length ? [`${id}: the hit at frame ${at} isn't inside the scene, which has ${length} frames`] : []),
+    ...(i > 0 && frame - hits[i - 1].frame < FPS ? [`${id}: the hit comes ${frame - hits[i - 1].frame} frames after the one in ${hits[i - 1].id}. Leave at least ${FPS} frames between them`] : []),
+  ]);
+};
+
+test('every hit is inside its scene and at least a second after the one before', () => {
+  assert.deepEqual(badHits(SCENES), []);
+  const scene = (id, impactAt) => ({ id, beats: 2, transitionOut: 'SMASH_CUT', fx: { impactAt } });
+  assert.deepEqual(badHits([scene('a', 20), scene('b', 14), scene('c', 28)]), ["c: the hit at frame 28 isn't inside the scene, which has 30 frames"]);
+  assert.deepEqual(badHits([scene('a', 20), scene('b', 13)]), ['b: the hit comes 23 frames after the one in a. Leave at least 24 frames between them']);
+});
+
+/** Marks that run off the screen, or are still being drawn when the scene leaves */
+const badMarks = (it) =>
+  (it.scene.marks ?? []).flatMap((m) => {
+    const name = `${it.scene.id}: the ${m.kind} "${m.id}"`;
+    const done = drawnBy({ ...m, delayFrames: seen(it, m.delayFrames ?? MARK_DELAY) });
+    const off = strokesOf(m, m.id).join('').split(/[ML]/).filter(Boolean).map((p) => p.split(' ').map(Number)).some(([x, y]) => x < 0 || x > 1080 || y < 0 || y > 1920);
+    return [
+      ...(done + 12 > leaves(it) ? [`${name} is finished at frame ${done}, but the scene leaves at frame ${leaves(it)}. Give it an earlier delayFrames, so it can be seen for half a second`] : []),
+      ...(off ? [`${name} runs off the screen. All its places are in % of the screen, from 0 to 100`] : []),
+    ];
+  });
+
+test('every hand-drawn mark is on the screen, and finished in time to be seen', () => {
+  assert.deepEqual(items.flatMap(badMarks), []);
+  const scene = (marks) => computeTimeline([{ id: 's1', beats: 3, transitionOut: 'SMASH_CUT', marks }]).items[0];
+  const box = { xPercent: 50, yPercent: 50, widthPercent: 20 };
+  assert.deepEqual(badMarks(scene([{ id: 'a', kind: 'circle', ...box }, { id: 'b', kind: 'tick', ...box, delayFrames: 26 }])), []);
+  assert.deepEqual(badMarks(scene([{ id: 'late', kind: 'circle', ...box, delayFrames: 26 }])), ['s1: the circle "late" is finished at frame 38, but the scene leaves at frame 45. Give it an earlier delayFrames, so it can be seen for half a second']);
+  assert.deepEqual(badMarks(scene([{ id: 'far', kind: 'arrow', from: [90, 20], to: [104, 40] }])), ['s1: the arrow "far" runs off the screen. All its places are in % of the screen, from 0 to 100']);
 });
 
 test('ids of scenes, and of the pieces within a scene, are unique', () => {

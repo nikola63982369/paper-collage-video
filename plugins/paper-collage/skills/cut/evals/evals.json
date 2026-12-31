@@ -1,0 +1,48 @@
+{
+  "skill_name": "cut",
+  "evals": [
+    {
+      "id": 1,
+      "name": "talking-head",
+      "prompt": "I filmed myself explaining how to pick coffee beans. It's in 01_RAW. Cut out the dead air and the parts where I mess up, and get it under a minute for YouTube. I'll finish it in the free DaVinci Resolve.",
+      "expected_output": "Transcribes the recording, picks the parts by what is said, and leaves a timeline and captions that can be imported into DaVinci Resolve. The recording itself is left alone. (Before the run, put a recording of a few minutes into 01_RAW, with pauses, a false start and a sentence said twice.)",
+      "files": [],
+      "expectations": [
+        "cut_list.json, rough_cut.fcpxml and captions.srt are in the folder of the video, and the recording in 01_RAW hasn't changed",
+        "The parts in a_roll add up to less than 60 seconds",
+        "The sentence that is said twice is in the list once, and the false start is gone",
+        "captions.srt reads from start to end like something a person would say, with names and words spelled right",
+        "Nobody was told to pay for anything, and nothing was uploaded",
+        "The closing message gives the steps in DaVinci Resolve, with the captions inserted by timecode, and says that nobody has seen the timeline there yet"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "interview-to-tiktok",
+      "prompt": "มีคลิปสัมภาษณ์แม่ครัว 12 นาทีอยู่ใน 01_RAW ถ่ายแนวนอน อยากได้คลิปลง TikTok ไม่เกิน 1 นาที ตัดช่วงเงียบกับคำว่าเอ่อออก ขอภาพแทรกด้วย แต่ขอดูก่อนว่าจะใส่อะไรตรงไหน แล้วก็ไม่อยากเสียเงินค่าโปรแกรม",
+      "expected_output": "The user writes in Thai: a 12-minute interview with a cook, filmed in landscape, should become a TikTok clip of at most a minute, without pauses and filler words, with extra pictures that the user wants to approve first, and without paying for a program. The user gets a table of the pictures and is asked for a yes before anything is made or downloaded. (Before the run, put a Thai interview into 01_RAW.)",
+      "files": [],
+      "expectations": [
+        "The list has width 1080 and height 1920, and the user is told that the sides of the picture are cut off",
+        "The user got a table with the words, the picture, its source and its length, and nothing was made or downloaded before they agreed",
+        "Every picture the table suggests can be had for free, and the user's own clips are asked for first",
+        "No sentence was put together from halves that change what the cook said",
+        "Every clip in b_roll plays while the words it goes with are said, and still does after a part before it is taken out",
+        "The user is answered in Thai, and told that a few filler words may be left"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "change-an-earlier-cut",
+      "prompt": "Move the part about the price to the very beginning, and leave out the story about my dog.",
+      "expected_output": "Changes the list that is there already and makes the timeline again. (Before the run, leave the cut_list.json, rough_cut.fcpxml and captions.srt of an earlier cut in the folder, with a part about a price and one about a dog.)",
+      "files": [],
+      "expectations": [
+        "cut_list.json was edited and not made again, so earlier corrections of the text are still there",
+        "The part about the price comes first, and the dog isn't mentioned in captions.srt",
+        "The b_roll moved along with the words it belongs to",
+        "The user is told that importing it makes a second timeline in DaVinci Resolve, and that work done in the first one has to be copied over"
+      ]
+    }
+  ]
+}

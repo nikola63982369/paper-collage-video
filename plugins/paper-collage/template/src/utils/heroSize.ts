@@ -1,10 +1,11 @@
 import WIDTHS from '../config/display_widths.json';
+import { LOOKS } from '../config/looks';
 import { THEME } from '../config/theme';
-import type { FontRole, SceneConfig } from '../types';
+import type { FontRole, Look, SceneConfig } from '../types';
 import { pieceOf } from './pieceOf';
 
-/** The big word's layer follows 85% of the camera move (keep equal to DEPTH.word in DepthScene.tsx) */
-export const WORD_DEPTH = 0.85;
+/** The big word's layer follows 85% of the camera move, in both looks */
+export const WORD_DEPTH = LOOKS.paper.depth.word;
 const TALLEST = 440; // keeps short words from taking the picture's space
 const EDGE = 24; // smallest distance from the left edge of the screen
 
@@ -17,9 +18,9 @@ const WIDER: Record<FontRole, number> = { display: 1, serifItalic: 1.2, ui: 1.22
 export const emOf = (text: string, font: FontRole = 'display'): number =>
   Math.max(...text.split('\n').map(widthOf)) * WIDER[font];
 
-/** Color of the big word: the one you set, or one that can be read on that background (normally red) */
-export const heroColorOf = (scene: SceneConfig): string =>
-  scene.heroWordColor ?? pieceOf(scene.bgSrc)?.wordColor ?? THEME.colors.vermilion;
+/** Color of the big word: the one you set, or one that can be read on that background (normally red, and the color of light in the anime look) */
+export const heroColorOf = (scene: SceneConfig, look: Look = 'paper'): string =>
+  scene.heroWordColor ?? pieceOf(scene.bgSrc)?.wordColor ?? LOOKS[look].word ?? THEME.colors.vermilion;
 
 /** Left and right edge of something centered on the big word's layer at one moment of the camera move (px on a 1080 screen) */
 const edgesOf = ({ camera }: SceneConfig, width: number, at: 'from' | 'to'): [number, number] => {

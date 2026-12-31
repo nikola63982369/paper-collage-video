@@ -1,14 +1,22 @@
 import React from 'react';
-import { AbsoluteFill, Img, interpolate, useVideoConfig } from 'remotion';
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { FX_DEPTH } from '../config/looks';
 import { THEME } from '../config/theme';
 import type { PropConfig, PropLayer, SceneConfig, TransitionType } from '../types';
-import { WORD_DEPTH, labelSizeOf } from '../utils/heroSize';
-import { SceneStart, resolveSrc, usePaperTime } from '../utils/motion';
+import { impactOf, lightOf } from '../utils/effects';
+import { labelSizeOf } from '../utils/heroSize';
+import { useLook } from '../utils/look';
+import { SceneStart, usePaperTime } from '../utils/motion';
+import { markDepth } from '../utils/marks';
 import { LABEL_DELAY, STICKER_DELAY } from '../utils/sound';
 import { transitionFramesOf } from '../utils/timeline';
+import { GlowWord, Plate } from './AnimeText';
+import { Beams, Drift, Flare, Haze, SpeedLines, Steam } from './Effects';
+import { MarkerLine } from './Marks';
 import { Newspaper } from './Newspaper';
 import { PaperPiece } from './PaperPiece';
 import { HeroWord, PaperStrip } from './PaperText';
+import { Shot } from './Picture';
 import { TransitionWrapper } from './TransitionWrapper';
 
 interface DepthSceneProps {
@@ -19,10 +27,6 @@ interface DepthSceneProps {
   prevTransitionFrames: number;
 }
 
-/** How much of the camera move each layer follows. The farther away, the less it moves */
-export const DEPTH = { background: 0.35, midground: 0.65, word: WORD_DEPTH, subject: 1 } as const;
-export const PROP_DEPTH: Record<PropLayer, number> = { back: 0.75, mid: 0.94, front: 1.25 };
-
 export const DepthScene: React.FC<DepthSceneProps> = ({ from, ...rest }) => (
   <SceneStart.Provider value={from}>
     <SceneLayers {...rest} />
@@ -31,9 +35,12 @@ export const DepthScene: React.FC<DepthSceneProps> = ({ from, ...rest }) => (
 
 const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTransition, prevTransitionFrames }) => {
   const { durationInFrames } = useVideoConfig();
-  const { pFrame } = usePaperTime(scene.isFlashBeat); // a scene runs at 12fps, for the stop-motion feel
+  const frame = useCurrentFrame();
+  const { look, depth: depths, propDepth, smoothCamera, trembles } = useLook();
+  const { pFrame } = usePaperTime(scene.isFlashBeat); // in the paper look a scene runs at 12fps, for the stop-motion feel
+  const air = smoothCamera ? frame : pFrame;
   const along = (a: number, b: number) =>
-    interpolate(pFrame, [0, durationInFrames], [a, b], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+    interpolate(air, [0, durationInFrames], [a, b], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   const { camera } = scene;
   const camScale = along(camera.scaleFrom, camera.scaleTo);
@@ -51,11 +58,18 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
     };
   };
 
-  const renderProps = (which: PropLayer) =>
+  const { fx = {} } = scene;
+  const light = lightOf(scene, look);
+  const from = fx.lightFrom ?? 'right';
+  // Paper has its white edge. Only drawn characters get an edge of light
+  const rim = look === 'anime' && fx.rim ? { color: light, wrap: fx.hazeColor ?? light, from, strength: fx.rim } : undefined;
+  const tremble = (own: number | undefined, normal: number) => own ?? (scene.isFlatLay ? 0.25 : normal) * (trembles ? 1 : 0);
+
+  const renderProps = (which: PropLayer, only: (depth: number) => boolean = () => true) =>
     scene.props
-      ?.filter((p) => (p.layer ?? 'front') === which)
+      ?.filter((p) => (p.layer ?? 'front') === which && only(p.depth ?? propDepth[which]))
       .map((prop: PropConfig) => (
-        <AbsoluteFill key={prop.id} style={layer(prop.depth ?? PROP_DEPTH[which])}>
+        <AbsoluteFill key={prop.id} style={layer(prop.depth ?? propDepth[which])}>
           <PaperPiece
             seed={`${scene.id}-${prop.id}`}
             src={prop.src}
@@ -66,7 +80,7 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
             flipX={prop.flipX}
             entry={prop.entry ?? 'SNAP_POP'}
             delayFrames={prop.delayFrames ?? 6}
-            jitterIntensity={prop.jitterIntensity ?? (scene.isFlatLay ? 0.25 : 0.6)}
+            jitterIntensity={tremble(prop.jitterIntensity, 0.6)}
             floatAmp={prop.floatAmp}
             floatSpeed={prop.floatSpeed}
             driftX={prop.driftX}
@@ -75,28 +89,32 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
             frame={prop.frame}
             texts={prop.texts}
             smooth={scene.isFlashBeat}
+            drawings={prop.drawings}
+            moves={prop.moves}
+            breath={prop.breath}
+            sway={prop.sway}
+            shadow={prop.shadow}
+            rim={prop.rim ? rim : undefined}
           />
         </AbsoluteFill>
       ));
 
-  return (
-    <TransitionWrapper
-      id={scene.id}
-      transitionOut={scene.transitionOut}
-      outFrames={transitionFramesOf(scene)}
-      prevTransition={prevTransition}
-      prevTransitionFrames={prevTransitionFrames}
-    >
+  const Label = look === 'anime' ? Plate : PaperStrip;
+  const hit = fx.impactAt === undefined ? null : impactOf(frame - fx.impactAt);
+
+  const picture = (
+    <>
       {/* LAYER 0: background (with spare edges for the camera move and for the blur of a whip pan) */}
-      <AbsoluteFill style={layer(DEPTH.background, 1.2)}>
-        <Img src={resolveSrc(scene.bgSrc)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <AbsoluteFill style={layer(depths.background, 1.2)}>
+        <Shot src={scene.bgSrc} at={air} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </AbsoluteFill>
 
       {/* LAYER 1: clouds, skylines, landmarks */}
       {scene.midgroundSrc && (
-        <AbsoluteFill style={layer(DEPTH.midground)}>
-          <Img
-            src={resolveSrc(scene.midgroundSrc)}
+        <AbsoluteFill style={layer(depths.midground)}>
+          <Shot
+            src={scene.midgroundSrc}
+            at={air}
             style={{
               position: 'absolute',
               left: '50%',
@@ -109,19 +127,37 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
           />
         </AbsoluteFill>
       )}
-      {renderProps('back')}
+      {fx.haze ? (
+        <>
+          {renderProps('back', (depth) => depth <= FX_DEPTH.haze)}
+          <AbsoluteFill style={layer(FX_DEPTH.haze)}>
+            <Haze color={fx.hazeColor ?? light} strength={fx.haze} />
+          </AbsoluteFill>
+          {renderProps('back', (depth) => depth > FX_DEPTH.haze)}
+        </>
+      ) : renderProps('back')}
+      {fx.beams && (
+        <AbsoluteFill style={layer(FX_DEPTH.beams)}>
+          <Beams color={light} strength={fx.beams} from={from} />
+        </AbsoluteFill>
+      )}
+      {fx.speedLines && (
+        <AbsoluteFill style={layer(FX_DEPTH.speedLines)}>
+          <SpeedLines {...fx.speedLines} light={light} seed={scene.id} />
+        </AbsoluteFill>
+      )}
 
       {/* LAYER 2: big word, hidden behind the subject */}
       {(scene.heroWord || scene.subtitleTop) && (
-        <AbsoluteFill style={layer(DEPTH.word)}>
-          <HeroWord scene={scene} />
+        <AbsoluteFill style={layer(depths.word)}>
+          {look === 'anime' ? <GlowWord scene={scene} /> : <HeroWord scene={scene} />}
         </AbsoluteFill>
       )}
 
       {/* LAYER 3: subject, over the lower edge of the big word */}
       {renderProps('mid')}
       {scene.fgSrc && (
-        <AbsoluteFill style={layer(DEPTH.subject)}>
+        <AbsoluteFill style={layer(depths.subject)}>
           <PaperPiece
             seed={`${scene.id}-fg`}
             src={scene.fgSrc}
@@ -131,24 +167,33 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
             rotateDeg={scene.fgRotateDeg}
             entry={scene.fgEntry ?? 'NONE'}
             delayFrames={scene.fgDelay ?? 0}
-            jitterIntensity={scene.fgJitterIntensity ?? (scene.isFlatLay ? 0.25 : 0.7)}
+            jitterIntensity={tremble(scene.fgJitterIntensity, 0.7)}
             tornBorder={scene.fgTornBorder}
             frame={scene.fgFrame}
             texts={scene.fgTexts}
             smooth={scene.isFlashBeat}
+            {...scene.fgLife}
+            shadow={scene.fgShadow}
+            rim={rim}
           />
         </AbsoluteFill>
       )}
       {scene.newspaper && (
-        <AbsoluteFill style={layer(DEPTH.subject)}>
+        <AbsoluteFill style={layer(depths.subject)}>
           <Newspaper config={scene.newspaper} seed={`${scene.id}-news`} />
         </AbsoluteFill>
       )}
 
+      {fx.steam?.map((s, i) => (
+        <AbsoluteFill key={i} style={layer(FX_DEPTH.steam)}>
+          <Steam {...s} id={`steam-${scene.id}-${i}`} />
+        </AbsoluteFill>
+      ))}
+
       {/* LAYER 4: decoration at the front, price tags and secondary text */}
       {renderProps('front')}
       {scene.stickers?.map((s) => (
-        <AbsoluteFill key={s.id} style={layer(1.05)}>
+        <AbsoluteFill key={s.id} style={layer(depths.label)}>
           <div
             style={{
               position: 'absolute',
@@ -157,8 +202,9 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
               transform: 'translate(-50%, -50%)',
             }}
           >
-            <PaperStrip
+            <Label
               seed={`${scene.id}-${s.id}`}
+              light={light}
               text={s.text}
               size={s.size}
               tone={s.tone ?? 'cream'}
@@ -169,6 +215,20 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
           </div>
         </AbsoluteFill>
       ))}
+
+      {scene.marks?.map((m) => (
+        <AbsoluteFill key={m.id} style={layer(markDepth(m, { depth: depths }))}>
+          <MarkerLine mark={m} seed={`${scene.id}-${m.id}`} />
+        </AbsoluteFill>
+      ))}
+
+      {/* LAYER 5: what is close to the lens */}
+      {fx.flare && <Flare {...fx.flare} color={light} />}
+      {fx.drift && (
+        <AbsoluteFill style={layer(FX_DEPTH.drift)}>
+          <Drift {...fx.drift} seed={`${scene.id}-drift`} />
+        </AbsoluteFill>
+      )}
       {scene.subtitleBottom && (
         <AbsoluteFill
           style={{
@@ -178,14 +238,29 @@ const SceneLayers: React.FC<Omit<DepthSceneProps, 'from'>> = ({ scene, prevTrans
             pointerEvents: 'none',
           }}
         >
-          <PaperStrip
+          <Label
             seed={`${scene.id}-label`}
+            light={light}
             text={scene.subtitleBottom}
             size={labelSizeOf(scene)}
-            rotateDeg={-1.2}
+            rotateDeg={trembles ? -1.2 : 0}
             delayFrames={scene.subtitleBottomDelay ?? LABEL_DELAY}
           />
         </AbsoluteFill>
+      )}
+    </>
+  );
+
+  return (
+    <TransitionWrapper
+      id={scene.id}
+      transitionOut={scene.transitionOut}
+      outFrames={transitionFramesOf(scene)}
+      prevTransition={prevTransition}
+      prevTransitionFrames={prevTransitionFrames}
+    >
+      {fx.impactAt === undefined ? picture : (
+        <AbsoluteFill style={hit ? { filter: hit.filter, transform: `translate(${hit.x}px, ${hit.y}px) scale(${hit.scale})` } : undefined}>{picture}</AbsoluteFill>
       )}
     </TransitionWrapper>
   );

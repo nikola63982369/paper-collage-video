@@ -153,6 +153,52 @@ def click_tick() -> None:
     save("click_tick", wood * np.minimum(1, t / 0.0005), 0.70)
 
 
+def impact_boom() -> None:
+    """A big hit: a drum that falls in pitch, a slap for phone speakers, which can't play the drum, and a rumble that dies away"""
+    length = 1.1
+    t = np.arange(seconds(length)) / SR
+    phase = 2 * np.pi * (40 * t + 165 * 0.045 * (1 - np.exp(-t / 0.045)))
+    body = np.sin(phase) * np.exp(-t / 0.17)
+    slap = swept_noise(length, lambda x: 1900 * 2 ** (-3.2 * min(1.0, x * length / 0.3)), 0.9, 91)
+    rumble = swept_noise(length, lambda x: 150, 0.8, 92)
+    mix = 0.95 * np.tanh(1.7 * body) + 1.0 * slap / np.abs(slap).max() * np.exp(-t / 0.055) + 0.30 * rumble / np.abs(rumble).max() * np.exp(-t / 0.30)
+    save("impact_boom", mix * np.minimum(1, t / 0.001) * np.minimum(1, (length - t) / 0.15), 0.90)
+
+
+def plate_slide() -> None:
+    """A thin plate that slides open and stops: a short breath of air that rises, then a small glassy tick"""
+    length, stop = 0.36, 0.13
+    t = np.arange(seconds(length)) / SR
+    air = swept_noise(length, lambda x: 1500 * 2 ** (1.7 * min(1.0, x * length / stop)), 0.5, 93)
+    env = curve(length, [(0, 0.25), (0.05, 0.8), (stop, 1), (stop + 0.05, 0.12), (length, 0)])
+    after = np.maximum(t - stop, 0)
+    tick = sum(a * np.sin(2 * np.pi * f * after) * np.exp(-after / d) for f, a, d in ((2637, 1, 0.045), (5274, 0.4, 0.02), (7040, 0.2, 0.012))) * (t >= stop)
+    save("plate_slide", stereo(0.7 * air / np.abs(air).max() * env + 0.55 * tick, 0.3 * np.tanh((t - stop) * 14)), 0.66)
+
+
+def chime_soft() -> None:
+    """Two small bells, one just after the other, with a soft start"""
+    t = np.arange(seconds(1.5)) / SR
+    out = np.zeros((len(t), 2))
+    for at, f, level, pan in ((0.0, 1318.5, 1.0, -0.35), (0.075, 1975.5, 0.72, 0.35)):
+        k = np.maximum(t - at, 0)
+        bell = sum(a * np.sin(2 * np.pi * f * r * k) * np.exp(-k / d) for r, a, d in ((1, 1, 0.42), (2.0, 0.28, 0.26), (3.01, 0.13, 0.12), (5.4, 0.06, 0.05)))
+        out += stereo(bell * level * (t >= at) * np.minimum(1, k / 0.004), pan)
+    save("chime_soft", out * np.minimum(1, (1.5 - t) / 0.2)[:, None], 0.62)
+
+
+def pen_stroke() -> None:
+    """A felt pen drawn across paper: dry noise that squeaks a little as the pen speeds up and slows down"""
+    length = 0.44
+    t = np.arange(seconds(length)) / SR
+    speed = curve(length, [(0, 0.35), (0.05, 0.8), (0.20, 1), (0.33, 0.55), (length, 0)])
+    dry = swept_noise(length, lambda x: 2100 + 1500 * np.sin(np.pi * x), 0.55, 95)
+    grit = 0.72 + 0.28 * swept_noise(length, lambda x: 60, 0.7, 96) / 0.3  # the paper isn't smooth
+    squeak = np.sin(2 * np.pi * np.cumsum(1250 + 420 * speed) / SR) * curve(length, [(0, 0), (0.10, 0.10), (0.24, 0.05), (0.36, 0), (length, 0)])
+    line = (dry / np.abs(dry).max() * np.clip(grit, 0.2, 1.5) + squeak) * speed * np.minimum(1, t / 0.004)
+    save("pen_stroke", stereo(line, -0.25 + 0.5 * t / length), 0.60)
+
+
 def vintage_film_loop() -> None:
     """The sound of an old film projector, 4 seconds long, made to loop: everything is computed in a circle, so there is no seam"""
     n = seconds(4.0)
@@ -311,5 +357,5 @@ def music_bed() -> None:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (whoosh_fast, riser_whoosh, paper_rustle, paper_pop, thud_soft, click_tick, vintage_film_loop, music_bed):
+    for make in (whoosh_fast, riser_whoosh, paper_rustle, paper_pop, thud_soft, click_tick, impact_boom, plate_slide, chime_soft, pen_stroke, vintage_film_loop, music_bed):
         make()

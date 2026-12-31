@@ -13,13 +13,19 @@
     "test": "tsc --noEmit && node scripts/export_storyboard.mjs --check && node --test --test-reporter=spec \"tests/*.test.mjs\"",
     "test:kit": "node --test --test-reporter=spec \"tests/kit/*.test.mjs\"",
     "sheet": "remotion still ContactSheet out/sheet.jpg --image-format=jpeg",
+    "strip": "remotion still Filmstrip out/strip.jpg --image-format=jpeg",
+    "qa": "npm run storyboard && npm test && npm run sheet && npm run strip",
     "still": "remotion still PaperCollageVideo out/still.png",
     "render": "remotion render PaperCollageVideo out/paper_collage.mp4 --codec=h264 --crf=18",
     "postrender": "node scripts/check_video.mjs out/paper_collage.mp4",
     "render:workspace": "remotion render PaperCollageWorkspace out/paper_collage_workspace.mp4 --codec=h264 --crf=18",
     "postrender:workspace": "node scripts/check_video.mjs out/paper_collage_workspace.mp4",
     "check:video": "node scripts/check_video.mjs",
-    "photos": "node scripts/find_photos.mjs"
+    "photos": "node scripts/find_photos.mjs",
+    "clips": "node scripts/clips.mjs",
+    "voice": "node scripts/voice.mjs",
+    "cut": "node scripts/cut.mjs",
+    "handoff": "node scripts/handoff.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

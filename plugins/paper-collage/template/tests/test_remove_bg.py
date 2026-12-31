@@ -272,6 +272,31 @@ class Command(unittest.TestCase):
         self.assertIn("'my coffee': { kind: 'fg'", text)
         self.assertNotIn("gitkeep", text)
 
+    def test_only_the_paper_look_gets_a_paper_edge(self):
+        shares = {}
+        for look in (None, "anime"):
+            (self.root / "assets_manifest.json").write_text(json.dumps({**({"look": look} if look else {}), "scenes": [], "wrapper": []}), encoding="utf-8")
+            on_white().save(self.root / "raw_fg" / "plate.png")
+            shutil.rmtree(self.root / "public" / "assets")
+            (self.root / "public" / "assets").mkdir()
+            done = self.run_script("remove_bg.py", "--white")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            seen = pixels(self.root / "public" / "assets" / "plate.webp").astype(int)
+            rim = np.where(seen[seen.shape[0] // 2, :, 3] > 200)[0][:4]  # the first solid pixels from the left, halfway down
+            shares[look] = np.abs(seen[seen.shape[0] // 2, rim, :3] - [200, 30, 30]).max(axis=1)
+        self.assertGreater(shares[None].min(), 100, "a white edge around the red rim")
+        self.assertLess(shares["anime"][1:].max(), 40, "nothing but the plate itself")
+
+    def test_piece_that_is_replaced_in_the_anime_look_fills_the_place_of_the_old_one(self):
+        old = np.zeros((400, 600, 4), np.uint8)
+        old[60:340, 160:440] = 255
+        Image.fromarray(old).save(self.root / "public" / "assets" / "plate.webp", lossless=True)
+        (self.root / "assets_manifest.json").write_text(json.dumps({"look": "anime", "scenes": [], "wrapper": []}), encoding="utf-8")
+        on_white().save(self.root / "raw_fg" / "plate.png")
+        self.assertEqual(self.run_script("remove_bg.py", "--white").returncode, 0)
+        seen = box_of(pixels(self.root / "public" / "assets" / "plate.webp")[..., 3])
+        self.assertLessEqual(np.abs(np.array(seen) - [160, 60, 439, 339]).max(), 3, "no room is kept for an edge that isn't there")
+
     def test_photo_that_takes_the_place_of_a_library_piece_still_asks_for_its_source(self):
         shutil.copy(ROOT / "public" / "assets" / "cup.webp", self.root / "public" / "assets" / "cup.webp")
         on_white().save(self.root / "raw_fg" / "cup.jpg", quality=95)
@@ -334,6 +359,22 @@ class Command(unittest.TestCase):
         (self.root / "raw_fg" / "IMG_1.HEIC").write_bytes(b"x")
         done = self.run_script("remove_bg.py", "--white")
         self.assertRegex(done.stdout.decode("utf-8"), r"IMG_1\.HEIC: skipped.*JPG")
+
+    def test_clips_are_left_to_the_tool_for_clips(self):
+        raw = self.root / "raw_fg"
+        on_white().save(raw / "tea.jpg", quality=95)
+        (raw / "street.mov").write_bytes(b"x")
+        frames = [Image.new("RGB", (40, 40), color) for color in ("red", "blue")]
+        frames[0].save(raw / "cat.gif", save_all=True, append_images=frames[1:], duration=80)
+        done = self.run_script("remove_bg.py", "--white")
+        said = done.stdout.decode("utf-8")
+        self.assertRegex(said, r"cat\.gif, street\.mov: .*npm run clips")
+        self.assertEqual(done.returncode, 0, "a clip isn't a picture that went wrong")
+        # A GIF that doesn't move is a picture in a format that can't be used
+        frames[0].save(raw / "star.gif")
+        done = self.run_script("remove_bg.py", "--white")
+        self.assertRegex(done.stdout.decode("utf-8"), r"star\.gif: skipped.*PNG")
+        self.assertEqual(done.returncode, 1)
 
     def test_thai_names_do_not_crash_an_old_windows_terminal(self):
         on_white().save(self.root / "raw_fg" / "จาน.jpg", quality=95)

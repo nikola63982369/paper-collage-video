@@ -1,0 +1,288 @@
+{
+  "look": "anime",
+  "howTo": [
+    "Every picture already has a file that works. Use this list when you want to generate or take a new one in its place",
+    "1) Copy the prompt and generate the picture (no lettering in it, because all text is added with code)",
+    "2) Save the picture under the name in saveAs",
+    "3) Run python scripts/remove_bg.py. It removes the background and replaces the old file at the same size",
+    "Show real things (a shop, a product, a person, a place) with real photos. If you use a generated picture or some other picture instead, set standIn in pieces.ts and add an \"Illustration\" sticker (\"ภาพประกอบ\" in a Thai clip)"
+  ],
+  "globalStyleTokens": {
+    "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+    "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+    "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, closed dark violet outlines, flat colors with a single step of shadow, NO shadow, NO text, NO watermark",
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+    "clipSuffix": "one subject with nothing behind it (see-through background) and room on every side, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right"
+  },
+  "scenes": [
+    {
+      "id": "s01_wall",
+      "bg_plate": {
+        "file": "assets/sky_dusk.webp",
+        "saveAs": "raw_fg/sky_dusk.png",
+        "removeBackground": false,
+        "prompt": "Evening sky from deep violet at the top through magenta to warm peach at the horizon, first small stars, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+        "currentSource": "drawn with code"
+      },
+      "midground": {
+        "file": "assets/clouds_dusk.webp",
+        "saveAs": "raw_fg/clouds_dusk.png",
+        "removeBackground": true,
+        "prompt": "Towering cumulus clouds lit pink and peach by the evening sun, violet on their shadow side, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "fg_subject": {
+        "file": "assets/cat_back.webp",
+        "saveAs": "raw_fg/cat_back.png",
+        "removeBackground": true,
+        "prompt": "Orange tabby cat with a red collar, sitting, seen from behind, no tail, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "props": [
+        {
+          "file": "assets/skyline_dusk.webp",
+          "saveAs": "raw_fg/skyline_dusk.png",
+          "removeBackground": true,
+          "prompt": "Far Bangkok skyline in dusky violet, towers, a temple spire, a few lit windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/birds_1.webp",
+          "saveAs": "raw_fg/birds_1.png",
+          "removeBackground": true,
+          "prompt": "Three small dark birds in flight, wings up, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/poles.webp",
+          "saveAs": "raw_fg/poles.png",
+          "removeBackground": true,
+          "prompt": "Two concrete power poles with a thick tangle of cables between them, dark violet against the evening, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/wall.webp",
+          "saveAs": "raw_fg/wall.png",
+          "removeBackground": true,
+          "prompt": "Old plastered garden wall seen from the front, a lit ledge along the top, bare bricks in two places, ivy at both ends, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/tail_01.webp",
+          "saveAs": "raw_fg/tail_01.png",
+          "removeBackground": true,
+          "prompt": "Hanging tail of an orange tabby cat, the first of 16 drawings of one slow swing, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/leaves.webp",
+          "saveAs": "raw_fg/leaves.png",
+          "removeBackground": true,
+          "prompt": "Dark twig with a few leaves hanging into the picture from the top right, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        }
+      ]
+    },
+    {
+      "id": "s02_cart",
+      "bg_plate": {
+        "file": "assets/sky_night.webp",
+        "saveAs": "raw_fg/sky_night.png",
+        "removeBackground": false,
+        "prompt": "Deep blue night sky with stars and a large pale full moon in the upper right, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+        "currentSource": "drawn with code"
+      },
+      "midground": {
+        "file": "assets/clouds_night.webp",
+        "saveAs": "raw_fg/clouds_night.png",
+        "removeBackground": true,
+        "prompt": "Towering cumulus clouds at night, blue-violet with a pale edge of moonlight, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "fg_subject": {
+        "file": "assets/cart.webp",
+        "saveAs": "raw_fg/cart.png",
+        "removeBackground": true,
+        "prompt": "Street noodle cart with a red and white striped awning, two hanging bulbs, stacked bowls, a glass case with noodles and meatballs, a steaming steel pot, a blank sign and two red stools, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "props": [
+        {
+          "file": "assets/skyline_night.webp",
+          "saveAs": "raw_fg/skyline_night.png",
+          "removeBackground": true,
+          "prompt": "Far Bangkok skyline at night in dark blue, towers, a temple spire, a few lit windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/soi.webp",
+          "saveAs": "raw_fg/soi.png",
+          "removeBackground": true,
+          "prompt": "Row of old Bangkok shophouses at night with warm light in some of the windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/street.webp",
+          "saveAs": "raw_fg/street.png",
+          "removeBackground": true,
+          "prompt": "Wet street at night seen from the front, puddles that mirror a warm lamp, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/cat_sit.webp",
+          "saveAs": "raw_fg/cat_sit.png",
+          "removeBackground": true,
+          "prompt": "Orange tabby cat with a red collar, sitting, seen from behind, its tail on the ground, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        }
+      ]
+    },
+    {
+      "id": "s03_egg",
+      "bg_plate": {
+        "file": "assets/burst.webp",
+        "saveAs": "raw_fg/burst.png",
+        "removeBackground": false,
+        "prompt": "Glowing background that goes from orange in the middle to crimson and violet at the edges, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+        "currentSource": "drawn with code"
+      },
+      "midground": null,
+      "fg_subject": {
+        "file": "assets/soup_bowl.webp",
+        "saveAs": "raw_fg/soup_bowl.png",
+        "removeBackground": true,
+        "prompt": "White rooster-style noodle bowl with a red band, full of noodles in dark broth with braised beef, meatballs and basil, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "props": [
+        {
+          "file": "assets/table.webp",
+          "saveAs": "raw_fg/table.png",
+          "removeBackground": true,
+          "prompt": "Red-brown wooden table top seen from the front, a few long joints between the boards, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/jars.webp",
+          "saveAs": "raw_fg/jars.png",
+          "removeBackground": true,
+          "prompt": "Two small jars with red lids and spoons, one with chili in vinegar, one with fish sauce, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/mat.webp",
+          "saveAs": "raw_fg/mat.png",
+          "removeBackground": true,
+          "prompt": "Teal woven place mat lying on a table, light stripes near its edges, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/egg.webp",
+          "saveAs": "raw_fg/egg.png",
+          "removeBackground": true,
+          "prompt": "Half of a soft-boiled egg with a runny orange yolk, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/splash_1.webp",
+          "saveAs": "raw_fg/splash_1.png",
+          "removeBackground": true,
+          "prompt": "Crown of broth splashing up, the first of 6 drawings, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/lime.webp",
+          "saveAs": "raw_fg/lime.png",
+          "removeBackground": true,
+          "prompt": "Wedge of lime, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/spoon.webp",
+          "saveAs": "raw_fg/spoon.png",
+          "removeBackground": true,
+          "prompt": "White porcelain soup spoon with a little broth in it, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/chopsticks.webp",
+          "saveAs": "raw_fg/chopsticks.png",
+          "removeBackground": true,
+          "prompt": "Pair of wooden chopsticks with red ends, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        }
+      ]
+    },
+    {
+      "id": "s04_full",
+      "bg_plate": {
+        "file": "assets/sky_night.webp",
+        "saveAs": "raw_fg/sky_night.png",
+        "removeBackground": false,
+        "prompt": "Deep blue night sky with stars and a large pale full moon in the upper right, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+        "currentSource": "drawn with code"
+      },
+      "midground": {
+        "file": "assets/clouds_night.webp",
+        "saveAs": "raw_fg/clouds_night.png",
+        "removeBackground": true,
+        "prompt": "Towering cumulus clouds at night, blue-violet with a pale edge of moonlight, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "fg_subject": {
+        "file": "assets/cat_full.webp",
+        "saveAs": "raw_fg/cat_full.png",
+        "removeBackground": true,
+        "prompt": "Happy orange tabby cat with a red collar and a small bell, sitting, seen from the front, eyes closed, its tail around its feet, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+        "currentSource": "drawn with code"
+      },
+      "props": [
+        {
+          "file": "assets/skyline_night.webp",
+          "saveAs": "raw_fg/skyline_night.png",
+          "removeBackground": true,
+          "prompt": "Far Bangkok skyline at night in dark blue, towers, a temple spire, a few lit windows, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/poles_night.webp",
+          "saveAs": "raw_fg/poles_night.png",
+          "removeBackground": true,
+          "prompt": "Two concrete power poles with a thick tangle of cables between them, dark blue at night, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/wall_night.webp",
+          "saveAs": "raw_fg/wall_night.png",
+          "removeBackground": true,
+          "prompt": "Old plastered garden wall seen from the front at night, a ledge along the top, bare bricks in two places, ivy at both ends, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/soup_bowl_empty.webp",
+          "saveAs": "raw_fg/soup_bowl_empty.png",
+          "removeBackground": true,
+          "prompt": "White rooster-style noodle bowl with a red band, empty except for a little broth at the bottom, single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        },
+        {
+          "file": "assets/leaves.webp",
+          "saveAs": "raw_fg/leaves.png",
+          "removeBackground": true,
+          "prompt": "Dark twig with a few leaves hanging into the picture from the top right, single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+          "currentSource": "drawn with code"
+        }
+      ]
+    }
+  ],
+  "wrapper": [
+    {
+      "file": "assets/sky_night.webp",
+      "saveAs": "raw_fg/sky_night.png",
+      "removeBackground": false,
+      "prompt": "Deep blue night sky with stars and a large pale full moon in the upper right, vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+      "currentSource": "drawn with code"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { AudioConfig, SceneConfig, WrapperConfig } from '../types';
+import type { AudioConfig, FilmConfig, SceneConfig, WrapperConfig } from '../types';
 import { withSfx } from '../utils/sound';
 import { computeTimeline } from '../utils/timeline';
 
@@ -11,6 +11,9 @@ import { computeTimeline } from '../utils/timeline';
  * Pictures  the names you can use are in src/data/drawn.ts. Add your own pictures in src/data/pieces.ts
  */
 export const TITLE = 'ทำคลิปกระดาษเองได้ใน 3 ขั้น';
+
+/** Settings for the whole clip. look: 'paper' or 'anime' (references/layers.md in the guide shows both) */
+export const FILM: FilmConfig = { look: 'paper' };
 
 const BOARD: SceneConfig[] = [
   // ------------------------------------------------------------------ 1. Opening: the topic is on screen from the first frame
@@ -269,4 +272,4 @@ export const WRAPPER_CONFIG: WrapperConfig = {
 };
 
 /** The storyboard with its sound cues, worked out from what happens in each scene */
-export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from));
+export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from, FILM.look));

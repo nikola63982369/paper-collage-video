@@ -1,4 +1,4 @@
-"""Turns photos or generated pictures into cut-out paper pieces
+"""Turns photos or generated pictures into cut-out pieces: with a torn paper edge, or bare when the clip has the anime look
 
 1. Put the pictures in raw_fg/ and give them English names
      a new name, such as coffee.jpg   makes a new piece, public/assets/coffee.webp
@@ -23,11 +23,12 @@ from typing import Callable
 import numpy as np
 from PIL import Image, ImageOps
 
-from paper_edge import fit_into, on_new_canvas, torn_sticker, wipe_band
+from paper_edge import BORDER, fit_into, on_new_canvas, torn_sticker, wipe_band
 
 ROOT = Path(__file__).resolve().parents[1]
 PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
 UNREADABLE = {".heic", ".heif", ".avif", ".tif", ".tiff", ".bmp", ".gif", ".psd"}
+CLIPS = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
 FRAME = (1188, 2112)  # backgrounds are 10% larger than the screen, to leave room for the camera
 BACKDROPS = ("bg_", "wrapper_backdrop")
 WHOLE = (*BACKDROPS, "photo_", "newsphoto", "before_sketch")  # names whose background stays
@@ -38,6 +39,17 @@ def open_upright(source: Path) -> Image.Image:
     if picture.mode.startswith("I"):  # a grey scan with 16 bits. Pillow would turn it all white, so it's brought down to 8 bits here
         picture = Image.fromarray((np.asarray(picture, dtype=np.float32) / 257).round().clip(0, 255).astype(np.uint8))
     return picture
+
+
+def is_clip(source: Path) -> bool:
+    """Something that moves. scripts/clips.mjs takes care of it"""
+    if source.suffix.lower() != ".gif":
+        return source.suffix.lower() in CLIPS
+    try:
+        with Image.open(source) as gif:
+            return getattr(gif, "n_frames", 1) > 1
+    except OSError:  # damaged
+        return False
 
 
 def cut_white(picture: Image.Image) -> Image.Image:
@@ -84,8 +96,9 @@ def process(
     backup: Path,
     needs_cutting: dict[str, bool],
     cut: Callable[[Image.Image], Image.Image],
+    paper: bool = True,
 ) -> Path:
-    """Converts one picture and writes it to assets. Returns the path of the new file"""
+    """Converts one picture and writes it to assets. Returns the path of the new file. paper = give it a torn paper edge"""
     name = source.stem
     target = assets / f"{name}.webp"
     picture = open_upright(source)
@@ -97,8 +110,8 @@ def process(
         if name == "wipe":
             placed = wipe_band(cutout)
         else:
-            placed = fit_into(cutout, old) if old and old.mode == "RGBA" else on_new_canvas(cutout)
-        result = Image.fromarray(torn_sticker(np.asarray(placed), seed=zlib.crc32(name.encode()) % 10_000))
+            placed = fit_into(cutout, old, BORDER if paper else 0) if old and old.mode == "RGBA" else on_new_canvas(cutout)
+        result = Image.fromarray(torn_sticker(np.asarray(placed), seed=zlib.crc32(name.encode()) % 10_000)) if paper else placed
     elif name.startswith("photo_") and not old:
         result = ImageOps.contain(picture.convert("RGB"), (1400, 1400), Image.LANCZOS)
     else:
@@ -124,6 +137,11 @@ def manifest_kinds(path: Path) -> dict[str, bool]:
     for entry in data["wrapper"]:
         kinds[Path(entry["file"]).stem] = entry["removeBackground"]
     return kinds
+
+
+def manifest_look(path: Path) -> str:
+    """The look of the clip (npm run storyboard writes it down when it isn't paper)"""
+    return json.loads(path.read_text(encoding="utf-8")).get("look", "paper")
 
 
 def rembg_cutter() -> Callable[[Image.Image], Image.Image]:
@@ -153,9 +171,12 @@ def main() -> int:
     raw, assets, listing = ROOT / "raw_fg", ROOT / "public" / "assets", ROOT / "assets_manifest.json"
     raw.mkdir(exist_ok=True)
     pictures = sorted(p for p in raw.iterdir() if p.suffix.lower() in PICTURES)
-    unreadable = sorted(p.name for p in raw.iterdir() if p.suffix.lower() in UNREADABLE)
+    clips = sorted(p.name for p in raw.iterdir() if is_clip(p))
+    unreadable = sorted(p.name for p in raw.iterdir() if p.suffix.lower() in UNREADABLE and p.name not in clips)
     for name in unreadable:
         print(f"{name}: skipped, this kind of file can't be opened. Convert it to JPG or PNG first")
+    if clips:
+        print(f"{', '.join(clips)}: to use a clip as a layer, run npm run clips")
     if not pictures:
         print("There are no pictures in raw_fg/ yet. Put .png, .jpg or .webp files there and run this again")
         return 1
@@ -168,13 +189,14 @@ def main() -> int:
         print(f"{' and '.join(p.name for p in group)}: skipped, because they would all become {group[0].stem}.webp. Move the ones you don't want out of raw_fg/, or give each a name of its own")
     pictures = [p for p in pictures if len(same[p.stem.casefold()]) == 1]
     kinds = manifest_kinds(listing) if listing.exists() else {}
+    paper = not listing.exists() or manifest_look(listing) == "paper"
     cut = cut_white if "--white" in sys.argv else rembg_cutter()
     drawn = json.loads((ROOT / "scripts" / "drawn.json").read_text(encoding="utf-8"))  # library pieces drawn with code
     failed, fresh = len(unreadable) + sum(len(group) for group in twins), False
     for picture in pictures:
         needs_source = picture.stem in drawn or not (assets / f"{picture.stem}.webp").exists()
         try:
-            target = process(picture, assets, raw / "_old", kinds, cut)
+            target = process(picture, assets, raw / "_old", kinds, cut, paper)
         except (Image.DecompressionBombError, MemoryError) as error:
             failed += 1
             why = "There isn't enough memory for it" if isinstance(error, MemoryError) else f"It has more than {2 * Image.MAX_IMAGE_PIXELS // 1_000_000} million pixels, too many to open"

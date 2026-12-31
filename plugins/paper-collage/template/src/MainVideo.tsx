@@ -1,14 +1,18 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Img, Sequence, useCurrentFrame } from 'remotion';
+import { Captions } from './components/Captions';
 import { DepthScene } from './components/DepthScene';
+import { CinemaFinish, FilmFrame } from './components/FilmFrame';
 import { OuterWrapper } from './components/OuterWrapper';
 import { SoundTrack } from './components/SoundTrack';
 import { BotanicalWipe } from './components/TransitionWrapper';
 import { THEME } from './config/theme';
-import { AUDIO, SCENES, WRAPPER_CONFIG } from './data/storyboard';
+import { AUDIO, FILM, SCENES, WRAPPER_CONFIG } from './data/storyboard';
 import type { WrapperMode } from './types';
+import { LookContext } from './utils/look';
 import { GlobalPaperSvgDefs, paperTick, resolveSrc } from './utils/motion';
 import { computeTimeline, transitionFramesOf, wipeOf, type TimelineItem } from './utils/timeline';
+import { voiceLines } from './utils/voice';
 
 export type MainVideoProps = {
   enableSfx: boolean;
@@ -41,9 +45,10 @@ const PaperFinish: React.FC = () => {
   );
 };
 
-/** The whole film, without sound or frame (ContactSheet reuses it to show every scene in one picture) */
-export const Film: React.FC<{ items: TimelineItem[] }> = ({ items }) => (
-  <AbsoluteFill style={{ backgroundColor: THEME.colors.charcoal, overflow: 'hidden' }}>
+const lengthOf = (items: TimelineItem[]) => Math.max(0, ...items.map((i) => i.from + i.durationInFrames));
+
+const Scenes: React.FC<{ items: TimelineItem[] }> = ({ items }) => (
+  <>
     {items.map((item) => (
       <Sequence key={item.scene.id} from={item.from} durationInFrames={item.durationInFrames} name={item.scene.id}>
         <DepthScene
@@ -66,19 +71,46 @@ export const Film: React.FC<{ items: TimelineItem[] }> = ({ items }) => (
         </Sequence>
       );
     })}
-    <PaperFinish />
-  </AbsoluteFill>
+  </>
 );
+
+/** The whole film, without sound or frame (ContactSheet reuses it to show every scene in one picture) */
+export const Film: React.FC<{ items: TimelineItem[] }> = ({ items }) => {
+  const lines = useMemo(() => voiceLines(items), [items]);
+  const captions = FILM.captions !== false && lines.length > 0 && <Captions items={items} lines={lines} bottom={FILM.captionsBottom} />;
+  return (
+    <LookContext.Provider value={FILM.look}>
+      <AbsoluteFill style={{ backgroundColor: THEME.colors.charcoal, overflow: 'hidden' }}>
+        {FILM.look === 'anime' ? (
+          <>
+            <CinemaFinish grain={GRAIN}>
+              <Scenes items={items} />
+            </CinemaFinish>
+            {captions}
+          </>
+        ) : (
+          <>
+            <Scenes items={items} />
+            {captions}
+            <PaperFinish />
+          </>
+        )}
+        <FilmFrame film={FILM} totalFrames={lengthOf(items)} />
+      </AbsoluteFill>
+    </LookContext.Provider>
+  );
+};
 
 export const MainVideo: React.FC<MainVideoProps> = ({ enableSfx, wrapperMode }) => {
   const { items } = useMemo(() => computeTimeline(SCENES), []);
+  const lines = useMemo(() => voiceLines(items), [items]);
   return (
     <AbsoluteFill style={{ backgroundColor: THEME.colors.charcoal }}>
       <GlobalPaperSvgDefs />
       <OuterWrapper config={{ ...WRAPPER_CONFIG, mode: wrapperMode }} items={items}>
         <Film items={items} />
       </OuterWrapper>
-      {enableSfx && <SoundTrack items={items} audio={AUDIO} />}
+      {enableSfx && <SoundTrack items={items} audio={AUDIO} lines={lines} />}
     </AbsoluteFill>
   );
 };

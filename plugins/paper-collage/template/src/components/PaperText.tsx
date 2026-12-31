@@ -23,13 +23,15 @@ const TONES = {
 /** A paper strip with text and a hard shadow, like a poster */
 export const PaperStrip: React.FC<{
   seed: string;
-  text: string;
+  text?: string;
+  children?: React.ReactNode; // in place of the text: words that change while they are shown (the captions)
   size: number;
   tone?: keyof typeof TONES;
   font?: FontRole;
   rotateDeg?: number;
   delayFrames?: number;
-}> = ({ seed, text, size, tone = 'dark', font = 'display', rotateDeg = 0, delayFrames = 0 }) => {
+  light?: string; // only the plates of the anime look use it
+}> = ({ seed, text, children, size, tone = 'dark', font = 'display', rotateDeg = 0, delayFrames = 0 }) => {
   const { fps, pFrame, since } = usePaperTime();
   const e = getEntry('STAMP', since(delayFrames), fps);
   if (e.opacity <= 0) return null;
@@ -60,7 +62,7 @@ export const PaperStrip: React.FC<{
           padding: `${size * (font === 'serifItalic' ? 0.24 : 0.1)}px ${(size * STRIP_PAD) / 2}px ${size * 0.14}px`,
         }}
       >
-        {text}
+        {children ?? text}
       </div>
     </div>
   );

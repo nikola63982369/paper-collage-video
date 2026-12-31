@@ -5,12 +5,15 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { ROOT, loadTs } from '../scripts/load_ts.mjs';
 
-const { SCENES, AUDIO } = await loadTs('src/data/storyboard.ts');
+const { FILM, SCENES, AUDIO } = await loadTs('src/data/storyboard.ts');
 const { computeTimeline } = await loadTs('src/utils/timeline.ts');
-const { LOUD_SFX, musicVolumeAt, sfxVolumeOf, withSfx } = await loadTs('src/utils/sound.ts');
+const { LOUD_SFX, SOUNDS, musicVolumeAt, sfxVolumeOf, withSfx } = await loadTs('src/utils/sound.ts');
 const { SoundTrack } = await loadTs('src/components/SoundTrack.tsx');
-const line = computeTimeline(SCENES);
-const { items, totalFrames } = line;
+const { voiceLines } = await loadTs('src/utils/voice.ts');
+const timeline = computeTimeline(SCENES);
+const { items, totalFrames } = timeline;
+const lines = voiceLines(items);
+const line = { ...timeline, lines };
 
 const wav = (src) => {
   const b = readFileSync(path.join(ROOT, 'public', src));
@@ -48,7 +51,7 @@ const loudestAt = ({ mono, rate }) => {
   return where;
 };
 
-const used = [...new Set([AUDIO.bedSrc, AUDIO.musicSrc, AUDIO.voiceSrc, ...SCENES.flatMap((s) => (s.sfx ?? []).map((c) => c.src))])].filter(Boolean);
+const used = [...new Set([AUDIO.bedSrc, AUDIO.musicSrc, AUDIO.voiceSrc, ...lines.map((l) => l.voice.file), ...SCENES.flatMap((s) => (s.sfx ?? []).map((c) => c.src))])].filter(Boolean);
 
 test('every sound file is 48kHz, isn\'t silent and doesn\'t clip', () => {
   for (const src of used) {
@@ -60,6 +63,15 @@ test('every sound file is 48kHz, isn\'t silent and doesn\'t clip', () => {
   }
 });
 
+test('the kit has every sound that a look plays by itself, and each of them starts at once', () => {
+  for (const src of new Set(Object.values(SOUNDS).flatMap(Object.values).map((name) => `sfx/${name}.wav`))) {
+    const a = wav(src);
+    const first = a.mono.findIndex((v) => Math.abs(v) > 0.05) / a.rate;
+    assert.ok(first >= 0 && first < 1 / 24, `${src} starts after ${first.toFixed(3)} s, so it would be late`);
+    assert.ok(a.seconds <= 2, `${src} is ${a.seconds} s long`);
+  }
+});
+
 test('transition sounds are loudest in the middle of the cut (within 2 frames)', () => {
   // From the start of the sound to the middle of the transition: whip 3 + 3.5, zoom 5 + 4, flowers 2 + 5 (the cut is where the flowers cover the screen)
   assert.deepEqual(LOUD_SFX, {
@@ -67,6 +79,7 @@ test('transition sounds are loudest in the middle of the cut (within 2 frames)',
     'sfx/riser_whoosh.wav': 9,
     'sfx/paper_rustle.wav': 7,
     'sfx/thud_soft.wav': 0,
+    'sfx/impact_boom.wav': 0,
   });
   for (const [src, frames] of Object.entries(LOUD_SFX)) {
     const got = loudestAt(wav(src)) * 24;
@@ -112,7 +125,7 @@ test('background sound and music that loop have no jump where they join', () => 
 
 const LIMIT = 10 ** (-1.2 / 20);
 /** Mixes the sound of the whole clip the way the render does. Returns the peak, and the level of the music or voice at which nothing clips */
-const mixDown = (audio, read = wav, { items, totalFrames } = line) => {
+const mixDown = (audio, read = wav, { items, totalFrames, lines = [] } = line) => {
   const perFrame = 48000 / 24;
   const empty = () => [0, 1].map(() => new Float32Array(totalFrames * perFrame));
   const layers = { music: empty(), voice: empty(), rest: empty() };
@@ -126,11 +139,12 @@ const mixDown = (audio, read = wav, { items, totalFrames } = line) => {
     }
   };
   if (audio.bedSrc) lay(layers.rest, audio.bedSrc, 0, () => audio.bedVolume, true);
-  if (audio.musicSrc) lay(layers.music, audio.musicSrc, 0, (f) => musicVolumeAt(f, items, audio), true);
+  if (audio.musicSrc) lay(layers.music, audio.musicSrc, 0, (f) => musicVolumeAt(f, items, audio, lines), true);
   if (audio.voiceSrc) lay(layers.voice, audio.voiceSrc, 0, () => audio.voiceVolume ?? 1);
-  for (const { scene, from } of items) for (const c of scene.sfx ?? []) lay(layers.rest, c.src, Math.max(0, from + c.atFrame), () => sfxVolumeOf(c, audio));
+  for (const l of lines) lay(layers.voice, l.voice.file, l.from, () => audio.voiceVolume ?? 1);
+  for (const { scene, from } of items) for (const c of scene.sfx ?? []) lay(layers.rest, c.src, Math.max(0, from + c.atFrame), () => sfxVolumeOf(c, audio, lines));
 
-  const main = audio.voiceSrc ? 'voice' : 'music';
+  const main = audio.voiceSrc || lines.length ? 'voice' : 'music';
   let [peak, where, keep] = [0, 0, 1];
   for (const c of [0, 1])
     for (let i = 0; i < totalFrames * perFrame; i++) {
@@ -153,25 +167,28 @@ test('with music and voice mixed in, the clip never peaks above -1.2 dBFS (room 
 
 test('music or a voice at full level is caught, and at the suggested level nothing clips', () => {
   const full = { raw: Int16Array.from({ length: 48000 * 2 * 20 }, (_, i) => 32767 * Math.sin((i >> 1) / 20)) };
-  const read = (src) => (src.startsWith('test/') ? full : wav(src));
+  const oneLine = { raw: full.raw.subarray(0, 48000 * 2) };
+  const read = (src) => (src === 'test/line.wav' ? oneLine : src.startsWith('test/') ? full : wav(src));
   // The test has its own timeline, so the result doesn't depend on the storyboard of a clip
   const camera = { scaleFrom: 1, scaleTo: 1.05 };
   const board = ['WHIP_PAN_LEFT', 'ZOOM_PUSH', 'SMASH_CUT'].map((transitionOut, i) => ({ id: `t${i}`, voiceover: '', camera, bgSrc: '', beats: 4, subtitleBottom: 'label', transitionOut }));
   const own = computeTimeline(board);
   const fixed = { ...own, items: own.items.map((it) => ({ ...it, scene: withSfx(it.scene, it.from) })) };
-  for (const [audio, name] of [
+  for (const clip of [
     [{ ...AUDIO, voiceSrc: undefined, musicSrc: 'test/song.wav', musicVolume: 0.95 }, 'musicVolume'],
     [{ ...AUDIO, voiceSrc: 'test/voice.wav', voiceVolume: undefined }, 'voiceVolume'],
+    [{ ...AUDIO, voiceSrc: undefined, voiceVolume: undefined }, 'voiceVolume', own.items.map((i) => ({ id: i.scene.id, voice: { file: 'test/line.wav' }, from: i.from + 5, to: i.from + 40, room: 0 }))],
   ]) {
-    const mix = mixDown(audio, read, fixed);
+    const [audio, name, lines] = clip;
+    const mix = mixDown(audio, read, { ...fixed, lines });
     assert.ok(mix.dB > -1.2 && mix.name === name && mix.value >= 0.4, howToFix(mix));
-    assert.ok(mixDown({ ...audio, [name]: mix.value }, read, fixed).dB <= -1.2, name);
+    assert.ok(mixDown({ ...audio, [name]: mix.value }, read, { ...fixed, lines }).dB <= -1.2, name);
   }
 });
 
 test('the voiceover plays at voiceVolume (left out = full level)', () => {
   const volumeOf = (more) => {
-    const { children } = SoundTrack({ items: [], audio: { ...AUDIO, voiceVolume: undefined, voiceSrc: 'https://example.com/voice.wav', ...more } }).props;
+    const { children } = SoundTrack({ items: [], lines: [], audio: { ...AUDIO, voiceVolume: undefined, voiceSrc: 'https://example.com/voice.wav', ...more } }).props;
     return children.flat().find((c) => c?.props?.src?.endsWith('voice.wav')).props.volume;
   };
   assert.equal(volumeOf({ voiceVolume: 0.6 }), 0.6);
@@ -201,7 +218,7 @@ test('with a voiceover, sound effects drop to half and don\'t drown the speech',
   const cue = { src: 'https://example.com/pop.wav', atFrame: 0, volume: 0.6 };
   const line = [{ scene: { id: 'a', sfx: [cue] }, from: 0, durationInFrames: 24 }];
   const levelOf = (voiceSrc) => {
-    const { children } = SoundTrack({ items: line, audio: { ...AUDIO, musicSrc: undefined, voiceSrc } }).props;
+    const { children } = SoundTrack({ items: line, lines: [], audio: { ...AUDIO, musicSrc: undefined, voiceSrc } }).props;
     return children.flat().find((c) => c?.props?.name === cue.src).props.children.props.volume;
   };
   assert.equal(levelOf(undefined), 0.6);

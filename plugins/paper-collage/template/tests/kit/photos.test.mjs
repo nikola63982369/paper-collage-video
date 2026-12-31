@@ -53,6 +53,55 @@ test('Wikimedia Commons: large pictures are downloaded at the 1920 px size the s
   assert.equal(file(5000, 'Cup.jpg', undefined), `${at}/a/ab/Cup.jpg`);
 });
 
+test('a background has to fill the tall screen after cropping: at least 1080 wide and 1920 high', () => {
+  const photo = (width, height) => ({ title: `${width}x${height}`, creator: 'Ann', license: 'cc0', license_version: '1.0', foreign_landing_url: 'https://photos.example/1', url: 'https://photos.example/1.jpg', width, height });
+  const results = [photo(1080, 1920), photo(2560, 1440), photo(3000, 2000), photo(1000, 3000), photo(1920, 1080), photo(4000, 1919)];
+  assert.deepEqual(fromOpenverse({ results }, { background: true }).map((p) => p.title), ['1080x1920', '3000x2000']);
+  assert.equal(fromOpenverse({ results }).length, 6, 'an ordinary search takes them all');
+});
+
+test('Wikimedia Commons: a background is downloaded at the smallest size kept ready that is still high enough, because a wide picture loses its sides', () => {
+  const at = 'https://upload.wikimedia.org/wikipedia/commons';
+  const file = (width, height) => fromCommons({ query: { pages: { 1: { title: 'File:Sky.jpg', imageinfo: [{ width, height, url: `${at}/a/ab/Sky.jpg`, thumburl: `${at}/thumb/a/ab/Sky.jpg/500px-Sky.jpg`, descriptionurl: 'https://commons.wikimedia.org/wiki/File:Sky.jpg',
+    extmetadata: { LicenseShortName: { value: 'CC0' } } }] } } } }, { background: true })[0]?.file.replace(at, '');
+  assert.equal(file(6000, 4000), '/thumb/a/ab/Sky.jpg/3840px-Sky.jpg', '1920 px wide would only be 1280 high');
+  assert.equal(file(4000, 6000), '/thumb/a/ab/Sky.jpg/1920px-Sky.jpg');
+  assert.equal(file(3000, 2200), '/a/ab/Sky.jpg', 'no smaller size is high enough');
+  assert.equal(file(12000, 4000), '/a/ab/Sky.jpg', 'a panorama has only its full size');
+  assert.equal(file(3000, 1900), undefined);
+});
+
+test('npm run photos background: asks both sites for large pictures only, and the one you choose is saved under a name that keeps its background', (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+  writeFileSync(path.join(dir, 'web.mjs'), `import { appendFileSync } from 'node:fs';
+    globalThis.fetch = async (url) => {
+      appendFileSync(${JSON.stringify(path.join(dir, 'asked.txt'))}, decodeURIComponent(String(url)).replaceAll('+', ' ') + '\\n');
+      return String(url).startsWith('https://api.openverse.org')
+        ? new Response(JSON.stringify({ results: [[1600, 1200], [3000, 4000]].map(([width, height], i) => ({ title: 'Temple ' + i, creator: 'Ann', license: 'cc0', license_version: '1.0', foreign_landing_url: 'https://photos.example/' + i, url: 'https://photos.example/' + i + '.jpg', width, height })) }))
+        : String(url).includes('commons.wikimedia.org') ? new Response('{}') : new Response('picture');
+    };`);
+  const run = (...args) => spawnSync(process.execPath, ['--import', pathToFileURL(path.join(dir, 'web.mjs')).href, path.join(dir, 'scripts', 'find_photos.mjs'), ...args], { encoding: 'utf8' });
+  const list = run('background', 'temple at night');
+  assert.equal(list.status, 0, list.stderr);
+  assert.match(list.stdout, /^ 1  CC0        3000×4000  Temple 1 /);
+  assert.doesNotMatch(list.stdout, /Temple 0/);
+  const asked = readFileSync(path.join(dir, 'asked.txt'), 'utf8');
+  assert.match(asked, /openverse[^\n]*q=temple at night&[^\n]*size=large/);
+  assert.match(asked, /commons[^\n]*temple at night filetype:bitmap filew:>1079 fileh:>1919 /);
+  const got = run('get', '1', 'temple');
+  assert.deepEqual(readdirSync(path.join(dir, 'raw_fg')), ['bg_temple.jpg'], 'remove_bg.py crops names that start with bg_ and leaves their background in');
+  assert.match(got.stdout, /bg_temple: \{ title: 'Temple 1'/);
+  assert.equal(run('get', '1', 'bg_other').status, 0);
+  assert.deepEqual(readdirSync(path.join(dir, 'raw_fg')), ['bg_other.jpg', 'bg_temple.jpg'], 'the start of the name isn\'t added twice');
+  // An ordinary search after that goes back to ordinary names
+  run('temple');
+  run('get', '1', 'cup');
+  assert.ok(readdirSync(path.join(dir, 'raw_fg')).includes('cup.jpg'));
+  assert.match(run('background').stderr, /Usage: [^\n]*npm run photos background "search words in English"/);
+});
+
 test('a download never overwrites a picture the user put in raw_fg/, even with another file extension', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'photos-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -148,6 +197,7 @@ test('control codes hidden in a picture\'s title can\'t disturb the terminal, an
 
 test('the credit entry can be pasted into credits.ts as it is, even when a title has quotes or line breaks', () => {
   const line = creditLine('boat', { title: "Ann's \n\"boat\"", author: 'O\'Hara', license: 'CC BY 2.0', page: 'https://example.com/1' });
+  assert.deepEqual(Object.keys(new Function(`return { ${creditLine('20260415_1', { title: 'Boat', author: 'Ann', license: 'CC0', page: 'https://example.com/1' })} }`)()), ['20260415_1'], 'a phone names photos after the date');
   assert.deepEqual(new Function(`return { ${line} }`)(), { boat: { title: 'Ann\'s "boat"', author: "O'Hara", license: 'CC BY 2.0', page: 'https://example.com/1' } });
 });
 

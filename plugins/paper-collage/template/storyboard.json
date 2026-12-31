@@ -23,7 +23,8 @@
     "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial photograph with natural texture and color, soft diffused daylight from the upper left",
     "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
     "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, crisp sharp edges, NO shadow, NO text, NO watermark, vintage botanical field-guide illustration",
-    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight"
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+    "clipSuffix": "one subject with nothing behind it (see-through background) and room on every side, crisp sharp silhouette edges, NO ground shadow, NO text, NO watermark, ultra-realistic editorial footage with natural texture and color, soft diffused daylight from the upper left"
   },
   "scenes": [
     {
@@ -126,6 +127,83 @@
           }
         ]
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.65
+        },
+        {
+          "z": 2,
+          "name": "cloud1",
+          "depth": 0.45
+        },
+        {
+          "z": 3,
+          "name": "cloud2",
+          "depth": 0.5
+        },
+        {
+          "z": 4,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 5,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 6,
+          "name": "birds",
+          "depth": 0.7
+        },
+        {
+          "z": 7,
+          "name": "hills",
+          "depth": 0.92
+        },
+        {
+          "z": 8,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 9,
+          "name": "plane",
+          "depth": 1.25
+        },
+        {
+          "z": 10,
+          "name": "flower_l",
+          "depth": 1.25
+        },
+        {
+          "z": 11,
+          "name": "flower_r",
+          "depth": 1.25
+        },
+        {
+          "z": 12,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 13,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 14,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "WHIP_PAN_H",
         "direction": "LEFT",
@@ -240,6 +318,73 @@
           "prompt": "Dense band of colorful layered paper flowers and dark green leaves filling the frame edge to edge, {{wipeSuffix}}"
         }
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "fern",
+          "depth": 0.75
+        },
+        {
+          "z": 2,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 3,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 4,
+          "name": "cloth",
+          "depth": 0.94
+        },
+        {
+          "z": 5,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 6,
+          "name": "badge",
+          "depth": 1.25
+        },
+        {
+          "z": 7,
+          "name": "pencil",
+          "depth": 1.25
+        },
+        {
+          "z": 8,
+          "name": "cup",
+          "depth": 1.25
+        },
+        {
+          "z": 9,
+          "name": "near",
+          "depth": 1.25
+        },
+        {
+          "z": 10,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 11,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 12,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "BOTANICAL_WIPE",
         "direction": "UP",
@@ -377,6 +522,83 @@
           }
         ]
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.65
+        },
+        {
+          "z": 2,
+          "name": "cloud",
+          "depth": 0.5
+        },
+        {
+          "z": 3,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 4,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 5,
+          "name": "ground",
+          "depth": 0.94
+        },
+        {
+          "z": 6,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 7,
+          "name": "badge",
+          "depth": 1.25
+        },
+        {
+          "z": 8,
+          "name": "print1",
+          "depth": 1.25
+        },
+        {
+          "z": 9,
+          "name": "print2",
+          "depth": 1.25
+        },
+        {
+          "z": 10,
+          "name": "near_l",
+          "depth": 1.25
+        },
+        {
+          "z": 11,
+          "name": "near_r",
+          "depth": 1.25
+        },
+        {
+          "z": 12,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 13,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 14,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "SMASH_CUT",
         "direction": null,
@@ -446,6 +668,33 @@
         },
         "props": []
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 2,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 3,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 4,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "SMASH_CUT",
         "direction": null,
@@ -568,6 +817,83 @@
           }
         ]
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.65
+        },
+        {
+          "z": 2,
+          "name": "moon",
+          "depth": 0.4
+        },
+        {
+          "z": 3,
+          "name": "cloud",
+          "depth": 0.5
+        },
+        {
+          "z": 4,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 5,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 6,
+          "name": "lights",
+          "depth": 1.05
+        },
+        {
+          "z": 7,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 8,
+          "name": "badge",
+          "depth": 1.25
+        },
+        {
+          "z": 9,
+          "name": "star",
+          "depth": 1.25
+        },
+        {
+          "z": 10,
+          "name": "near_l",
+          "depth": 1.25
+        },
+        {
+          "z": 11,
+          "name": "near_r",
+          "depth": 1.25
+        },
+        {
+          "z": 12,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 13,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 14,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "ZOOM_PUSH_BLUR",
         "direction": "IN",
@@ -693,6 +1019,53 @@
           }
         ]
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "note",
+          "depth": 1
+        },
+        {
+          "z": 2,
+          "name": "newspaper page",
+          "depth": 1
+        },
+        {
+          "z": 3,
+          "name": "stamp",
+          "depth": 1.25
+        },
+        {
+          "z": 4,
+          "name": "scissors",
+          "depth": 1.25
+        },
+        {
+          "z": 5,
+          "name": "pencil",
+          "depth": 1.25
+        },
+        {
+          "z": 6,
+          "name": "flower",
+          "depth": 1.25
+        },
+        {
+          "z": 7,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 8,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "WHIP_PAN_H",
         "direction": "RIGHT",
@@ -818,6 +1191,83 @@
           }
         ]
       },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.35
+        },
+        {
+          "z": 1,
+          "name": "cloud1",
+          "depth": 0.5
+        },
+        {
+          "z": 2,
+          "name": "cloud2",
+          "depth": 0.5
+        },
+        {
+          "z": 3,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 4,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 5,
+          "name": "sun",
+          "depth": 0.94
+        },
+        {
+          "z": 6,
+          "name": "hills",
+          "depth": 0.96
+        },
+        {
+          "z": 7,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 8,
+          "name": "heart1",
+          "depth": 1.25
+        },
+        {
+          "z": 9,
+          "name": "heart2",
+          "depth": 1.25
+        },
+        {
+          "z": 10,
+          "name": "flower_l",
+          "depth": 1.25
+        },
+        {
+          "z": 11,
+          "name": "flower_r",
+          "depth": 1.25
+        },
+        {
+          "z": 12,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 13,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 14,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
       "transitionOut": {
         "type": "SMASH_CUT",
         "direction": null,

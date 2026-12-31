@@ -78,6 +78,14 @@ This one came from a single command and uses only pieces from the library. Each 
 /paper-collage:make How to brew pour-over coffee in 4 steps
 ```
 
+### A hungry cat and a noodle cart
+
+The kit has a second look: drawn characters in front of painted skies, with light, steam and petals between the layers. This example has 21 or 22 layers in every scene, and its text is in English. Every drawing and every sound in it is made by code, so you can use them as freely as the paper pieces. Ask for "the anime look" in Claude Code, or start from the project itself:
+
+```
+node paper-collage-video/plugins/paper-collage/scripts/new_project.mjs my-clip --example evening-noodles
+```
+
 ## 63 paper pieces
 
 <p align="center"><img src="docs/pieces.webp" width="100%" alt="All 63 paper pieces laid out on a cutting mat: backgrounds, skies, cities, everyday objects, coffee gear, food, flowers and notepaper"></p>
@@ -89,17 +97,37 @@ Every piece is drawn by code. You can use them in your own videos and pictures w
 - **Thai text stays intact.** Vowels and tone marks sit where they should and never get cut off. Big words scale to fit the screen.
 - **Music and sound effects are made by code** and timed to what happens in the picture.
 - **Text stays clear of the app's buttons** and on screen long enough to read. A test warns you when it doesn't.
+- **Captions follow your voice.** Record the lines on your phone, and the words light up as you say them. This works in Thai too.
+- **Your own video clips can be a layer,** as a background, as a cut-out piece, or inside a paper frame.
 - **The file plays on phones.** Bitrate, keyframes and format are set for phones, then checked after every render.
+- **You can finish it in another program.** `npm run handoff` saves the picture, the voice, the music and the effects separately, with a timeline that DaVinci Resolve opens.
+
+## Cutting your own footage
+
+You can also start from a recording, such as a talk, an interview or a lesson:
+
+```
+/paper-collage:cut talk.mov
+```
+
+Claude reads what is said, takes out the pauses, the slips and the repeated takes, puts the best parts in order, and plans pictures to go on top. You get a timeline and captions to open in DaVinci Resolve, where you finish the color and the sound. Apart from Claude Code, every tool on the way is free: the words are transcribed on your computer, and the free edition of Resolve exports up to 4K without a watermark. On Linux, that edition can't open what most phones and cameras record. [The guide](plugins/paper-collage/skills/cut/references/editors.md) shows how to install the tools, what each one is best at, and what to do on Linux.
+
+We haven't been able to open a timeline in DaVinci Resolve ourselves. We've checked it against the definition of the format, and with another program that reads it. If something looks wrong in yours, [tell us](https://github.com/nikola63982369/paper-collage-video/issues).
 
 ## Commands in Claude Code
 
 | Command | What it does |
 |---|---|
 | `/paper-collage:make topic` | Makes a clip from start to finish, or edits one you've made with this kit |
+| `/paper-collage:cut recording.mov` | Cuts recorded footage, and writes a timeline and captions for DaVinci Resolve |
 | `/paper-collage:check file.mp4` | Finds out why an MP4 won't play on a phone and makes a copy that will. It works on clips from any program |
 | `/paper-collage:share file.mp4` | Builds a web page where people can play and download the clip |
 
-`check` and `share` need ffmpeg. Either install it on your computer, or run them from a clip folder where you've already run `npm install`.
+`cut`, `check` and `share` need ffmpeg. Either install it on your computer, or run them from a clip folder where you've already run `npm install`.
+
+## Other coding agents
+
+Codex, Cursor, GitHub Copilot and other agents that can run commands can follow the same guides. Clone this repository, open its folder in your agent, and ask for a clip about your topic. It finds the instructions in [AGENTS.md](AGENTS.md). For Gemini CLI, first add `AGENTS.md` to `context.fileName` in its settings. So far we've only tried the kit with Claude Code.
 
 ## Without Claude
 
@@ -119,16 +147,23 @@ You can change the text, the timing and any piece from the library in one file, 
 |---|---|
 | `npm run dev` | Opens a preview in your browser, where you can scrub through the clip |
 | `npm run sheet` | Puts the cover and every scene into one picture, `out/sheet.jpg` |
+| `npm run strip` | Shows six moments of every scene in `out/strip.jpg` |
 | `npm run storyboard`, then `npm test` | Checks that people have time to read the text, that it stays inside the safe area, that photos are credited, and that every number on screen has a source in `facts.json` |
+| `npm run qa` | Runs the three checks above in one go |
 | `npm run render` | Renders the clip and checks the file |
 | `npm run render:workspace` | Renders the version with a BEFORE / AFTER frame around it |
 | `npm run photos "coffee cup"` | Finds free photos you're allowed to use, each with its credit line |
+| `npm run photos background "night sky"` | Finds only photos that are large enough to fill the screen |
+| `npm run clips` | Gets the video clips in `raw_fg/` ready to be a layer |
+| `npm run voice` | Turns the recordings in `raw_voice/` into a voiceover with captions |
+| `npm run handoff` | Saves the picture and the sounds separately, with a timeline for an editing program |
+| `npm run cut talk.mov` | Lists the parts of a recording in which someone talks. `npm run cut cut_list.json` turns the list into a timeline and captions |
 
 Rendering doesn't use Python. You need it only to cut out photos, draw new pieces, make new sounds, change the font of the big words, or redraw the BEFORE sketch for your own clip. The model that cuts out photos takes about 10 GB of memory. If the photo has a plain white background, `python scripts/remove_bg.py --white` does the job without the model.
 
 ## Where your data goes
 
-Rendering and file checks happen on your computer. These are the only steps that go online:
+Rendering, cutting, file checks, voice, captions and clips are all handled on your computer. These are the only steps that go online:
 
 | When | What happens |
 |---|---|
@@ -136,6 +171,7 @@ Rendering and file checks happen on your computer. These are the only steps that
 | You run `npm install`, or render for the first time | The programs it needs are downloaded |
 | You run `npm run dev` | It asks npm whether there's a newer version of Remotion, and asks Remotion's site (bugs.remotion.dev) about known bugs in the version you have |
 | You set up photo cut-outs | Python packages and a model of about 1 GB are downloaded |
+| You cut footage with `cut` | A speech model of about 600 MB is downloaded once. The recording itself isn't uploaded, unless you choose to use Cardboard. But Claude reads what is said in it and looks at some of its pictures, so those are sent to Claude |
 | You search for photos | Your search words go to Openverse and Wikimedia Commons. Small previews of the results are downloaded, and so is the photo you pick, from the sites that host them |
 | You make a page with `share` | The clip goes online as a link only after you say yes. The page loads a font from Google Fonts when someone opens it |
 

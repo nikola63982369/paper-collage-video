@@ -5,6 +5,7 @@ import type { FontRole, NewspaperConfig } from '../types';
 import { emOf, stacked } from '../utils/heroSize';
 import { getEntry, getPaperJitter, resolveSrc, usePaperTime } from '../utils/motion';
 import { pieceOf } from '../utils/pieceOf';
+import { Shot } from './Picture';
 
 const INK = '#231F1E';
 
@@ -93,8 +94,9 @@ export const Newspaper: React.FC<{ config: NewspaperConfig; seed: string }> = ({
           {config.headline}
         </div>
         <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', borderTop: rule, paddingTop: '1.2cqw' }}>
-          <Img
-            src={resolveSrc(config.photoSrc)}
+          <Shot
+            src={config.photoSrc}
+            at={since(config.delayFrames ?? 0)}
             style={{ flex: '1 1 0', minHeight: 0, width: '100%', boxSizing: 'border-box', objectFit: photoFit(config.photoSrc), border: `2px solid ${INK}` }}
           />
           <div style={{ ...type(TYPE.caption), textAlign: 'right' }}>{config.photoCaption}</div>

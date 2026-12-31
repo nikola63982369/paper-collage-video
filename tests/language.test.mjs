@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const PLUGIN = 'plugins/paper-collage/';
 const TEMPLATE = `${PLUGIN}template/`;
 const FOOD = `${PLUGIN}examples/bangkok-thai-food/`;
+const NOODLES = `${PLUGIN}examples/evening-noodles/`;
 const THAI = /[\u0E00-\u0E7F]/;
 const WHY = {
   // Text that people see in a Thai clip or on the Thai page
@@ -20,9 +21,11 @@ const WHY = {
   [`${TEMPLATE}scripts/export_storyboard.mjs`]: 'writes the caption for a Thai clip',
   [`${TEMPLATE}assets_manifest.json`]: 'names the Thai label for a stand-in picture',
   [`${FOOD}assets_manifest.json`]: 'names the Thai label for a stand-in picture',
+  [`${NOODLES}assets_manifest.json`]: 'names the Thai label for a stand-in picture',
   [`${PLUGIN}skills/share/page.th.json`]: 'the Thai version of the share page',
   // Thai letters that the code measures, counts or keeps together
   [`${TEMPLATE}scripts/facts.mjs`]: 'Thai units, digits and vowels',
+  [`${TEMPLATE}scripts/speech.mjs`]: 'Thai digits, and how Thai words are split and timed',
   [`${TEMPLATE}scripts/measure_font.py`]: 'counts the Thai letters in a font',
   [`${TEMPLATE}src/config/display_widths.json`]: 'the width of every letter in the font',
   [`${TEMPLATE}src/components/PaperText.tsx`]: 'a word that shows why Thai needs more room',
@@ -33,12 +36,18 @@ const WHY = {
   [`${TEMPLATE}tests/timeline.test.mjs`]: 'Thai words to place on the screen',
   [`${TEMPLATE}tests/facts.test.mjs`]: 'Thai sentences with numbers',
   [`${TEMPLATE}tests/export.test.mjs`]: 'the caption for a Thai clip',
+  [`${TEMPLATE}tests/voice.test.mjs`]: 'a line said in Thai',
+  [`${TEMPLATE}tests/kit/voice.test.mjs`]: 'lines said in Thai',
+  [`${TEMPLATE}tests/kit/captions.test.mjs`]: 'Thai captions to split into lines',
+  [`${TEMPLATE}tests/kit/cut.test.mjs`]: 'Thai file names, and lines said in Thai',
+  [`${TEMPLATE}tests/kit/handoff.test.mjs`]: 'lines said in Thai',
   [`${TEMPLATE}tests/test_remove_bg.py`]: 'Thai file names',
   [`${TEMPLATE}tests/kit/photos.test.mjs`]: 'a Thai file name',
   [`${TEMPLATE}tests/kit/playback.test.mjs`]: 'Thai file names',
   'tests/new_project.test.mjs': 'Thai folder names',
   'tests/build_page.test.mjs': 'a Thai title, Thai file names and the Thai page',
   [`${PLUGIN}skills/make/evals/evals.json`]: 'one request typed in Thai, and Thai words to put on screen',
+  [`${PLUGIN}skills/cut/evals/evals.json`]: 'one request typed in Thai',
 };
 const files = readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile()).map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice(root.length))

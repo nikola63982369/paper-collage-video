@@ -1,11 +1,11 @@
 // Makes storyboard.json, assets_manifest.json and CREDITS.md from the code in src/data
 //   node scripts/export_storyboard.mjs           writes the files
 //   node scripts/export_storyboard.mjs --check   checks that the files match the code, and writes nothing
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { textsOf } from './facts.mjs';
 import { ROOT, isMain, loadTs } from './load_ts.mjs';
+import { fingerprint } from './root.mjs';
 
 /** Link to the license (your own pictures, pictures used with permission and AI pictures have no license page) */
 const licenseUrl = (license) =>
@@ -22,14 +22,34 @@ const siteOf = (page) => {
 const TOKEN = { bg: 'bgSuffix', fg: 'fgCutoutSuffix', prop: 'propSuffix', wipe: 'wipeSuffix', photo: 'photoSuffix' };
 
 const stem = (src) => path.basename(src).replace(/\.\w+$/, '');
+const isClip = (src) => /\.(mp4|webm)$/i.test(src ?? '');
 const round = (n) => Math.round(n * 1000) / 1000;
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
-const fingerprint = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
 
-const cameraOf = (scene) => {
+/** What each look calls itself, and what happened to the pictures in it */
+const LOOK_WORDS = {
+  paper: {
+    preset: 'PAPER_COLLAGE',
+    replace: 'It removes the background, adds a torn paper edge and replaces the old file at the same size',
+    changed: '(background removed, recolored, paper edge added)',
+    changedThai: '(ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว)',
+    everyPicture: 'background removed, recolored, and a halftone pattern or a torn paper edge added',
+    overall: 'the paper texture',
+  },
+  anime: {
+    preset: 'ANIME_2_5D',
+    replace: 'It removes the background and replaces the old file at the same size',
+    changed: '(background removed, recolored)',
+    changedThai: '(ตัดพื้นหลังและปรับสีแล้ว)',
+    everyPicture: 'background removed and recolored',
+    overall: 'the film grain',
+  },
+};
+
+const cameraOf = (scene, trembles) => {
   const { camera: c } = scene;
   const move = c.scaleTo >= c.scaleFrom ? 'PUSH_IN' : 'PULL_OUT';
-  return { type: scene.isFlatLay ? `OVERHEAD_${move}` : move, ...c, jitterEnabled: true };
+  return { type: scene.isFlatLay ? `OVERHEAD_${move}` : move, ...c, jitterEnabled: trembles };
 };
 
 const transitionOf = (scene, frames) => {
@@ -60,6 +80,7 @@ const loadProject = async () => ({
   ...(await loadTs('src/data/storyboard.ts')),
   PIECES: (await loadTs('src/data/pieces.ts')).PIECES,
   CREDITS: (await loadTs('src/data/credits.ts')).CREDITS,
+  VOICES: (await loadTs('src/utils/voice.ts')).VOICES,
   FACTS: readFacts(),
   KIT_SOUNDS: kitSounds(),
 });
@@ -102,12 +123,19 @@ const refuseReplaced = async () => {
 };
 
 export const buildFiles = async (project) => {
-  const { TITLE, SCENES, WRAPPER_CONFIG, AUDIO, PIECES, CREDITS, FACTS, KIT_SOUNDS } = project ?? (await loadProject());
-  const { STYLE_TOKENS } = await loadTs('src/config/style.ts');
+  const { TITLE, FILM, SCENES, WRAPPER_CONFIG, AUDIO, PIECES, CREDITS, FACTS, KIT_SOUNDS, VOICES = {} } = project ?? (await loadProject());
+  const look = FILM?.look ?? 'paper'; // a storyboard from before there were looks has no FILM
+  const words = LOOK_WORDS[look];
+  const STYLE_TOKENS = (await loadTs('src/config/style.ts')).STYLE_TOKENS[look];
+  const { LOOKS } = await loadTs('src/config/looks.ts');
+  const { layersOf } = await loadTs('src/utils/effects.ts');
   const { THEME } = await loadTs('src/config/theme.ts');
   const { computeTimeline, transitionFramesOf, wipeOf } = await loadTs('src/utils/timeline.ts');
   const { heroColorOf } = await loadTs('src/utils/heroSize.ts');
+  const { voiceLines } = await loadTs('src/utils/voice.ts');
   const { items, totalFrames } = computeTimeline(SCENES);
+  const lines = voiceLines(items, VOICES);
+  const voiceSrc = AUDIO.voiceSrc ?? (lines.length ? 'voice/' : undefined);
   const { fps, posterizeFps } = THEME.timing;
 
   const pieceOf = (src) => {
@@ -118,7 +146,8 @@ export const buildFiles = async (project) => {
     if (piece.from?.length === 0) throw new Error(`The picture "${stem(src)}" has an empty "from" in its entry, so nobody gets credit for it. Write the name of its source there, as listed in src/data/credits.ts, or leave out "from" if you drew the picture with code`);
     return piece;
   };
-  const shortPrompt = (src) => `${pieceOf(src).prompt}, {{${TOKEN[pieceOf(src).kind]}}}`;
+  const tokenOf = (src) => (isClip(src) && !['bg', 'photo'].includes(pieceOf(src).kind) ? 'clipSuffix' : TOKEN[pieceOf(src).kind]);
+  const shortPrompt = (src) => `${pieceOf(src).prompt}, {{${tokenOf(src)}}}`;
 
   // ---------------------------------------------------------------- storyboard.json
   const scenes = items.map(({ scene: s, from, durationInFrames }) => ({
@@ -130,13 +159,15 @@ export const buildFiles = async (project) => {
     ...(s.isFlashBeat && { flashBeat: true }),
     ...(s.isFlatLay && { flatLay: true }),
     voiceover: s.voiceover,
+    ...lines.filter((l) => l.id === s.id).map((l) => ({ voice: { file: l.voice.file, startFrame: l.from, endFrame: l.to } }))[0],
     heroWord: s.heroWord ?? s.newspaper?.headline.replace('\n', ' ') ?? null,
-    heroWordColor: s.heroWord ? heroColorOf(s) : null,
+    heroWordColor: s.heroWord ? heroColorOf(s, look) : null,
     heroWordYPercent: s.heroWordYPercent ?? null,
     subtitle: s.subtitleTop ?? null,
     label: s.subtitleBottom ?? null,
     stickers: (s.stickers ?? []).map((t) => t.text),
-    camera: cameraOf(s),
+    ...(s.marks && { marks: s.marks.map(({ id, kind }) => ({ id, kind })) }),
+    camera: cameraOf(s, LOOKS[look].trembles),
     layers: {
       bgPlate: { file: s.bgSrc, prompt: shortPrompt(s.bgSrc) },
       midground: s.midgroundSrc
@@ -146,9 +177,10 @@ export const buildFiles = async (project) => {
         ? {
             file: s.fgSrc,
             entryAnimation: s.fgEntry ?? 'NONE',
-            tornPaperBorder: true,
+            tornPaperBorder: look === 'paper',
             scale: s.fgScale ?? 1,
             yOffsetPercent: s.fgBottomPercent ?? 0,
+            ...(s.fgLife?.drawings && { drawings: s.fgLife.drawings.count }),
             prompt: shortPrompt(s.fgSrc),
           }
         : null,
@@ -168,25 +200,28 @@ export const buildFiles = async (project) => {
         yPercent: p.yPercent,
         floatAmp: p.floatAmp ?? 0,
         rotateDeg: p.rotateDeg ?? 0,
+        ...(p.drawings && { drawings: p.drawings.count }),
         ...(p.texts && { text: p.texts.map((t) => t.text.replace('\n', ' ')).join(' ') }),
         prompt: shortPrompt(p.src),
       })),
       ...(wipeOf(s) && { wipe: { file: wipeOf(s), prompt: shortPrompt(wipeOf(s)) } }),
     },
+    ...((look !== 'paper' || s.fx) && { effects: s.fx ?? {} }),
+    layerStack: layersOf(s, look).map((layer, z) => ({ z, ...layer })),
     transitionOut: transitionOf(s, transitionFramesOf(s)),
     sfx: (s.sfx ?? []).map((c) => ({ file: c.src, atSec: round(c.atFrame / fps), volume: c.volume })),
   }));
   const storyboard = {
     project: {
       title: TITLE,
-      preset: 'PAPER_COLLAGE',
+      preset: words.preset,
       wrapperMode: WRAPPER_CONFIG.mode,
       resolution: { width: 1080, height: 1920 },
       fps,
       posterizeFps,
       totalDurationSec: round(totalFrames / fps),
     },
-    audio: { bed: AUDIO.bedSrc, bedVolume: AUDIO.bedVolume, music: AUDIO.musicSrc, musicVolume: AUDIO.musicVolume, ...(AUDIO.voiceSrc && { voice: AUDIO.voiceSrc, voiceVolume: AUDIO.voiceVolume ?? 1 }), bpm: (60 * fps) / THEME.timing.beatFrames },
+    audio: { bed: AUDIO.bedSrc, bedVolume: AUDIO.bedVolume, music: AUDIO.musicSrc, musicVolume: AUDIO.musicVolume, ...(voiceSrc && { voice: voiceSrc, voiceVolume: AUDIO.voiceVolume ?? 1 }), bpm: (60 * fps) / THEME.timing.beatFrames },
     globalStyleTokens: STYLE_TOKENS,
     scenes,
   };
@@ -200,22 +235,24 @@ export const buildFiles = async (project) => {
     });
   const asset = (src) => {
     const piece = pieceOf(src);
-    const removeBackground = !['bg', 'photo'].includes(piece.kind);
+    const removeBackground = !isClip(src) && !['bg', 'photo'].includes(piece.kind);
     return {
       file: src,
-      saveAs: `raw_fg/${stem(src)}.png`,
+      saveAs: `raw_fg/${isClip(src) ? path.basename(src) : `${stem(src)}.png`}`,
       removeBackground,
-      prompt: `${piece.prompt}, ${STYLE_TOKENS[TOKEN[piece.kind]]}`,
+      prompt: `${piece.prompt}, ${STYLE_TOKENS[tokenOf(src)]}`,
       currentSource: piece.from ? madeFrom(piece) : 'drawn with code',
     };
   };
   const unique = (list) => [...new Set(list)];
   const manifest = {
+    ...(look !== 'paper' && { look }), // tells remove_bg.py to leave out the paper edge
     howTo: [
       'Every picture already has a file that works. Use this list when you want to generate or take a new one in its place',
       '1) Copy the prompt and generate the picture (no lettering in it, because all text is added with code)',
       '2) Save the picture under the name in saveAs',
-      '3) Run python scripts/remove_bg.py. It removes the background, adds a torn paper edge and replaces the old file at the same size',
+      `3) Run python scripts/remove_bg.py. ${words.replace}`,
+      ...(usedPictures(SCENES, {}, wipeOf).some(isClip) ? ['For a clip (saveAs ends in .mp4 or .webm), step 3 is npm run clips. Any kind of clip will do, also a .mov from a phone. One that has to be see-through (.webm) can also be a ProRes 4444 .mov or a .gif, but not an .mp4'] : []),
       'Show real things (a shop, a product, a person, a place) with real photos. If you use a generated picture or some other picture instead, set standIn in pieces.ts and add an "Illustration" sticker ("ภาพประกอบ" in a Thai clip)',
     ],
     globalStyleTokens: STYLE_TOKENS,
@@ -271,21 +308,20 @@ If you made ${it} yourself, or ${its} owner asks for no credit, write that there
   const shortTitle = (title) => (title.length > 48 ? `${title.slice(0, 46).trimEnd()}…` : title);
   const sites = unique(attribution.map((c) => siteOf(c.page)));
   const byLicense = licences.map((l) => `${l}: ${unique(attribution.filter((c) => c.license === l).map(by)).join(', ')}`);
-  const changed = '(background removed, recolored, paper edge added)';
   const shortCredit = [
-    `Some source pictures from ${sites.join(' and ')} ${changed}`,
+    `Some source pictures from ${sites.join(' and ')} ${words.changed}`,
     ...byLicense,
     `License: ${licences.map(licenseUrl).join(' and ')}`,
     ...soundLines('Music', 'Sounds'),
   ].join('\n');
   const thaiCredit = [
-    `ภาพต้นทางบางส่วนจาก ${sites.join(' และ ')} (ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว)`,
+    `ภาพต้นทางบางส่วนจาก ${sites.join(' และ ')} ${words.changedThai}`,
     ...byLicense,
     `สัญญาอนุญาต ${licences.map(licenseUrl).join(' และ ')}`,
     ...soundLines('เพลง', 'เสียงประกอบ'),
   ].join('\n');
   const fullCredit = [
-    `Source pictures from ${sites.join(' and ')} ${changed}`,
+    `Source pictures from ${sites.join(' and ')} ${words.changed}`,
     ...licences.flatMap((l) => [
       '',
       `${l} ${licenseUrl(l)}`,
@@ -296,7 +332,7 @@ If you made ${it} yourself, or ${its} owner asks for no credit, write that there
   const standIns = unique(usedPieces.map(([, p]) => p.standIn).filter(Boolean));
   // No license says whether these need a credit
   const askFirst = [
-    AUDIO.voiceSrc && `the voiceover (\`${AUDIO.voiceSrc}\`)`,
+    voiceSrc && `the voiceover (\`${voiceSrc}\`)`,
     ...photos.filter(([, c]) => c.license === 'PERMISSION').map(([, c]) => `"${c.title}" by ${by(c)}`),
   ].filter(Boolean);
 
@@ -347,7 +383,7 @@ ${fullCredit}
     askFirst.length > 0 && `Only you know the terms for ${askFirst.join(' and ')}. If the owner, or the service that made it, asks for a credit, add that to your post.`,
     rows.length > 0 && `## Source photos and drawings
 
-Every picture was changed: background removed, recolored, and a halftone pattern or a torn paper edge added.
+Every picture was changed: ${words.everyPicture}.
 
 | Picture | Made by | License | Used in |
 |---|---|---|---|
@@ -369,10 +405,10 @@ ${FACTS.map((f) => `- ${f.claim} (${/^https?:/.test(f.source) ? link('source', f
 
 ${[
   `- Music: ${song ?? (AUDIO.musicSrc ? 'synthesized with code, so nothing in it belongs to anyone else' : 'none')}`,
-  AUDIO.voiceSrc && `- Voiceover: a file added by the maker of the clip (\`${AUDIO.voiceSrc}\`)`,
+  voiceSrc && `- Voiceover: added by the maker of the clip (\`${voiceSrc}\`)`,
   effects.some((src) => KIT_SOUNDS.has(src)) && '- Sound effects: synthesized with `scripts/make_sfx.py`, so nothing in them belongs to anyone else',
   sounds && `- Other sounds (${otherEffects.map((src) => `\`${src}\``).join(', ')}): ${sounds}`,
-  `- Pieces drawn with code: ${drawnInClip.length ? `${drawnInClip.join(', ')}, and ` : ''}the paper texture over the whole clip`,
+  `- Pieces drawn with code: ${drawnInClip.length ? `${drawnInClip.join(', ')}, and ` : ''}${words.overall} over the whole clip`,
   drawnForFrame.length > 0 && `- Also drawn with code, but only in the version with the BEFORE / AFTER frame: ${drawnForFrame.join(', ')}`,
 ].filter(Boolean).join('\n')}`,
   ];

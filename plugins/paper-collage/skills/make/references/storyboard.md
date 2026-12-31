@@ -47,6 +47,8 @@ Give ground and sky pieces `entry: 'NONE'`, so they're there from the start. Pie
 
 Between 3 and 6 pieces bouncing in is about right for one scene. The eye can't follow more.
 
+[layers.md](layers.md) lists every layer there is, from the sky to the grain on the lens. It also has light, haze, steam, petals, lines drawn by hand, pieces with their own movement, and the anime look.
+
 ## Scene recipes
 
 | Scene | What it's made of | Example |
@@ -73,7 +75,7 @@ The columns stand two by two, so three of them leave an empty corner. Two or fou
 
 ## Text to change every time
 
-Text from the template easily slips into a new clip. Check all of it: `TITLE`, `voiceover` in every scene (the clip has no voice until you set `AUDIO.voiceSrc`, but this narration ends up in `storyboard.json`), the text in `newspaper`, and `WRAPPER_CONFIG` with its `labels` if you use the BEFORE / AFTER frame. The user name and the comment in the frame have to be clearly made up. Don't use a real person's name.
+Text from the template easily slips into a new clip. Check all of it: `TITLE`, `voiceover` in every scene (it's what the voice says once you [add one](motion-sound.md#a-voice), and it ends up in `storyboard.json` either way), the text in `newspaper`, and `WRAPPER_CONFIG` with its `labels` if you use the BEFORE / AFTER frame. The user name and the comment in the frame have to be clearly made up. Don't use a real person's name.
 
 ## When a test fails
 
@@ -98,7 +100,14 @@ Text from the template easily slips into a new clip. Check all of it: `TITLE`, `
 | `Add the source to facts.json` | Add the source of that number, or take the number out |
 | `plays at frame …, but the scene only appears at frame …` | Raise the delay of the first piece that bounces in. A scene that enters with a whip pan needs 5 or more |
 | `peaks at … dBFS` | Set `musicVolume` or `voiceVolume` to the value in the message, or shift the delay of pieces that land together by 4–5 frames |
-| `so its end is cut off` | The voiceover is longer than the clip. Give scenes more `beats`, or record it again with fewer words |
+| `too long for its scene` | The recorded line is longer than the scene. Give the scene the `beats` in the message, or record it again with fewer words |
+| `in the recording and … in the storyboard` | The line was changed after it was recorded. Record it again and run `npm run voice`, or change the line back |
+| `so its end is cut off` | The track in `voiceSrc` is longer than the clip. Give scenes more `beats`, or record it again with fewer words |
 | `must be a 48 kHz WAV` | Convert the file with the command in the message |
+| `isn't ready to be a layer` | Put the clip in `raw_fg/` and run `npm run clips` |
+| `long but on screen for` | The clip ends before its scene does. Do one of the things in the message |
+| `but the first drawing of the series is` / `is a series of … drawings` | Every drawing of a series has to be there, and all of them need the same size |
+| `is finished at frame …, but the scene leaves at frame …` | The hand-drawn line comes too late to be seen. Give it an earlier `delayFrames` |
+| `isn't inside the scene, which has` / `Leave at least … frames between them` | Move `impactAt`. A hit has to be inside its scene, and at least a second after the one before |
 | `the camera doesn't move` | Give `scaleFrom` and `scaleTo` different values, such as 1.0 → 1.06, or pan or rotate a little |
 | `Out of date` | Run `npm run storyboard` |

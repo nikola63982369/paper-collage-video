@@ -1,8 +1,8 @@
 {
   "name": "paper-collage",
   "displayName": "Paper Collage Video",
-  "version": "1.0.2",
-  "description": "Type a topic and get a finished vertical 9:16 paper-collage video as an MP4, with Thai or English text. Also finds out why a video won't play on phones, and builds a web page for sharing a clip.",
+  "version": "1.1.0",
+  "description": "Type a topic and get a finished vertical 9:16 video as an MP4, in a paper-collage or an anime look, with Thai or English text and captions that follow your voice. Also cuts recorded footage into a timeline for DaVinci Resolve, finds out why a video won't play on phones, and builds a web page for sharing a clip.",
   "author": {
     "name": "nikola63982369",
     "url": "https://github.com/nikola63982369"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/nikola63982369/paper-collage-video",
   "repository": "https://github.com/nikola63982369/paper-collage-video",
   "license": "MIT",
-  "keywords": ["video", "remotion", "paper-collage", "vertical-video", "tiktok", "reels", "shorts", "thai", "motion-graphics"]
+  "keywords": ["video", "remotion", "paper-collage", "vertical-video", "tiktok", "reels", "shorts", "thai", "motion-graphics", "parallax", "anime", "captions", "davinci-resolve", "fcpxml", "rough-cut"]
 }

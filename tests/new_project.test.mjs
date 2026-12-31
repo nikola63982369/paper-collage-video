@@ -74,7 +74,17 @@ test('the restaurant example puts its content over the template, and brings its 
     assert.ok(existsSync(path.join(root, f)), `${f} is missing`);
 });
 
-test('the lists of the kit\'s own sounds match the files, in the template and in the example', () => {
+test('the anime example brings its look, its drawings and the program that draws them', (t) => {
+  const dir = temp(t);
+  const out = run(dir, 'noodles', '--example', 'evening-noodles');
+  assert.equal(out.status, 0, out.stderr);
+  const root = path.join(dir, 'noodles');
+  assert.match(readFileSync(path.join(root, 'src/data/storyboard.ts'), 'utf8'), /look: 'anime'/);
+  for (const f of ['public/assets/cat_back.webp', 'public/assets/tail_16.webp', 'public/sfx/night_air.wav', 'public/sfx/whoosh_fast.wav', 'art/pieces.mjs', 'scripts/draw.mjs', 'scripts/voice.mjs', 'raw_voice/.gitkeep', 'AGENTS.md'])
+    assert.ok(existsSync(path.join(root, f)), `${f} is missing`);
+});
+
+test('the lists of the kit\'s own sounds match the files, in the template and in the examples', () => {
   const plugin = new URL('../plugins/paper-collage/', import.meta.url);
   const listIn = (project) => JSON.parse(readFileSync(new URL(`${project}/scripts/sounds.json`, plugin), 'utf8'));
   const soundsIn = (project) => {
@@ -83,8 +93,9 @@ test('the lists of the kit\'s own sounds match the files, in the template and in
       .map((name) => [path.parse(name).name, createHash('sha256').update(readFileSync(path.join(folder, name))).digest('hex').slice(0, 16)]));
   };
   assert.deepEqual(listIn('template'), soundsIn('template'));
-  // The example's list takes the place of the template's, so it has to name the template's sounds too
-  assert.deepEqual(listIn('examples/bangkok-thai-food'), { ...soundsIn('template'), ...soundsIn('examples/bangkok-thai-food') });
+  // The list of an example takes the place of the template's, so it has to name the template's sounds too
+  for (const example of ['bangkok-thai-food', 'evening-noodles'])
+    assert.deepEqual(listIn(`examples/${example}`), { ...soundsIn('template'), ...soundsIn(`examples/${example}`) }, example);
 });
 
 test('without a name, or with an example that doesn\'t exist, it shows how to use it and creates nothing', (t) => {

@@ -5,15 +5,15 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { LIMITS, averageLimit, measure, playbackProblems, videosIn } from '../../scripts/check_video.mjs';
+import { HIT_FRAMES, LIMITS, averageLimit, measure, playbackProblems, videosIn } from '../../scripts/check_video.mjs';
 import { ffmpeg, installed } from '../../scripts/ffmpeg.mjs';
-import { ROOT } from '../../scripts/root.mjs';
+import { ROOT, loadTs } from '../../scripts/load_ts.mjs';
 
 const CHARCOAL = [26, 26, 29];
 const DESK = [14, 17, 22];
 const good = {
   container: 'mov,mp4,m4a,3gp,3g2,mj2', codec: 'h264', pixFmt: 'yuv420p', width: 1080, height: 1920, moovFirst: true, durationSec: 18.26,
-  averageMbps: 8.4, peakMbps: 13.7, keyframeGapSec: 2, hasAudio: true, halfPainted: [], leftover: [], incomplete: false, hdr: false,
+  averageMbps: 8.4, peakMbps: 13.7, keyframeGapSec: 2, hasAudio: true, halfPainted: [], leftover: [], flashes: [], incomplete: false, hdr: false,
 };
 const [W, H] = [36, 64];
 /** Makes a 24fps clip from raw pixels: paint(frame, x, y) returns the color of that point */
@@ -249,6 +249,63 @@ test('run from the plugin, the check finds frames of a project\'s clip that were
   assert.match(check(clip).stdout, /check for frames that weren't fully painted is incomplete/);
 });
 
+test('the flash of a hit is there on purpose, so its frames aren\'t taken for ones that weren\'t fully painted', async (t) => {
+  const { IMPACT } = await loadTs('src/utils/effects.ts');
+  assert.equal(HIT_FRAMES, IMPACT.frames, 'as long as the hit that the clip draws');
+  const project = tempDir(t);
+  mkdirSync(path.join(project, 'out'));
+  cpSync(path.join(ROOT, 'src', 'config'), path.join(project, 'src', 'config'), { recursive: true });
+  const clip = encode(path.join(project, 'out', 'clip.mp4'), 24, (f, x) => ((f === 9 || f === 11) && x < 12 ? CHARCOAL : RED), '-crf', '4', '-movflags', '+faststart');
+  const check = (storyboard) => {
+    writeFileSync(path.join(project, 'storyboard.json'), storyboard);
+    return spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check_video.mjs'), clip], { encoding: 'utf8' }).stdout;
+  };
+  const scenes = (impactAt) => JSON.stringify({ scenes: [{ startFrame: 0 }, { startFrame: 6, effects: { impactAt } }] });
+  assert.doesNotMatch(check(scenes(3)), /fully painted/);
+  assert.match(check(scenes(12)), /Frames 9, 11 weren't fully painted/, 'a hit somewhere else is no excuse');
+  assert.match(check('{ half a file'), /Frames 9, 11 weren't fully painted/, 'a broken storyboard.json doesn\'t stop the check');
+});
+
+test('a picture that flashes more than three times in one second is caught, because that can cause seizures', (t) => {
+  const file = path.join(tempDir(t), 'clip.mp4');
+  const [BLACK, WHITE] = [[10, 10, 10], [250, 250, 250]];
+  const flashes = (paint) => measure(encode(file, 72, paint, '-crf', '4')).flashes.map((s) => Math.round(s * 10) / 10);
+  const blink = (every, a = BLACK, b = WHITE) => (f) => (Math.floor(f / every) % 2 ? b : a);
+  assert.deepEqual(flashes((f) => (f < 24 ? RED : blink(3)(f))), [1], 'four flashes a second, from the second 1 on');
+  assert.deepEqual(flashes(blink(4)), [], 'three flashes a second are the most that is allowed');
+  assert.deepEqual(flashes((f, x) => (x < 8 ? blink(2)(f) : RED)), [], 'on less than a quarter of the screen');
+  assert.deepEqual(flashes((f, x) => (x < 12 ? blink(2)(f) : RED)), [0.1], 'on a third of it');
+  assert.deepEqual(flashes(blink(2, [235, 235, 235], WHITE)), [], 'between two bright pictures');
+  assert.deepEqual(flashes(blink(2, [60, 60, 60], [85, 85, 85])), [], 'a change of less than a tenth of the brightness');
+  // A hit in the anime look: light, inverted, light again, and then the scene goes on
+  assert.deepEqual(flashes((f) => (f % 24 === 5 || f % 24 === 7 ? WHITE : f % 24 === 6 ? BLACK : RED)), [], 'one hit a second');
+  assert.match(playbackProblems({ ...good, flashes: [4.25, 9] })[0], /flashes more than three times within a second \(from 4\.3 s and 9 s\).*seizures/);
+});
+
+test('the check says how loud the clip is, and points out a sound that is too quiet or too high', (t) => {
+  const dir = tempDir(t);
+  const picture = encode(path.join(dir, 'picture.mp4'), 72, () => RED, '-crf', '4', '-g', '24');
+  const withTone = (name, level) => {
+    const file = path.join(dir, name);
+    const tone = Buffer.from(Int16Array.from({ length: 48000 * 2 * 3 }, (_, i) => level * 32767 * Math.sin((i >> 1) * (Math.PI / 24))).buffer);
+    const made = ffmpeg('ffmpeg', ['-v', 'error', '-y', '-i', picture, '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', 'pipe:0', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', file], { input: tone });
+    assert.equal(made.status, 0, String(made.stderr));
+    return spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check_video.mjs'), file], { encoding: 'utf8' }).stdout;
+  };
+  const fine = withTone('fine.mp4', 0.2); // a 1 kHz tone at 20% is at -14 LUFS
+  assert.match(fine, /^PASS .*  sound -1[345](\.\d)? LUFS/);
+  assert.doesNotMatch(fine, /Note/);
+  assert.match(withTone('quiet.mp4', 0.04), /^PASS [^]*Note: the sound is quiet \(-2\d/);
+  assert.match(withTone('high.mp4', 1), /^PASS [^]*Note: the sound peaks at -?0(\.\d)? dB/);
+
+  // Sound that can't be read here (Apple Lossless) has no level, but the clip still gets its result, and so does the next one
+  const lossless = path.join(dir, 'lossless.mp4');
+  const made = ffmpeg('ffmpeg', ['-v', 'error', '-y', '-i', picture, '-i', path.join(ROOT, 'tests', 'kit', 'lossless.m4a'), '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', lossless]);
+  assert.equal(made.status, 0, String(made.stderr));
+  const both = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check_video.mjs'), lossless, path.join(dir, 'fine.mp4')], { encoding: 'utf8' });
+  assert.match(both.stdout, /^FAIL .*lossless\.mp4[^]*sound[^]*^PASS .*fine\.mp4/im, both.stdout + both.stderr);
+});
+
 test('checking a clip in a downloaded folder doesn\'t run programs from it when the computer has ffmpeg, and says so when it has to', (t) => {
   const dir = tempDir(t);
   cpSync(path.join(ROOT, 'scripts'), path.join(dir, 'plugin', 'scripts'), { recursive: true });
@@ -296,12 +353,22 @@ test('--fix makes a new file that plays on phones, and doesn\'t touch the old on
   const fixed = path.join(dir, 'คลิป หนัก_phone.mp4');
   assert.match(out.stdout, /คลิป หนัก_phone\.mp4/);
   const v = measure(fixed);
-  assert.deepEqual(playbackProblems({ ...v, hasAudio: true }), []);
+  assert.deepEqual(playbackProblems({ ...v, hasAudio: true, flashes: [] }), [], 'the noise in it flickers, which no repair can change');
   assert.deepEqual([v.width, v.height], [1080, 1920]);
   assert.ok(readFileSync(clip).equals(before), 'the old file has to stay as it was');
   // A file that is already fine isn't made again
   assert.match(run('--fix', fixed).stdout, /PASS[^]*Nothing to fix/);
   assert.ok(!existsSync(path.join(dir, 'คลิป หนัก_phone_phone.mp4')));
+});
+
+test('a file with nothing wrong but its index at the end is only put in order, so the picture isn\'t compressed a second time', (t) => {
+  const dir = tempDir(t);
+  const clip = addSound(encode(path.join(dir, 'picture.mp4'), 72, () => RED, '-g', '48', '-keyint_min', '48', '-sc_threshold', '0'), 3, path.join(dir, 'export.mp4'));
+  const out = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check_video.mjs'), '--fix', clip], { encoding: 'utf8' });
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+  assert.match(out.stdout, /FAIL.*\n.*end of the file.*\n[^]*PASS/);
+  const pictures = (file) => ffmpeg('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'packet=pts_time,size', '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout;
+  assert.equal(pictures(path.join(dir, 'export_phone.mp4')), pictures(clip));
 });
 
 test('a download that didn\'t finish: says plainly that the file is incomplete, and makes no new file from what is there', (t) => {

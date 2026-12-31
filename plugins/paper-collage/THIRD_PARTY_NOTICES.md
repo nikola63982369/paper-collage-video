@@ -1,6 +1,6 @@
 # Third-party notices
 
-The code, the paper pieces drawn by code, the music and the sound effects in this plugin are under the MIT License. You can use the pieces, music and sounds in your own videos and pictures without giving credit or including the license text. Everything listed below keeps its own license.
+The code, the paper pieces and other pictures drawn by code, the music and the sound effects in this plugin are under the MIT License. You can use the pieces, music and sounds in your own videos and pictures without giving credit or including the license text. Everything listed below keeps its own license.
 
 ## Included
 

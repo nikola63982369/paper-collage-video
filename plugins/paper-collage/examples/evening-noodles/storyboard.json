@@ -1,0 +1,964 @@
+{
+  "project": {
+    "title": "A hungry cat and a noodle cart",
+    "preset": "ANIME_2_5D",
+    "wrapperMode": "NONE",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 24,
+    "posterizeFps": 12,
+    "totalDurationSec": 16.25
+  },
+  "audio": {
+    "bed": "sfx/night_air.wav",
+    "bedVolume": 0.3,
+    "music": "sfx/music_noodles.wav",
+    "musicVolume": 0.55,
+    "bpm": 96
+  },
+  "globalStyleTokens": {
+    "bgSuffix": "vertical 9:16, clean empty composition, no people, no foreground hero subject, NO text, NO watermark, hand-painted animation background in soft gouache, one low light source from the right, deep blue-violet shadows, detail and contrast that fade with distance",
+    "fgCutoutSuffix": "single isolated subject centered with generous empty margin, flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+    "propSuffix": "single small object, isolated on flat solid pure white background #FFFFFF, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right",
+    "wipeSuffix": "spanning edge to edge with no gaps, flat solid pure white background #FFFFFF, closed dark violet outlines, flat colors with a single step of shadow, NO shadow, NO text, NO watermark",
+    "photoSuffix": "fills the whole frame, NO text, NO watermark, NO border, soft even daylight",
+    "clipSuffix": "one subject with nothing behind it (see-through background) and room on every side, closed dark violet outlines of even width, flat colors with a single step of shadow on the left side, NO ground shadow, NO text, NO watermark, light from the upper right"
+  },
+  "scenes": [
+    {
+      "id": "s01_wall",
+      "startSec": 0,
+      "endSec": 4.542,
+      "startFrame": 0,
+      "endFrame": 109,
+      "voiceover": "It has been a long day. Hungry?",
+      "heroWord": "HUNGRY?",
+      "heroWordColor": "#FFF3DE",
+      "heroWordYPercent": null,
+      "subtitle": "It has been a long day",
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1.02,
+        "scaleTo": 1.1,
+        "panXFrom": 26,
+        "panXTo": -26,
+        "panYFrom": 30,
+        "panYTo": -10,
+        "jitterEnabled": false
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/sky_dusk.webp",
+          "prompt": "Evening sky from deep violet at the top through magenta to warm peach at the horizon, first small stars, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/clouds_dusk.webp",
+          "driftX": -24,
+          "prompt": "Towering cumulus clouds lit pink and peach by the evening sun, violet on their shadow side, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/cat_back.webp",
+          "entryAnimation": "NONE",
+          "tornPaperBorder": false,
+          "scale": 0.685,
+          "yOffsetPercent": 29.4,
+          "prompt": "Orange tabby cat with a red collar, sitting, seen from behind, no tail, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/skyline_dusk.webp",
+            "xPercent": 50.9,
+            "yPercent": 63.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Far Bangkok skyline in dusky violet, towers, a temple spire, a few lit windows, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/birds_1.webp",
+            "xPercent": 13,
+            "yPercent": 49,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "drawings": 4,
+            "prompt": "Three small dark birds in flight, wings up, {{propSuffix}}"
+          },
+          {
+            "file": "assets/poles.webp",
+            "xPercent": 48,
+            "yPercent": 42,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Two concrete power poles with a thick tangle of cables between them, dark violet against the evening, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/wall.webp",
+            "xPercent": 50,
+            "yPercent": 91.2,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Old plastered garden wall seen from the front, a lit ledge along the top, bare bricks in two places, ivy at both ends, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/tail_01.webp",
+            "xPercent": 76,
+            "yPercent": 75,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "drawings": 16,
+            "prompt": "Hanging tail of an orange tabby cat, the first of 16 drawings of one slow swing, {{propSuffix}}"
+          },
+          {
+            "file": "assets/leaves.webp",
+            "xPercent": 85,
+            "yPercent": 7,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Dark twig with a few leaves hanging into the picture from the top right, {{propSuffix}}"
+          }
+        ]
+      },
+      "effects": {
+        "light": "#FFD79A",
+        "haze": 0.5,
+        "hazeColor": "#FF9E8C",
+        "beams": 0.4,
+        "rim": 1,
+        "drift": {
+          "kind": "petals"
+        },
+        "flare": {
+          "atFrame": 70,
+          "xPercent": 80,
+          "yPercent": 34,
+          "frames": 26
+        }
+      },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.08
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.15
+        },
+        {
+          "z": 2,
+          "name": "skyline",
+          "depth": 0.22
+        },
+        {
+          "z": 3,
+          "name": "birds",
+          "depth": 0.2
+        },
+        {
+          "z": 4,
+          "name": "haze",
+          "depth": 0.3
+        },
+        {
+          "z": 5,
+          "name": "poles",
+          "depth": 0.45
+        },
+        {
+          "z": 6,
+          "name": "beams",
+          "depth": 0.6
+        },
+        {
+          "z": 7,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 8,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 9,
+          "name": "wall",
+          "depth": 0.96
+        },
+        {
+          "z": 10,
+          "name": "tail",
+          "depth": 1
+        },
+        {
+          "z": 11,
+          "name": "shadow",
+          "depth": 1
+        },
+        {
+          "z": 12,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 13,
+          "name": "edge of light",
+          "depth": 1
+        },
+        {
+          "z": 14,
+          "name": "light spilling over the edge",
+          "depth": 1
+        },
+        {
+          "z": 15,
+          "name": "leaves",
+          "depth": 1.25
+        },
+        {
+          "z": 16,
+          "name": "flare",
+          "depth": null
+        },
+        {
+          "z": 17,
+          "name": "petals",
+          "depth": 1.65
+        },
+        {
+          "z": 18,
+          "name": "glow",
+          "depth": null
+        },
+        {
+          "z": 19,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 20,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
+      "transitionOut": {
+        "type": "WHIP_PAN_H",
+        "direction": "LEFT",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/whoosh_fast.wav",
+          "atSec": 4.125,
+          "volume": 0.65
+        }
+      ]
+    },
+    {
+      "id": "s02_cart",
+      "startSec": 4.25,
+      "endSec": 8.292,
+      "startFrame": 102,
+      "endFrame": 199,
+      "voiceover": "Luckily, the noodle cart is here.",
+      "heroWord": "NOODLES",
+      "heroWordColor": "#FFF3DE",
+      "heroWordYPercent": null,
+      "subtitle": "Luckily, the cart is here",
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.08,
+        "panXFrom": 60,
+        "panXTo": -26,
+        "jitterEnabled": false
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/sky_night.webp",
+          "prompt": "Deep blue night sky with stars and a large pale full moon in the upper right, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/clouds_night.webp",
+          "driftX": 20,
+          "prompt": "Towering cumulus clouds at night, blue-violet with a pale edge of moonlight, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/cart.webp",
+          "entryAnimation": "NONE",
+          "tornPaperBorder": false,
+          "scale": 0.86,
+          "yOffsetPercent": 20,
+          "prompt": "Street noodle cart with a red and white striped awning, two hanging bulbs, stacked bowls, a glass case with noodles and meatballs, a steaming steel pot, a blank sign and two red stools, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/skyline_night.webp",
+            "xPercent": 50.9,
+            "yPercent": 65,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Far Bangkok skyline at night in dark blue, towers, a temple spire, a few lit windows, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/soi.webp",
+            "xPercent": 50,
+            "yPercent": 57.4,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Row of old Bangkok shophouses at night with warm light in some of the windows, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/street.webp",
+            "xPercent": 50,
+            "yPercent": 93.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Wet street at night seen from the front, puddles that mirror a warm lamp, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/cat_sit.webp",
+            "xPercent": 17,
+            "yPercent": 77,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Orange tabby cat with a red collar, sitting, seen from behind, its tail on the ground, {{fgCutoutSuffix}}"
+          }
+        ]
+      },
+      "effects": {
+        "light": "#FFD79A",
+        "haze": 0.42,
+        "hazeColor": "#F2A08C",
+        "rim": 0.6,
+        "steam": [
+          {
+            "xPercent": 72,
+            "yPercent": 51,
+            "widthPercent": 26
+          }
+        ],
+        "drift": {
+          "kind": "embers"
+        }
+      },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.08
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.15
+        },
+        {
+          "z": 2,
+          "name": "skyline",
+          "depth": 0.22
+        },
+        {
+          "z": 3,
+          "name": "soi",
+          "depth": 0.3
+        },
+        {
+          "z": 4,
+          "name": "haze",
+          "depth": 0.3
+        },
+        {
+          "z": 5,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 6,
+          "name": "top label",
+          "depth": 0.85
+        },
+        {
+          "z": 7,
+          "name": "street",
+          "depth": 0.92
+        },
+        {
+          "z": 8,
+          "name": "shadow",
+          "depth": 1
+        },
+        {
+          "z": 9,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 10,
+          "name": "edge of light",
+          "depth": 1
+        },
+        {
+          "z": 11,
+          "name": "light spilling over the edge",
+          "depth": 1
+        },
+        {
+          "z": 12,
+          "name": "steam",
+          "depth": 1.02
+        },
+        {
+          "z": 13,
+          "name": "shadow of cat",
+          "depth": 1.08
+        },
+        {
+          "z": 14,
+          "name": "cat",
+          "depth": 1.08
+        },
+        {
+          "z": 15,
+          "name": "edge of light",
+          "depth": 1.08
+        },
+        {
+          "z": 16,
+          "name": "light spilling over the edge",
+          "depth": 1.08
+        },
+        {
+          "z": 17,
+          "name": "embers",
+          "depth": 1.65
+        },
+        {
+          "z": 18,
+          "name": "glow",
+          "depth": null
+        },
+        {
+          "z": 19,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 20,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
+      "transitionOut": {
+        "type": "ZOOM_PUSH_BLUR",
+        "direction": "IN",
+        "durationFrames": 7
+      },
+      "sfx": [
+        {
+          "file": "sfx/chime_soft.wav",
+          "atSec": 0.25,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/riser_whoosh.wav",
+          "atSec": 3.542,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "s03_egg",
+      "startSec": 8,
+      "endSec": 11.875,
+      "startFrame": 192,
+      "endFrame": 285,
+      "voiceover": "Plop!",
+      "heroWord": "PLOP!",
+      "heroWordColor": "#FFF3DE",
+      "heroWordYPercent": null,
+      "subtitle": null,
+      "label": null,
+      "stickers": [],
+      "camera": {
+        "type": "PUSH_IN",
+        "scaleFrom": 1,
+        "scaleTo": 1.1,
+        "jitterEnabled": false
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/burst.webp",
+          "prompt": "Glowing background that goes from orange in the middle to crimson and violet at the edges, {{bgSuffix}}"
+        },
+        "midground": null,
+        "fgSubject": {
+          "file": "assets/soup_bowl.webp",
+          "entryAnimation": "NONE",
+          "tornPaperBorder": false,
+          "scale": 0.86,
+          "yOffsetPercent": 19,
+          "prompt": "White rooster-style noodle bowl with a red band, full of noodles in dark broth with braised beef, meatballs and basil, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/table.webp",
+            "xPercent": 50,
+            "yPercent": 88,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Red-brown wooden table top seen from the front, a few long joints between the boards, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/jars.webp",
+            "xPercent": 12,
+            "yPercent": 62,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Two small jars with red lids and spoons, one with chili in vinegar, one with fish sauce, {{propSuffix}}"
+          },
+          {
+            "file": "assets/mat.webp",
+            "xPercent": 50,
+            "yPercent": 81,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Teal woven place mat lying on a table, light stripes near its edges, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/egg.webp",
+            "xPercent": 51.4,
+            "yPercent": 57.4,
+            "floatAmp": 0,
+            "rotateDeg": -8,
+            "prompt": "Half of a soft-boiled egg with a runny orange yolk, {{propSuffix}}"
+          },
+          {
+            "file": "assets/splash_1.webp",
+            "xPercent": 51,
+            "yPercent": 47.6,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "drawings": 6,
+            "prompt": "Crown of broth splashing up, the first of 6 drawings, {{propSuffix}}"
+          },
+          {
+            "file": "assets/lime.webp",
+            "xPercent": 90,
+            "yPercent": 80,
+            "floatAmp": 0,
+            "rotateDeg": 12,
+            "prompt": "Wedge of lime, {{propSuffix}}"
+          },
+          {
+            "file": "assets/spoon.webp",
+            "xPercent": 14,
+            "yPercent": 86,
+            "floatAmp": 0,
+            "rotateDeg": -14,
+            "prompt": "White porcelain soup spoon with a little broth in it, {{propSuffix}}"
+          },
+          {
+            "file": "assets/chopsticks.webp",
+            "xPercent": 76,
+            "yPercent": 91,
+            "floatAmp": 0,
+            "rotateDeg": -9,
+            "prompt": "Pair of wooden chopsticks with red ends, {{propSuffix}}"
+          }
+        ]
+      },
+      "effects": {
+        "light": "#FFE0A0",
+        "rim": 0.8,
+        "speedLines": {
+          "xPercent": 50,
+          "yPercent": 55,
+          "from": 6
+        },
+        "impactAt": 33,
+        "steam": [
+          {
+            "xPercent": 50,
+            "yPercent": 57,
+            "widthPercent": 52,
+            "strength": 0.4
+          }
+        ],
+        "flare": {
+          "atFrame": 35,
+          "xPercent": 50,
+          "yPercent": 56,
+          "frames": 18
+        },
+        "drift": {
+          "kind": "embers",
+          "amount": 14
+        }
+      },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.08
+        },
+        {
+          "z": 1,
+          "name": "speed lines",
+          "depth": 0.7
+        },
+        {
+          "z": 2,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 3,
+          "name": "table",
+          "depth": 0.9
+        },
+        {
+          "z": 4,
+          "name": "jars",
+          "depth": 0.93
+        },
+        {
+          "z": 5,
+          "name": "mat",
+          "depth": 0.98
+        },
+        {
+          "z": 6,
+          "name": "shadow",
+          "depth": 1
+        },
+        {
+          "z": 7,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 8,
+          "name": "edge of light",
+          "depth": 1
+        },
+        {
+          "z": 9,
+          "name": "light spilling over the edge",
+          "depth": 1
+        },
+        {
+          "z": 10,
+          "name": "steam",
+          "depth": 1.02
+        },
+        {
+          "z": 11,
+          "name": "egg",
+          "depth": 1
+        },
+        {
+          "z": 12,
+          "name": "splash",
+          "depth": 1
+        },
+        {
+          "z": 13,
+          "name": "lime",
+          "depth": 1.25
+        },
+        {
+          "z": 14,
+          "name": "spoon",
+          "depth": 1.25
+        },
+        {
+          "z": 15,
+          "name": "chopsticks",
+          "depth": 1.25
+        },
+        {
+          "z": 16,
+          "name": "flare",
+          "depth": null
+        },
+        {
+          "z": 17,
+          "name": "embers",
+          "depth": 1.65
+        },
+        {
+          "z": 18,
+          "name": "glow",
+          "depth": null
+        },
+        {
+          "z": 19,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 20,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/impact_boom.wav",
+          "atSec": 1.375,
+          "volume": 0.7
+        },
+        {
+          "file": "sfx/splash_soup.wav",
+          "atSec": 1.375,
+          "volume": 0.45
+        },
+        {
+          "file": "sfx/chime_soft.wav",
+          "atSec": 1.417,
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s04_full",
+      "startSec": 11.875,
+      "endSec": 16.25,
+      "startFrame": 285,
+      "endFrame": 390,
+      "voiceover": "Full. Same wall, tomorrow night?",
+      "heroWord": "FULL.",
+      "heroWordColor": "#FFF3DE",
+      "heroWordYPercent": null,
+      "subtitle": null,
+      "label": "Same wall, tomorrow night?",
+      "stickers": [],
+      "camera": {
+        "type": "PULL_OUT",
+        "scaleFrom": 1.1,
+        "scaleTo": 1.02,
+        "panXFrom": -16,
+        "panXTo": 16,
+        "panYFrom": -10,
+        "panYTo": 18,
+        "jitterEnabled": false
+      },
+      "layers": {
+        "bgPlate": {
+          "file": "assets/sky_night.webp",
+          "prompt": "Deep blue night sky with stars and a large pale full moon in the upper right, {{bgSuffix}}"
+        },
+        "midground": {
+          "file": "assets/clouds_night.webp",
+          "driftX": -22,
+          "prompt": "Towering cumulus clouds at night, blue-violet with a pale edge of moonlight, {{fgCutoutSuffix}}"
+        },
+        "fgSubject": {
+          "file": "assets/cat_full.webp",
+          "entryAnimation": "NONE",
+          "tornPaperBorder": false,
+          "scale": 0.685,
+          "yOffsetPercent": 29.8,
+          "prompt": "Happy orange tabby cat with a red collar and a small bell, sitting, seen from the front, eyes closed, its tail around its feet, {{fgCutoutSuffix}}"
+        },
+        "props": [
+          {
+            "file": "assets/skyline_night.webp",
+            "xPercent": 50.9,
+            "yPercent": 63.5,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Far Bangkok skyline at night in dark blue, towers, a temple spire, a few lit windows, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/poles_night.webp",
+            "xPercent": 48,
+            "yPercent": 42,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Two concrete power poles with a thick tangle of cables between them, dark blue at night, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/wall_night.webp",
+            "xPercent": 50,
+            "yPercent": 89.6,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Old plastered garden wall seen from the front at night, a ledge along the top, bare bricks in two places, ivy at both ends, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/soup_bowl_empty.webp",
+            "xPercent": 78.5,
+            "yPercent": 63.9,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "White rooster-style noodle bowl with a red band, empty except for a little broth at the bottom, {{fgCutoutSuffix}}"
+          },
+          {
+            "file": "assets/leaves.webp",
+            "xPercent": 85,
+            "yPercent": 7,
+            "floatAmp": 0,
+            "rotateDeg": 0,
+            "prompt": "Dark twig with a few leaves hanging into the picture from the top right, {{propSuffix}}"
+          }
+        ]
+      },
+      "effects": {
+        "light": "#BFD0FF",
+        "haze": 0.5,
+        "hazeColor": "#5566C4",
+        "beams": 0.3,
+        "rim": 0.9,
+        "drift": {
+          "kind": "dust"
+        }
+      },
+      "layerStack": [
+        {
+          "z": 0,
+          "name": "background",
+          "depth": 0.08
+        },
+        {
+          "z": 1,
+          "name": "midground",
+          "depth": 0.15
+        },
+        {
+          "z": 2,
+          "name": "skyline",
+          "depth": 0.22
+        },
+        {
+          "z": 3,
+          "name": "haze",
+          "depth": 0.3
+        },
+        {
+          "z": 4,
+          "name": "poles",
+          "depth": 0.45
+        },
+        {
+          "z": 5,
+          "name": "beams",
+          "depth": 0.6
+        },
+        {
+          "z": 6,
+          "name": "big word",
+          "depth": 0.85
+        },
+        {
+          "z": 7,
+          "name": "wall",
+          "depth": 0.96
+        },
+        {
+          "z": 8,
+          "name": "shadow of empty",
+          "depth": 1
+        },
+        {
+          "z": 9,
+          "name": "empty",
+          "depth": 1
+        },
+        {
+          "z": 10,
+          "name": "edge of light",
+          "depth": 1
+        },
+        {
+          "z": 11,
+          "name": "light spilling over the edge",
+          "depth": 1
+        },
+        {
+          "z": 12,
+          "name": "shadow",
+          "depth": 1
+        },
+        {
+          "z": 13,
+          "name": "subject",
+          "depth": 1
+        },
+        {
+          "z": 14,
+          "name": "edge of light",
+          "depth": 1
+        },
+        {
+          "z": 15,
+          "name": "light spilling over the edge",
+          "depth": 1
+        },
+        {
+          "z": 16,
+          "name": "leaves",
+          "depth": 1.25
+        },
+        {
+          "z": 17,
+          "name": "dust",
+          "depth": 1.65
+        },
+        {
+          "z": 18,
+          "name": "bottom label",
+          "depth": null
+        },
+        {
+          "z": 19,
+          "name": "glow",
+          "depth": null
+        },
+        {
+          "z": 20,
+          "name": "grain",
+          "depth": null
+        },
+        {
+          "z": 21,
+          "name": "dark edge",
+          "depth": null
+        }
+      ],
+      "transitionOut": {
+        "type": "SMASH_CUT",
+        "direction": null,
+        "durationFrames": 0
+      },
+      "sfx": [
+        {
+          "file": "sfx/chime_soft.wav",
+          "atSec": 0.208,
+          "volume": 0.35
+        },
+        {
+          "file": "sfx/purr.wav",
+          "atSec": 0.417,
+          "volume": 0.5
+        },
+        {
+          "file": "sfx/plate_slide.wav",
+          "atSec": 1.375,
+          "volume": 0.42
+        }
+      ]
+    }
+  ]
+}

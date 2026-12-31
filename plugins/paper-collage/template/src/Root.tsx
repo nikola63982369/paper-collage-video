@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { ContactSheet, SHEET_SIZE } from './ContactSheet';
+import { ContactSheet, Filmstrip, SHEET_SIZE, STRIP_SIZE } from './ContactSheet';
 import { loadFonts } from './config/fonts';
 import { THEME } from './config/theme';
 import { SCENES } from './data/storyboard';
@@ -30,5 +30,7 @@ export const RemotionRoot: React.FC = () => (
     />
     {/* The cover and every scene in one picture, for checking by eye: npm run sheet */}
     <Composition id="ContactSheet" component={ContactSheet} durationInFrames={totalFrames} fps={THEME.timing.fps} {...SHEET_SIZE} />
+    {/* Six moments of every scene, for checking what comes in when: npm run strip */}
+    <Composition id="Filmstrip" component={Filmstrip} durationInFrames={totalFrames} fps={THEME.timing.fps} {...STRIP_SIZE} />
   </>
 );

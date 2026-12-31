@@ -8,11 +8,14 @@ import { test } from 'node:test';
 import { buildFiles, kitSounds, replacedPieces, staleFiles } from '../scripts/export_storyboard.mjs';
 import { ROOT, loadTs } from '../scripts/load_ts.mjs';
 
-const { TITLE, SCENES, WRAPPER_CONFIG } = await loadTs('src/data/storyboard.ts');
+const { TITLE, FILM, SCENES, WRAPPER_CONFIG } = await loadTs('src/data/storyboard.ts');
 const { PIECES } = await loadTs('src/data/pieces.ts');
 const { DRAWN } = await loadTs('src/data/drawn.ts');
 const { CREDITS } = await loadTs('src/data/credits.ts');
 const { wipeOf } = await loadTs('src/utils/timeline.ts');
+const { LOOKS } = await loadTs('src/config/looks.ts');
+const { drawingsOf, layersOf } = await loadTs('src/utils/effects.ts');
+const PRESET = { paper: 'PAPER_COLLAGE', anime: 'ANIME_2_5D' };
 const files = await buildFiles();
 const storyboard = JSON.parse(files['storyboard.json']);
 const manifest = JSON.parse(files['assets_manifest.json']);
@@ -38,7 +41,7 @@ const thaiCaption = (md) => md.match(/\nIn Thai:\n\n```text\n([^]*?)\n```/)?.[1]
 test('storyboard.json has the shape of the template, and the scenes follow each other to the end of the clip', () => {
   const p = storyboard.project;
   assert.deepEqual(Object.keys(p), ['title', 'preset', 'wrapperMode', 'resolution', 'fps', 'posterizeFps', 'totalDurationSec']);
-  assert.equal(p.preset, 'PAPER_COLLAGE');
+  assert.equal(p.preset, PRESET[FILM.look]);
   assert.deepEqual(p.resolution, { width: 1080, height: 1920 });
   assert.equal(storyboard.scenes.length, SCENES.length);
   assert.equal(storyboard.scenes[0].startSec, 0);
@@ -47,7 +50,7 @@ test('storyboard.json has the shape of the template, and the scenes follow each 
     for (const key of ['id', 'startSec', 'endSec', 'startFrame', 'endFrame', 'voiceover', 'heroWord', 'subtitle', 'camera', 'layers', 'transitionOut', 'sfx']) {
       assert.ok(key in s, `${s.id} has no ${key}`);
     }
-    assert.ok(s.camera.type && s.camera.jitterEnabled === true, s.id);
+    assert.ok(s.camera.type && s.camera.jitterEnabled === LOOKS[FILM.look].trembles, s.id);
     assert.ok(s.layers.bgPlate.file && s.layers.bgPlate.prompt.includes('{{bgSuffix}}'), s.id);
     if (SCENES[i].fgSrc) assert.match(s.layers.fgSubject.prompt, /\{\{\w+Suffix\}\}$/, s.id); // a subject can also be a small piece or a whole photo
     for (const cue of s.sfx) assert.ok(cue.atSec >= 0 && cue.atSec <= s.endSec - s.startSec, `${s.id} ${cue.file}`);
@@ -178,6 +181,68 @@ test('pieces that only the BEFORE / AFTER version shows are not listed as if the
   assert.match(none, /\n- Pieces drawn with code: the paper texture over the whole clip\n$/);
 });
 
+test('in the anime look, the lists talk about painted backgrounds and drawn characters, and nothing in them is made of paper', async () => {
+  const board = {
+    id: 's1', voiceover: '', heroWord: 'หิวไหม', camera: { scaleFrom: 1, scaleTo: 1.05 }, bgSrc: 'assets/bg_day.webp', fgSrc: 'assets/cat.webp', beats: 4, transitionOut: 'SMASH_CUT',
+    props: [{ id: 'tail', src: 'assets/tail_01.webp', xPercent: 50, yPercent: 50, widthPercent: 10, layer: 'mid', drawings: { count: 3 } }],
+  };
+  const film = (FILM, scene = board) => buildFiles({
+    TITLE: 'Cat', FILM, AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [], SCENES: [scene],
+    CREDITS: { cat: { title: 'Cat', author: 'Ann', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/a/1' } },
+    PIECES: { bg_day: DRAWN.bg_day, cat: { kind: 'fg', prompt: 'a cat', from: ['cat'] }, tail_01: { kind: 'prop', prompt: 'its tail' } },
+  });
+  const lit = { ...board, fx: { rim: 0.5, haze: 0.4, impactAt: 12 } };
+  const made = await film({ look: 'anime' }, lit);
+  assert.doesNotMatch(Object.values(made).join('').replace('"tornPaperBorder": false', ''), /paper|halftone|collage|กระดาษ/i);
+  const { project, scenes: [scene] } = JSON.parse(made['storyboard.json']);
+  assert.equal(project.preset, 'ANIME_2_5D');
+  assert.equal(scene.heroWordColor, LOOKS.anime.word);
+  assert.equal(scene.camera.jitterEnabled, false);
+  assert.equal(scene.layers.props[0].drawings, 3);
+  assert.deepEqual(scene.effects, lit.fx);
+  assert.deepEqual(scene.layerStack.map((l) => [l.z, l.name]), layersOf(lit, 'anime').map((l, z) => [z, l.name]), 'every layer, from the far end to the front');
+  const list = JSON.parse(made['assets_manifest.json']);
+  assert.equal(list.look, 'anime', 'remove_bg.py reads this, and leaves out the edge');
+  assert.match(list.scenes[0].fg_subject.prompt, /^a cat, .*#FFFFFF.*outlines.*NO ground shadow/);
+  assert.match(block(made['CREDITS.md'], 'Short version'), /^Some source pictures from Flickr \(background removed, recolored\)$/m);
+  assert.match(thaiCaption(made['CREDITS.md']), /^ภาพต้นทางบางส่วนจาก Flickr \(ตัดพื้นหลังและปรับสีแล้ว\)$/m);
+  assert.match(made['CREDITS.md'], /Every picture was changed: background removed and recolored\.\n/);
+
+  // The paper look stays as it was, also for a storyboard from before there were looks. It lists the effects of a scene only when there are some, and its layers always
+  const paper = await film({ look: 'paper' });
+  assert.deepEqual(await film(undefined), paper);
+  assert.equal(JSON.parse(paper['storyboard.json']).project.preset, 'PAPER_COLLAGE');
+  assert.equal(JSON.parse(paper['assets_manifest.json']).look, undefined);
+  assert.doesNotMatch(paper['storyboard.json'], /effects/);
+  assert.deepEqual(JSON.parse(paper['storyboard.json']).scenes[0].layerStack.map((l) => l.name), layersOf(board, 'paper').map((l) => l.name));
+  const air = JSON.parse((await film({ look: 'paper' }, { ...board, fx: { beams: 0.5 } }))['storyboard.json']).scenes[0];
+  assert.deepEqual([air.effects, air.layerStack.some((l) => l.name === 'beams')], [{ beams: 0.5 }, true]);
+});
+
+test('a layer that is a clip has its own way into the project in the list of pictures', async () => {
+  const list = async (src, kind) => {
+    const files = await buildFiles({
+      TITLE: 'Street', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [],
+      SCENES: [{ id: 's1', voiceover: '', camera: { scaleFrom: 1, scaleTo: 1 }, bgSrc: 'assets/bg_day.webp', fgSrc: src, beats: 4, transitionOut: 'SMASH_CUT' }],
+      CREDITS: { mine: { title: 'Street', author: 'Ann', license: 'OWN' } }, PIECES: { ...DRAWN, street: { kind, prompt: 'a street', from: ['mine'] } },
+    });
+    const { howTo, scenes: [scene] } = JSON.parse(files['assets_manifest.json']);
+    return { howTo: howTo.join('\n'), subject: scene.fg_subject };
+  };
+  // An .mp4 can't be see-through, so a cut-out clip has to be saved as something else
+  for (const [src, kind] of [['assets/street.mp4', 'photo'], ['assets/street.webm', 'fg'], ['assets/street.webm', 'prop']]) {
+    const { howTo, subject } = await list(src, kind);
+    assert.deepEqual([subject.file, subject.saveAs, subject.removeBackground], [src, src.replace('assets/', 'raw_fg/'), false]);
+    assert.match(howTo, /npm run clips/);
+    assert.doesNotMatch(subject.prompt, /#FFFFFF|white background/, 'nothing takes the background out of a clip');
+    assert.equal(/see-through/.test(subject.prompt), kind !== 'photo', subject.prompt);
+    assert.match(subject.prompt, /\bNO text\b/);
+  }
+  const { howTo, subject } = await list('assets/street.webp', 'fg');
+  assert.deepEqual([subject.saveAs, subject.removeBackground], ['raw_fg/street.png', true]);
+  assert.doesNotMatch(howTo, /npm run clips/, 'without a clip there is nothing to say about clips');
+});
+
 test('CREDITS.md is in English, and a clip with Thai text also gets a Thai caption', async () => {
   const project = (heroWord) => ({
     TITLE: 'Pour-over coffee', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [{ claim: '7 cups', source: 'https://example.com/1', checked: '2026-12-23' }],
@@ -266,6 +331,19 @@ test('music from somewhere else: its credit is in every text to paste, and a cli
   assert.doesNotMatch(voice, /You can post it as it is/);
 });
 
+test('a voiceover from npm run voice is in storyboard.json with its place on the timeline, and the credits ask for its terms', async () => {
+  const camera = { scaleFrom: 1, scaleTo: 1.05 };
+  const project = { TITLE: 'A test', SCENES: ['a', 'b'].map((id) => ({ id, voiceover: 'ชงกาแฟ', camera, bgSrc: 'assets/bg_day.webp', beats: 4, transitionOut: 'SMASH_CUT' })), WRAPPER_CONFIG: { mode: 'NONE' },
+    AUDIO: { bedVolume: 0.1, musicVolume: 0.5 }, PIECES: DRAWN, CREDITS: {}, FACTS: [], KIT_SOUNDS: new Set() };
+  const files = await buildFiles({ ...project, VOICES: { b: { file: 'voice/b.wav', seconds: 1.5, text: 'ชงกาแฟ', words: [] } } });
+  const { audio, scenes } = JSON.parse(files['storyboard.json']);
+  assert.deepEqual([audio.voice, audio.voiceVolume], ['voice/', 1]);
+  assert.equal(scenes[0].voice, undefined);
+  assert.deepEqual(scenes[1].voice, { file: 'voice/b.wav', startFrame: scenes[1].startFrame + 2, endFrame: scenes[1].startFrame + 2 + 36 });
+  assert.match(files['CREDITS.md'], /Only you know the terms for the voiceover \(`voice\/`\)/);
+  assert.equal(JSON.parse((await buildFiles(project))['storyboard.json']).audio.voice, undefined);
+});
+
 test('a picture that the credits would miss stops the export', async () => {
   const project = (...pictures) => buildFiles({
     TITLE: 'Boats', AUDIO: { bedVolume: 1, musicVolume: 1 }, KIT_SOUNDS: new Set(), WRAPPER_CONFIG: { mode: 'NONE' }, FACTS: [],
@@ -307,7 +385,8 @@ test('a photo that goes by the name of a library piece without saying where it c
 
 test('no unused pictures of our own are left in the project (library pieces may stay)', () => {
   const used = new Set(allPictures.map(stem));
-  const needed = (n) => used.has(n) || n in DRAWN || /^grain_\d$/.test(n);
+  const series = SCENES.flatMap((s) => [{ src: s.fgSrc, ...s.fgLife }, ...(s.props ?? [])]).flatMap((p) => (p.drawings ? drawingsOf(p.src, p.drawings) : [])).map(stem);
+  const needed = (n) => used.has(n) || series.includes(n) || n in DRAWN || /^grain_\d$/.test(n);
   // Only pictures count, because computers put files of their own there too (.DS_Store, Thumbs.db)
   const extra = readdirSync(path.join(ROOT, 'public', 'assets')).filter((file) => /\.(webp|png|jpe?g|avif|gif|svg)$/i.test(file) && !needed(stem(file)));
   assert.deepEqual(extra, [], 'delete this file, or use it in the storyboard');

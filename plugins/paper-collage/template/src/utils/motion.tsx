@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Easing, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { THEME } from '../config/theme';
-import type { EntryAnimation, TransitionType } from '../types';
+import type { EntryAnimation, Look, TransitionType } from '../types';
 
 const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -199,9 +199,9 @@ export const getEntry = (kind: EntryAnimation, since: number, fps: number): Entr
   }
 };
 
-/** A .webp with its edge and shadow baked in needs no filter. A raw .png of the user's gets a torn paper edge on the fly */
-export const edgeFilter = (src: string, tornBorder: boolean | undefined): string | undefined => {
-  if (src.endsWith('.webp')) return undefined;
+/** A .webp with its edge and shadow baked in needs no filter. A raw .png of the user's gets a torn paper edge on the fly (in the anime look only when the piece asks for it) */
+export const edgeFilter = (src: string, tornBorder: boolean | undefined, look: Look = 'paper'): string | undefined => {
+  if (src.endsWith('.webp') || (look === 'anime' && !tornBorder)) return undefined;
   return tornBorder === false ? 'url(#paper-shadow-only)' : 'url(#torn-paper-sticker)';
 };
 

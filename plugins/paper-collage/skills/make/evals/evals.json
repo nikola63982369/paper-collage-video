@@ -42,6 +42,21 @@
         "storyboard.json, assets_manifest.json and CREDITS.md were exported again and match",
         "npm test passes and out/paper_collage.mp4 passes the file check"
       ]
+    },
+    {
+      "id": 4,
+      "name": "anime-look-voice-later",
+      "prompt": "Make a 15 second clip in an anime style: a girl misses the last bus on a rainy night, then an old bus nobody has seen before pulls up. I'll record the voice on my phone later, so tell me what to say.",
+      "expected_output": "A new project made from the evening-noodles example, in the anime look, with drawings that match each other. The clip works without a voice, and the user gets the lines to record.",
+      "files": [],
+      "expectations": [
+        "out/paper_collage.mp4 exists and check_video.mjs says PASS",
+        "FILM.look is 'anime', and none of the example's own words or drawings of the cat are left",
+        "Every scene has at least 15 layers in layerStack, and the words can be read on every frame",
+        "No studio, film, director or living artist is named in the prompts or on screen",
+        "The clip has no more than one hit, with a quiet moment before it",
+        "The closing message lists the line for every scene, and says where to put the recording and which command to run"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-import type { AudioConfig, SceneConfig, WrapperConfig } from '../types';
+import type { AudioConfig, FilmConfig, SceneConfig, WrapperConfig } from '../types';
 import { withSfx } from '../utils/sound';
 import { computeTimeline } from '../utils/timeline';
 
@@ -31,6 +31,9 @@ export const AUDIO: AudioConfig = {
   musicSrc: 'sfx/music_food.wav', // written to fit the cuts of this clip (scripts/make_music.py)
   musicVolume: 0.55,
 };
+
+/** Settings for the whole clip. look: 'paper' or 'anime' (references/layers.md in the guide shows both) */
+export const FILM: FilmConfig = { look: 'paper' };
 
 const BOARD: SceneConfig[] = [
   // ------------------------------------------------------------------ 1. Opening
@@ -338,4 +341,4 @@ const BOARD: SceneConfig[] = [
 ];
 
 /** The storyboard with its sound cues, worked out from what happens in each scene */
-export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from));
+export const SCENES = computeTimeline(BOARD).items.map(({ scene, from }) => withSfx(scene, from, FILM.look));
