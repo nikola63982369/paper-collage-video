@@ -249,6 +249,23 @@ test('run from the plugin, the check finds frames of a project\'s clip that were
   assert.match(check(clip).stdout, /check for frames that weren't fully painted is incomplete/);
 });
 
+test('a dark photo that flies past in a transition isn\'t taken for the bare background', (t) => {
+  const dir = tempDir(t);
+  // Seen in a real clip: a blurred photo of a crowd passed through the background's color in many small spots, never as one flat area
+  const shade = (x, y) => 8 + ((x * 3 + y * 2) % 48);
+  const photo = encode(path.join(dir, 'photo.mp4'), 24, (f, x, y) => (f === 9 || f === 10 ? [shade(x, y), shade(x, y), shade(x, y) + 3] : RED), '-crf', '4');
+  assert.deepEqual(measure(photo, [CHARCOAL, DESK]).halfPainted, []);
+  // The real thing: a layer is missing, and what shows is flat, even under the paper grain
+  const grain = (f, x, y) => ((f * 7 + x * 13 + y * 29) % 5) - 2;
+  const missing = encode(path.join(dir, 'missing.mp4'), 24, (f, x, y) => (f === 9 && y > 50 ? CHARCOAL.map((c) => c + grain(f, x, y)) : RED), '-crf', '4');
+  assert.deepEqual(measure(missing, [CHARCOAL, DESK]).halfPainted, [9]);
+  // Most of the hole is covered by other pieces, so it shows as 4 small squares and 20 single spots
+  const hole = (x, y) => (y < 4 ? y > 1 && x < 15 && [1, 2].includes(x % 4) : y > 7 && y < 15 && y % 2 === 0 && x < 15 && x % 3 === 1);
+  // (drawn four times larger, because in a tiny clip the red next to a single spot bleeds into it)
+  const gaps = encode(path.join(dir, 'gaps.mp4'), 24, (f, x, y) => (f === 9 && hole(x >> 1, y >> 1) ? CHARCOAL : RED), '-crf', '4', '-vf', 'scale=144:256:flags=neighbor');
+  assert.deepEqual(measure(gaps, [CHARCOAL, DESK]).halfPainted, [9]);
+});
+
 test('the flash of a hit is there on purpose, so its frames aren\'t taken for ones that weren\'t fully painted', async (t) => {
   const { IMPACT } = await loadTs('src/utils/effects.ts');
   assert.equal(HIT_FRAMES, IMPACT.frames, 'as long as the hit that the clip draws');

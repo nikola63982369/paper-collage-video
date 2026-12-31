@@ -41,6 +41,9 @@ const moovComesFirst = (file) => {
 
 const [COLUMNS, ROWS] = [18, 32];
 const CELLS = COLUMNS * ROWS;
+/** The cells to the left, to the right, above and below each cell */
+const BESIDE = Array.from({ length: CELLS }, (_, cell) =>
+  [cell % COLUMNS ? cell - 1 : -1, (cell + 1) % COLUMNS ? cell + 1 : -1, cell - COLUMNS, cell + COLUMNS].filter((near) => near >= 0 && near < CELLS));
 
 /** Every frame of the clip, shrunk to 18×32 cells. In a 1080×1920 picture, each cell stands for 60×60 pixels. ffmpeg shrinks it to twice that size, because it gets the colors wrong when it shrinks a picture 60 times in one step */
 const shrink = (file) => {
@@ -59,6 +62,8 @@ const shrink = (file) => {
 
 // The browser can be captured before it has finished painting (seen when full Chrome rendered in several tabs). Such a frame shows the bare background behind all the layers
 // A frame counts as damaged when the bare background shows on more than 5% of the screen and is gone within 4 frames. A scene that is meant to be dark lasts longer
+// The bare background is flat, even where other pieces cover most of it. A dark photo that flies past in a transition holds the same color too, but in scattered spots, where the cells next to each other differ
+// Measured, the share of those cells with at least two neighbors that look the same: 42% or more in damaged frames, 19% or less in good ones
 const halfPaintedFrames = (cells, grounds) => {
   const count = cells.length / (CELLS * 3);
   const showsThrough = (frame, ground) => {
@@ -67,11 +72,12 @@ const halfPaintedFrames = (cells, grounds) => {
       const near = frame + k * step;
       return near < 0 || near >= count || distance(near, cell) > 24;
     });
-    let bare = 0;
-    for (let cell = 0; cell < CELLS; cell++) {
-      if (distance(frame, cell) <= 6 && paintedSoon(cell, -1) && paintedSoon(cell, 1)) bare++;
-    }
-    return bare > CELLS * 0.05;
+    const bare = Array.from({ length: CELLS }, (_, cell) => distance(frame, cell) <= 6 && paintedSoon(cell, -1) && paintedSoon(cell, 1));
+    const shown = bare.filter(Boolean).length;
+    if (shown <= CELLS * 0.05) return false;
+    const alike = (a, b) => [0, 1, 2].every((k) => Math.abs(cells[(frame * CELLS + a) * 3 + k] - cells[(frame * CELLS + b) * 3 + k]) <= 4);
+    const flat = bare.filter((shows, cell) => shows && BESIDE[cell].filter((near) => bare[near] && alike(near, cell)).length >= 2);
+    return flat.length > shown * 0.3;
   };
   return Array.from({ length: count }, (_, frame) => frame).filter((frame) => grounds.some((ground) => showsThrough(frame, ground)));
 };
