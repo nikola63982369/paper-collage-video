@@ -83,15 +83,6 @@
           ]
         },
         {
-          "file": "assets/boat.webp",
-          "saveAs": "raw_fg/boat.png",
-          "removeBackground": true,
-          "prompt": "Small Thai long-tail river boat with a canopy, side view, single small object, isolated on flat solid pure white background #FFFFFF, crisp sharp silhouette edges, NO shadow, NO text, NO watermark, vintage archival paper-collage cutout, soft diffused daylight from the upper left",
-          "currentSource": [
-            "Bernard Spragg. NZ (CC0) https://www.flickr.com/photos/volvob12b/48047658306/"
-          ]
-        },
-        {
           "file": "assets/road.webp",
           "saveAs": "raw_fg/road.png",
           "removeBackground": true,

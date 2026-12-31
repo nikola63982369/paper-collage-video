@@ -102,14 +102,6 @@
             "prompt": "The central prang of Wat Arun in Bangkok with its smaller towers and riverside trees, eye-level view, {{propSuffix}}"
           },
           {
-            "file": "assets/boat.webp",
-            "xPercent": 38,
-            "yPercent": 64,
-            "floatAmp": 4,
-            "rotateDeg": 0,
-            "prompt": "Small Thai long-tail river boat with a canopy, side view, {{propSuffix}}"
-          },
-          {
             "file": "assets/road.webp",
             "xPercent": 50,
             "yPercent": 90,
@@ -196,51 +188,46 @@
         },
         {
           "z": 8,
-          "name": "boat",
-          "depth": 0.88
-        },
-        {
-          "z": 9,
           "name": "road",
           "depth": 0.95
         },
         {
-          "z": 10,
+          "z": 9,
           "name": "tuk_l",
           "depth": 0.94
         },
         {
-          "z": 11,
+          "z": 10,
           "name": "tuk_r",
           "depth": 0.94
         },
         {
-          "z": 12,
+          "z": 11,
           "name": "subject",
           "depth": 1
         },
         {
-          "z": 13,
+          "z": 12,
           "name": "hib",
           "depth": 1.25
         },
         {
-          "z": 14,
+          "z": 13,
           "name": "fran",
           "depth": 1.25
         },
         {
-          "z": 15,
+          "z": 14,
           "name": "bottom label",
           "depth": null
         },
         {
-          "z": 16,
+          "z": 15,
           "name": "grain",
           "depth": null
         },
         {
-          "z": 17,
+          "z": 16,
           "name": "dark edge",
           "depth": null
         }

@@ -2,7 +2,8 @@ import React from 'react';
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { THEME } from '../config/theme';
 import type { WrapperConfig } from '../types';
-import { resolveSrc } from '../utils/motion';
+import { firstSeen, resolveSrc } from '../utils/motion';
+import { HERO_DELAY, LABEL_DELAY, STICKER_DELAY } from '../utils/sound';
 import type { TimelineItem } from '../utils/timeline';
 
 interface OuterWrapperProps {
@@ -44,14 +45,31 @@ const Pill: React.FC<{ color: string; style: React.CSSProperties; children: Reac
   </div>
 );
 
+/** The frame of a scene at which its first word appears. null = a scene without words */
+export const firstWordAt = ({ scene, from }: Pick<TimelineItem, 'scene' | 'from'>): number | null => {
+  const word = scene.heroWordDelay ?? HERO_DELAY;
+  const delays = [
+    ...(scene.heroWord ? [word] : []),
+    ...(scene.subtitleTop ? [word + 3] : []),
+    ...(scene.subtitleBottom ? [scene.subtitleBottomDelay ?? LABEL_DELAY] : []),
+    ...(scene.newspaper ? [scene.newspaper.delayFrames ?? 0] : []),
+    ...(scene.fgTexts ? [scene.fgDelay ?? 0] : []),
+    ...(scene.props ?? []).filter((p) => p.texts).map((p) => p.delayFrames ?? 6),
+    ...(scene.stickers ?? []).map((s) => s.delayFrames ?? STICKER_DELAY),
+  ];
+  if (!delays.length) return null;
+  const first = Math.min(...delays);
+  return Math.max(0, scene.isFlashBeat ? first : firstSeen(first, from));
+};
+
 /** The timeline at the bottom: every clip and every sound mark comes from the video's real timeline, so none of it is decoration */
 const MiniTimeline: React.FC<{ items: TimelineItem[]; labels: WrapperConfig['labels'] }> = ({ items, labels }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const pct = (f: number) => (f / durationInFrames) * 100;
   const tracks = [
-    { label: labels.text, color: THEME.colors.cursorOrange, inset: 9 },
-    { label: labels.pictures, color: THEME.colors.cursorBlue, inset: 0 },
+    { label: labels.text, color: THEME.colors.cursorOrange, starts: firstWordAt },
+    { label: labels.pictures, color: THEME.colors.cursorBlue, starts: () => 0 },
   ];
   const lane: React.CSSProperties = {
     position: 'relative',
@@ -85,13 +103,15 @@ const MiniTimeline: React.FC<{ items: TimelineItem[]; labels: WrapperConfig['lab
           <div style={lane}>
             {items.map((item, i) => {
               const end = items[i + 1]?.from ?? durationInFrames;
+              const start = track.starts(item);
+              if (start === null) return null;
               return (
                 <div
                   key={item.scene.id}
                   style={{
                     position: 'absolute',
-                    left: `${pct(item.from + track.inset)}%`,
-                    width: `calc(${pct(end - item.from - track.inset)}% - 4px)`,
+                    left: `${pct(item.from + start)}%`,
+                    width: `calc(${pct(end - item.from - start)}% - 4px)`,
                     top: 4,
                     bottom: 4,
                     borderRadius: 6,
@@ -249,7 +269,7 @@ export const OuterWrapper: React.FC<OuterWrapperProps> = ({ config, items, child
             </div>
             <Img
               src={resolveSrc(config.beforeSketchSrc)}
-              style={{ display: 'block', width: '100%', height: 400, objectFit: 'cover', objectPosition: '50% 38%', borderRadius: 10 }}
+              style={{ display: 'block', width: '100%', height: 470, objectFit: 'cover', objectPosition: '50% 23%', borderRadius: 10 }}
             />
           </div>
         )}

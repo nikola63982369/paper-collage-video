@@ -13,7 +13,7 @@ The short version has no links to the pictures, so also put the full version som
 
 ```text
 Some source pictures from Flickr (background removed, recolored, paper edge added)
-CC BY 2.0: shankar s., Streets of Food (www.streetsoffood.com), Yusuke Kawasaki, @iannnnn, photosteve101 (www.planetofsuccess.com/blog/), Anka Albrecht (www.netalb.com), liz west, Steven Jackson, green, Sara Tae Yamazaki, Rob Young, Shubert Ciencia, ASaber91, Benjamin Gamblin, Scott Robinson, oatsy40, Marko Knuutila, Anssi Koskinen, Free Public Domain Illustrations by rawpixel (rawpixel.com), pinkorchid_too (Sandra), Dustin Schmieding (bittbox) (valleysinthevinyl.com), Anthony Easton
+CC BY 2.0: shankar s., Streets of Food (www.streetsoffood.com), Yusuke Kawasaki, iannnnn, photosteve101 (www.planetofsuccess.com/blog/), Anka Albrecht (www.netalb.com), liz west, Steven Jackson, green, Sara Tae Yamazaki, Rob Young, Shubert Ciencia, ASaber91, Benjamin Gamblin, Scott Robinson, oatsy40, Marko Knuutila, Anssi Koskinen, Free Public Domain Illustrations by rawpixel (rawpixel.com), pinkorchid_too (Sandra), Dustin Schmieding (bittbox) (valleysinthevinyl.com), Anthony Easton
 CC BY 4.0: Sergei Gussev
 License: https://creativecommons.org/licenses/by/2.0/ and https://creativecommons.org/licenses/by/4.0/
 ```
@@ -22,7 +22,7 @@ In Thai:
 
 ```text
 ภาพต้นทางบางส่วนจาก Flickr (ตัดพื้นหลัง ปรับสี และใส่ขอบกระดาษแล้ว)
-CC BY 2.0: shankar s., Streets of Food (www.streetsoffood.com), Yusuke Kawasaki, @iannnnn, photosteve101 (www.planetofsuccess.com/blog/), Anka Albrecht (www.netalb.com), liz west, Steven Jackson, green, Sara Tae Yamazaki, Rob Young, Shubert Ciencia, ASaber91, Benjamin Gamblin, Scott Robinson, oatsy40, Marko Knuutila, Anssi Koskinen, Free Public Domain Illustrations by rawpixel (rawpixel.com), pinkorchid_too (Sandra), Dustin Schmieding (bittbox) (valleysinthevinyl.com), Anthony Easton
+CC BY 2.0: shankar s., Streets of Food (www.streetsoffood.com), Yusuke Kawasaki, iannnnn, photosteve101 (www.planetofsuccess.com/blog/), Anka Albrecht (www.netalb.com), liz west, Steven Jackson, green, Sara Tae Yamazaki, Rob Young, Shubert Ciencia, ASaber91, Benjamin Gamblin, Scott Robinson, oatsy40, Marko Knuutila, Anssi Koskinen, Free Public Domain Illustrations by rawpixel (rawpixel.com), pinkorchid_too (Sandra), Dustin Schmieding (bittbox) (valleysinthevinyl.com), Anthony Easton
 CC BY 4.0: Sergei Gussev
 สัญญาอนุญาต https://creativecommons.org/licenses/by/2.0/ และ https://creativecommons.org/licenses/by/4.0/
 ```
@@ -37,7 +37,7 @@ CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
 • "Bangkok street food - Wattana Panich" by Streets of Food (www.streetsoffood.com) https://www.flickr.com/photos/150596023@N08/51363027513/
 • "Bangkok street food - Wattana Panich" by Streets of Food (www.streetsoffood.com) https://www.flickr.com/photos/150596023@N08/51363819360/
 • "Osha Tom Yum Noodle" by Yusuke Kawasaki https://www.flickr.com/photos/u-suke/6962897093/
-• "P1080460" by @iannnnn https://www.flickr.com/photos/iannnnn/5508264372/
+• "P1080460" by iannnnn https://www.flickr.com/photos/iannnnn/5508264372/
 • "two colored red/green hot chili pepper" by photosteve101 (www.planetofsuccess.com/blog/) https://www.flickr.com/photos/42931449@N07/5296898122/
 • "Limette / Lime" by Anka Albrecht (www.netalb.com) https://www.flickr.com/photos/134465805@N06/21609208146/
 • "lime" by liz west https://www.flickr.com/photos/calliope/939889362/
@@ -91,7 +91,7 @@ Every picture was changed: background removed, recolored, and a halftone pattern
 | [Hashi](https://www.flickr.com/photos/sara_tae/9190054452/) | Sara Tae Yamazaki | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | sticks2 |
 | [Banana Leaf at Agua Azul](https://www.flickr.com/photos/rob-young/8264762788/) | Rob Young | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | banana |
 | [Tuk Tuk Tuk.](https://www.flickr.com/photos/volvob12b/51196642663/) | Bernard Spragg. NZ | [PDM](https://creativecommons.org/publicdomain/mark/1.0/) | before_sketch, tuk_m, tuk_l, tuk_r |
-| [Wat Arun Bangkok.](https://www.flickr.com/photos/volvob12b/48047658306/) | Bernard Spragg. NZ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | stamp, before_sketch, arun, boat |
+| [Wat Arun Bangkok.](https://www.flickr.com/photos/volvob12b/48047658306/) | Bernard Spragg. NZ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | stamp, before_sketch, arun |
 | [Giant Swing (Bangkok, Thailand)](https://www.flickr.com/photos/bigberto/3992680222/) | Shubert Ciencia | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | swing |
 | [Wat Saket, Bangkok](https://www.flickr.com/photos/84891020@N03/39465728350/) | ASaber91 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | mount |
 | [Bangkok city skyline with greenery, traditional temple roofs and modern buildings, Thailand, July 2019](https://www.flickr.com/photos/sergeigussev/55249516030/) | Sergei Gussev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | before_sketch, city, snap_city |

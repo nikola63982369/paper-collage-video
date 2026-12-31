@@ -35,6 +35,23 @@ export const photoRoomOf = ({ kicker, headline, photoCaption, columns }: Pick<Ne
   return 118.4 - used;
 };
 
+/** The room between the edge of the sheet and the text, in % of the sheet's height */
+const INSET = { top: 6.4, bottom: 4.4 };
+
+/** The first and the last line of the page, and how far down the frame their middle sits (px). ratio = height of the sheet divided by its width. The tests use it to keep both clear of the app's buttons and caption */
+export const edgesOf = (
+  { kicker, columns, yPercent, widthPercent }: Pick<NewspaperConfig, 'kicker' | 'columns' | 'yPercent' | 'widthPercent'>,
+  ratio: number,
+): { text: string; y: number }[] => {
+  const { heading, meta, body } = columns[columns.length - 1];
+  const [last, role] = body ? [body.split('\n').pop()!, TYPE.body] : meta ? [meta, TYPE.meta] : [heading, TYPE.heading];
+  const down = (cqw: number) => yPercent * 19.2 + (cqw - 50 * ratio) * widthPercent * 0.108;
+  return [
+    { text: kicker, y: down(INSET.top * ratio + 0.7 + (TYPE.kicker.size * TYPE.kicker.line) / 2) },
+    { text: last, y: down((100 - INSET.bottom) * ratio - 0.9 - (role.size * role.line) / 2) },
+  ];
+};
+
 /** Photos and backgrounds fill the frame. Cut-outs (a cup, a shop, a boat) are shown whole, so nothing gets cropped off */
 export const photoFit = (src: string): 'cover' | 'contain' => (['fg', 'prop', 'wipe'].includes(pieceOf(src)?.kind ?? '') ? 'contain' : 'cover');
 
@@ -64,8 +81,8 @@ export const Newspaper: React.FC<{ config: NewspaperConfig; seed: string }> = ({
           position: 'absolute',
           left: '9.6%',
           right: '9.6%',
-          top: '6.4%',
-          bottom: '4.4%',
+          top: `${INSET.top}%`,
+          bottom: `${INSET.bottom}%`,
           display: 'flex',
           flexDirection: 'column',
           color: INK,

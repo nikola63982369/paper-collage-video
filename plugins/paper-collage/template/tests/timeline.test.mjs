@@ -11,7 +11,7 @@ const { CLIPS, isClip } = await loadTs('src/utils/clip.ts');
 const { DRAWN } = await loadTs('src/data/drawn.ts');
 const { computeTimeline, transitionFramesOf, wipeOf } = await loadTs('src/utils/timeline.ts');
 const { emOf, heroSizeOf, labelSizeOf, stacked, topSizeOf, stripWidth } = await loadTs('src/utils/heroSize.ts');
-const { photoRoomOf } = await loadTs('src/components/Newspaper.tsx');
+const { edgesOf, photoRoomOf } = await loadTs('src/components/Newspaper.tsx');
 const { LOOKS } = await loadTs('src/config/looks.ts');
 const { IMPACT, drawingsOf } = await loadTs('src/utils/effects.ts');
 const { default: WIDTHS } = await loadTs('src/config/display_widths.json');
@@ -381,6 +381,7 @@ const covered = (s, ratio = ratioOf) => {
   for (const x of s.stickers ?? []) check(x.text, x.xPercent * 10.8, x.yPercent * 19.2, 1.05, stripWidth(x.text, x.size, x.font));
   if (s.subtitleBottom) check(s.subtitleBottom, 540, 1920 - (s.subtitleBottomPx ?? bottom + 14) - labelSizeOf(s) * 0.83, 0, stripWidth(s.subtitleBottom, labelSizeOf(s)));
   if (s.subtitleTop) check(s.subtitleTop, (1080 + left - right) / 2, (s.heroWordYPercent ?? 26) * 10.8 + topSizeOf(s) * 0.9, DEPTH.word, stripWidth(s.subtitleTop, topSizeOf(s), 'serifItalic'));
+  if (s.newspaper) for (const { text, y } of edgesOf(s.newspaper, ratio(s.newspaper.sheetSrc))) check(text, s.newspaper.xPercent * 10.8, y, DEPTH.subject);
   for (const p of s.props ?? []) if (p.texts) onPiece(p.texts, p.src, p.xPercent * 10.8, p.yPercent * 19.2, p.widthPercent * 10.8, p.rotateDeg ?? 0, p.depth ?? PROP_DEPTH[p.layer ?? 'front']);
   if (s.fgTexts) {
     const width = (s.fgScale ?? 0.92) * 1080;
@@ -408,6 +409,19 @@ test('the check for text under the app\'s buttons works on every side, for label
   assert.match(covered({ ...s, subtitleBottom: 'ราคาเดียว', subtitleBottomPx: 40 }).join(), /caption/);
   assert.match(covered({ ...s, subtitleTop: 'ขั้นที่ 1', heroWordYPercent: 6 }).join(), /at the top/);
   assert.match(covered({ ...s, fgSrc: 'assets/scale.webp', fgScale: 0.8, fgBottomPercent: 0, fgTexts: [{ text: '15 g', xPercent: 50, yPercent: 80 }] }, () => 0.5).join(), /caption/);
+});
+
+test('the check for text under the app\'s buttons covers the first and the last line of the newspaper page', () => {
+  const page = { sheetSrc: 'assets/newsprint.webp', kicker: 'Four places', headline: 'Go and eat', columns: [{ heading: 'One', meta: 'Noodles' }, { heading: 'Two', meta: 'Crab omelet' }], xPercent: 50, yPercent: 45.5, widthPercent: 90 };
+  const check = (more, camera = { scaleFrom: 1, scaleTo: 1.07 }) => covered({ id: 'x', camera, newspaper: { ...page, ...more } }, () => 1.389);
+  assert.deepEqual(check(), []);
+  // Measured in a finished frame: on a page 94% wide with its middle at 47%, the last line sat at y = 1514 before the camera came closer
+  const [problem, ...rest] = check({ yPercent: 47, widthPercent: 94 }, { scaleFrom: 1, scaleTo: 1 });
+  assert.match(problem, /x "Crab omelet" is under the app's caption \(y=15(0\d|1\d), past 1500\)/);
+  assert.deepEqual(rest, []);
+  assert.match(check({ yPercent: 40 }).join(), /"Four places" is under the app's buttons at the top/);
+  const wordy = [page.columns[0], { ...page.columns[1], body: 'Open every day\nClosed on Monday' }];
+  assert.match(check({ yPercent: 48, columns: wordy }).join(), /"Closed on Monday" is under the app's caption/);
 });
 
 /** How far the paper reaches from the middle of its picture, as a part of the width. The library's blank papers nearly fill theirs, other cut-outs can have wide empty edges */

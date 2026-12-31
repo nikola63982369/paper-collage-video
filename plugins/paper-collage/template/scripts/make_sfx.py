@@ -305,7 +305,7 @@ def ching(is_open: bool) -> np.ndarray:
 
 
 def drum(low: float, high: float, decay: float, slap: float, seed: int) -> np.ndarray:
-    t = np.arange(seconds(0.35)) / SR
+    t = np.arange(seconds(max(0.35, 3.5 * decay))) / SR  # long enough to die away. Cut off while it still rings, a drum ends in a click
     body = np.sin(2 * np.pi * (low * t + (high - low) * 0.025 * (1 - np.exp(-t / 0.025)))) * np.exp(-t / decay)
     return body + np.random.default_rng(seed).standard_normal(len(t)) * np.exp(-t / 0.004) * slap
 

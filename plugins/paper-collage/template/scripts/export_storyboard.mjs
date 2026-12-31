@@ -299,6 +299,8 @@ If you made ${it} yourself, or ${its} owner asks for no credit, write that there
   const cell = (text) => text.replaceAll('|', '\\|');
   const link = (text, url) => (url ? `[${text}](${url})` : text);
   const by = (c) => (c.website ? `${c.author} (${c.website})` : c.author);
+  /** For the texts to paste. There, "@name" would tag whoever has that name on the app, so the @ goes */
+  const untagged = (text) => text.replace(/(^|[\s(])@(?=\S)/g, '$1');
   const rows = photos.map(([k, c]) =>
     `| ${link(cell(c.title), c.page)} | ${cell(by(c))} | ${link(LICENSE_NAME[c.license] ?? c.license, licenseUrl(c.license))} | ${usedIn[k].join(', ')} |`);
   const attribution = photos.map(([, c]) => c).filter((c) => c.license.startsWith('CC BY'));
@@ -307,7 +309,7 @@ If you made ${it} yourself, or ${its} owner asks for no credit, write that there
   const thai = /[\u0E00-\u0E7F]/.test([TITLE, ...SCENES.flatMap(textsOf)].join(' '));
   const shortTitle = (title) => (title.length > 48 ? `${title.slice(0, 46).trimEnd()}…` : title);
   const sites = unique(attribution.map((c) => siteOf(c.page)));
-  const byLicense = licences.map((l) => `${l}: ${unique(attribution.filter((c) => c.license === l).map(by)).join(', ')}`);
+  const byLicense = licences.map((l) => `${l}: ${unique(attribution.filter((c) => c.license === l).map((c) => untagged(by(c)))).join(', ')}`);
   const shortCredit = [
     `Some source pictures from ${sites.join(' and ')} ${words.changed}`,
     ...byLicense,
@@ -325,7 +327,7 @@ If you made ${it} yourself, or ${its} owner asks for no credit, write that there
     ...licences.flatMap((l) => [
       '',
       `${l} ${licenseUrl(l)}`,
-      ...attribution.filter((c) => c.license === l).map((c) => `• "${shortTitle(c.title)}" by ${by(c)} ${c.page}`),
+      ...attribution.filter((c) => c.license === l).map((c) => `• "${untagged(shortTitle(c.title))}" by ${untagged(by(c))} ${c.page}`),
     ]),
     ...(song || sounds ? ['', ...soundLines('Music', 'Sounds')] : []),
   ].join('\n');

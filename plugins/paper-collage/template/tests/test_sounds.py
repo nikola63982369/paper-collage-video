@@ -48,6 +48,14 @@ class Sounds(unittest.TestCase):
                 make_sfx.click_tick()
             self.assertNotEqual(song.read_bytes(), b"a song by someone else")
 
+    def test_no_instrument_is_cut_off_while_it_still_rings(self):
+        """A sound that stops at full swing ends in a click, which you hear when nothing plays over it"""
+        notes = {"ranat": make_sfx.ranat(392), "khim": make_sfx.khim(294), "bass": make_sfx.bass(98), "shaker": make_sfx.shaker(True), "ching": make_sfx.ching(True), "short ching": make_sfx.ching(False)}
+        drums = {f"drum that fades over {decay} s": make_sfx.drum(46, 150, decay, 0.1, 5) for decay in (0.03, 0.085, 0.1, 0.2, 0.4)}
+        for name, sound in {**notes, **drums}.items():
+            left = abs(sound[-make_sfx.seconds(0.002) :]).max() / abs(sound).max()
+            self.assertLess(left, 0.04, f"{name} ends at {left:.0%} of its loudest point")
+
     def test_files_written_to_another_folder_leave_the_list_alone(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             made = Path(tmp) / "sounds.json"

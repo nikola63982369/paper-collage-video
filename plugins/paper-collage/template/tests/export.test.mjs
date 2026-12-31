@@ -87,6 +87,9 @@ test('every picture says where it comes from, and every photo has a credit, a li
   }
 });
 
+/** Pasted under a post, "@name" tags whoever has that name on the app */
+const untagged = (text) => text.replace(/(^|[\s(])@(?=\S)/g, '$1');
+
 /** The ready-to-paste credits have to meet the CC BY terms and fit where they get pasted */
 const checkPaste = (md, credits, thaiClip) => {
   const cc = Object.values(credits).filter((c) => c.license.startsWith('CC BY'));
@@ -98,13 +101,15 @@ const checkPaste = (md, credits, thaiClip) => {
   assert.equal(Boolean(caption), thaiClip, 'only a clip with Thai text gets a Thai caption');
   const captions = [short, caption].filter(Boolean);
   for (const c of cc) {
+    const [name, title] = [c.author, c.title].map(untagged);
+    if (name !== c.author) for (const text of [...captions, full]) assert.ok(!text.includes(c.author), `${c.author} would tag a stranger`);
     for (const text of captions) {
       const [, group] = text.match(new RegExp(`${c.license.replace(/[ .]/g, '\\$&')}[^:]*: ([^]*?)(?=\\nCC BY|$)`)) ?? [];
-      assert.ok(group?.includes(c.author), `short version: ${c.author} belongs in the group ${c.license}`);
+      assert.ok(group?.includes(name), `short version: ${name} belongs in the group ${c.license}`);
     }
     if (c.website) for (const text of [...captions, full]) assert.ok(text.includes(c.website), c.website);
     const line = full.split('\n').find((l) => l.includes(c.page));
-    assert.ok(line?.includes(c.author) && line.includes(c.title.slice(0, 40)), `full version: ${c.page}`);
+    assert.ok(line?.includes(name) && line.includes(title.slice(0, 40)), `full version: ${c.page}`);
   }
   for (const text of [...captions, full]) {
     for (const c of cc) assert.ok(text.includes(`creativecommons.org/licenses/by/${c.license.slice(6)}`), `no link to the license ${c.license}`);
@@ -131,6 +136,8 @@ test('credits are right for every kind of license, and name no site that was not
     d: { title: 'Our shop', author: 'Shop owner', license: 'OWN' },
     e: { title: 'Promo picture', author: 'Brand', license: 'PERMISSION' },
     f: { title: 'Egg in a nest', author: 'Our own tool', license: 'AI' },
+    h: { title: 'Omelet @home', author: '@cook', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/cook/8' },
+    i: { title: 'Toast', author: 'Ann Lee (@annlee)', license: 'CC BY 3.0', page: 'https://www.flickr.com/photos/annlee/9' },
     g: { title: 'Left out', author: 'Nobody', license: 'CC BY 4.0', page: 'https://www.flickr.com/photos/g/7' },
   };
   const used = Object.keys(credits).filter((k) => k !== 'g');
@@ -295,6 +302,7 @@ test('music from somewhere else: its credit is in every text to paste, and a cli
   assert.doesNotMatch(alone, /You can post it as it is|synthesized/);
   assert.ok(alone.includes(`\n- Music: ${song}\n`));
   // The message about a missing credit says to write it here when the music is your own, so what the file says has to be true for that too
+  assert.match(await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: 'Rain by @singer' } }), /```text\nMusic: Rain by @singer\n```/, 'a credit that you write yourself stays as you wrote it');
   assert.match(await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: 'I made it myself' } }), /\nThe music didn't come with this kit\. Paste this [^\n]*unless it's your own work/);
   const inThai = await creditsOf({ audio: { musicSrc: 'sfx/my_song.wav', musicCredit: song }, heroWord: 'ชงกาแฟ' });
   assert.deepEqual(toPaste(inThai), [`Music: ${song}`, `เพลง: ${song}`]);

@@ -86,7 +86,7 @@ Text from the template easily slips into a new clip. Check all of it: `TITLE`, `
 | `comes right after another` | Give one of the two scenes a different `transitionOut` |
 | `too close to the left edge` / `under the app's buttons. Remove heroWordSize` | Remove `heroWordSize` so the layout works out the size, or use a shorter word |
 | `reaches x=…, past …` | The label runs under the app's buttons. Shorten it, or remove `subtitleBottomSize` / `subtitleTopSize` so it shrinks by itself |
-| `is under the app's caption` / `is under the app's buttons` / `runs off the left edge` | Move the label or piece the way the message says. The contact sheet (`out/sheet.jpg`) doesn't show the app's buttons, so trust the message |
+| `is under the app's caption` / `is under the app's buttons` / `runs off the left edge` | Move the label or piece the way the message says. If the newspaper page then gets too close to the other end, make its `widthPercent` smaller. The contact sheet (`out/sheet.jpg`) doesn't show the app's buttons, so trust the message |
 | `the top label … runs under` | Shorten the label to the length in the message, or move the badge |
 | `Thai vowel typed as two characters` | Type the word again. You can't spot this mistake by eye |
 | `ends partway down the screen` | Use the numbers in the message. Ground and tablecloths have to reach past the bottom of the screen. Enlarge them and don't move them down, or the things standing on them will float |

@@ -36,7 +36,6 @@ export const PIECES: Record<string, Piece> = {
   viaduct: { kind: 'prop', prompt: 'Long straight gray concrete elevated-rail viaduct beam spanning edge to edge, side view' },
   road: { kind: 'prop', solid: [0.17, 0.88], prompt: 'Strip of dark asphalt road with white dashes and a red-and-white painted curb, spanning edge to edge' },
   plane: { kind: 'prop', prompt: 'Vintage twin-propeller airliner in flight, side view, silver-gray archival photograph', from: ['plane'] },
-  boat: { kind: 'prop', prompt: 'Small Thai long-tail river boat with a canopy, side view', from: ['arun'] },
 
   // ---------------------------------------------------------------- Sky and light
   cloud_a: { kind: 'prop', prompt: 'Large fluffy cream-white cumulus cloud', from: ['sky_e'] },
