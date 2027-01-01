@@ -76,6 +76,10 @@ export const topSizeOf = (scene: SceneConfig): number => {
   return size;
 };
 
+/** Height of the top label (px): its lines, and the padding that the strip in PaperText.tsx has */
+export const topHeightOf = (scene: SceneConfig): number =>
+  topSizeOf(scene) * (1.42 * (scene.subtitleTop ?? '').split('\n').length + 0.24 + 0.14);
+
 /** An upper vowel with a tone mark stacked on it (รื่ ปั้ กี่), or a tone mark above sara am (น้ำ), is taller than the line */
 const STACKED = /[\u0E31\u0E34-\u0E37\u0E47\u0E4D][\u0E48-\u0E4C]|[\u0E48-\u0E4B]\u0E33/;
 /** The first line has a stacked tone mark and needs extra room above it */

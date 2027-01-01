@@ -2,7 +2,7 @@ import React from 'react';
 import { interpolate, spring } from 'remotion';
 import { THEME } from '../config/theme';
 import type { FontRole, SceneConfig } from '../types';
-import { heroColorOf, STRIP_PAD, heroSizeOf, topGapOf, topSizeOf } from '../utils/heroSize';
+import { heroColorOf, STRIP_PAD, heroSizeOf, topGapOf, topHeightOf, topSizeOf } from '../utils/heroSize';
 import { getEntry, getPaperJitter, usePaperTime } from '../utils/motion';
 import { HERO_DELAY } from '../utils/sound';
 
@@ -91,7 +91,8 @@ export const HeroWord: React.FC<{ scene: SceneConfig }> = ({ scene }) => {
       }}
     >
       {scene.subtitleTop && (
-        <div style={{ marginBottom: topGapOf(scene) }}>
+        // Its place is kept free until it comes. Otherwise the word starts too high, and drops when the label arrives
+        <div style={{ minHeight: topHeightOf(scene), marginBottom: topGapOf(scene) }}>
           <PaperStrip
             seed={`${scene.id}-top`}
             text={scene.subtitleTop}
